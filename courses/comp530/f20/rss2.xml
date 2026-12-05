@@ -6,11 +6,11 @@
   xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
   <channel>
     <title>COMP530 Announcements</title>
-    <link>http://www.cs.unc.edu/~porter/comp530/f20</link>
+    <link>https://donporter.github.io/courses/comp530/f20</link>
     <description>Announcements feed for the COMP 530 Operating Systems course</description>
     <item>
       <title>If you are interested in the course and cannot get registered, fill out &lt;a href=&quot;https://docs.google.com/forms/d/e/1FAIpQLSde874XN8y4W9ok4TnzpycoxoqBz6phHbh8tlZaewgc19rvLA/viewform?usp=sf_link&quot;&gt;this form&lt;/a&gt;.</title>
-      <link>http://www.cs.unc.edu/~porter/comp530/f20/announcements.html</link>
+      <link>https://donporter.github.io/comp530/f20/announcements.html</link>
       <pubDate>Tue, 29 Jul 2025 00:00:00 -0400</pubDate>
       <dc:date>2025-07-29T00:00:00-04:00</dc:date>
     </item>

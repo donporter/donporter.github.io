@@ -6,41 +6,41 @@
   xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
   <channel>
     <title>COMP530 Announcements</title>
-    <link>http://www.cs.unc.edu/~porter/comp530/f16</link>
+    <link>https://donporter.github.io/courses/comp530/f16</link>
     <description>Announcements feed for the COMP 530 Operating Systems course</description>
     <item>
       <title>Lab 4 posted</title>
-      <link>http://www.cs.unc.edu/~porter/comp530/f16/announcements.html</link>
+      <link>https://donporter.github.io/courses/comp530/f16/announcements.html</link>
       <pubDate>Sun, 27 Nov 2016 00:00:00 -0500</pubDate>
       <dc:date>2016-11-27T00:00:00-05:00</dc:date>
     </item>
     <item>
       <title>Lab 3 posted</title>
-      <link>http://www.cs.unc.edu/~porter/comp530/f16/announcements.html</link>
+      <link>https://donporter.github.io/courses/comp530/f16/announcements.html</link>
       <pubDate>Sat, 12 Nov 2016 00:00:00 -0500</pubDate>
       <dc:date>2016-11-12T00:00:00-05:00</dc:date>
     </item>
     <item>
       <title>Lab 2 posted</title>
-      <link>http://www.cs.unc.edu/~porter/comp530/f16/announcements.html</link>
+      <link>https://donporter.github.io/courses/comp530/f16/announcements.html</link>
       <pubDate>Thu, 13 Oct 2016 00:00:00 -0400</pubDate>
       <dc:date>2016-10-13T00:00:00-04:00</dc:date>
     </item>
     <item>
       <title>Lab 1 posted</title>
-      <link>http://www.cs.unc.edu/~porter/comp530/f16/announcements.html</link>
+      <link>https://donporter.github.io/courses/comp530/f16/announcements.html</link>
       <pubDate>Fri, 09 Sep 2016 00:00:00 -0400</pubDate>
       <dc:date>2016-09-09T00:00:00-04:00</dc:date>
     </item>
     <item>
       <title>Lab 0 posted</title>
-      <link>http://www.cs.unc.edu/~porter/comp530/f16/announcements.html</link>
+      <link>https://donporter.github.io/courses/comp530/f16/announcements.html</link>
       <pubDate>Tue, 23 Aug 2016 00:00:00 -0400</pubDate>
       <dc:date>2016-08-23T00:00:00-04:00</dc:date>
     </item>
     <item>
       <title>Initial page posted</title>
-      <link>http://www.cs.unc.edu/~porter/comp530/f16/announcements.html</link>
+      <link>https://donporter.github.io/courses/comp530/f16/announcements.html</link>
       <pubDate>Wed, 17 Aug 2016 00:00:00 -0400</pubDate>
       <dc:date>2016-08-17T00:00:00-04:00</dc:date>
     </item>

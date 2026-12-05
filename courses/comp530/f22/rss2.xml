@@ -6,23 +6,23 @@
   xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
   <channel>
     <title>COMP530 Announcements</title>
-    <link>http://www.cs.unc.edu/~porter/comp530/f22</link>
+    <link>https://donporter.github.io/courses/comp530/f22</link>
     <description>Announcements feed for the COMP 530 Operating Systems course</description>
     <item>
       <title>First exam moved to Monday, 10/3</title>
-      <link>http://www.cs.unc.edu/~porter/comp530/f22/announcements.html</link>
+      <link>https://donporter.github.io/courses/comp530/f22/announcements.html</link>
       <pubDate>Mon, 18 Aug 2025 00:00:00 -0500</pubDate>
       <dc:date>2025-08-18T00:00:00-05:00</dc:date>
     </item>
     <item>
       <title>Course meeting time adjusted to 4:15 pm.</title>
-      <link>http://www.cs.unc.edu/~porter/comp530/f22/announcements.html</link>
+      <link>https://donporter.github.io/courses/comp530/f22/announcements.html</link>
       <pubDate>Sun, 17 Aug 2025 00:00:00 -0500</pubDate>
       <dc:date>2025-08-17T00:00:00-05:00</dc:date>
     </item>
     <item>
       <title>Initial course page posted</title>
-      <link>http://www.cs.unc.edu/~porter/comp530/f22/announcements.html</link>
+      <link>https://donporter.github.io/courses/comp530/f22/announcements.html</link>
       <pubDate>Sat, 05 Apr 2025 00:00:00 -0500</pubDate>
       <dc:date>2025-04-05T00:00:00-05:00</dc:date>
     </item>

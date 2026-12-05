@@ -6,11 +6,11 @@
   xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
   <channel>
     <title>COMP730 Announcements</title>
-    <link>http://www.cs.unc.edu/~porter/comp730/s25</link>
+    <link>https://donporter.github.io/courses/comp730/s25</link>
     <description>Announcements feed for the COMP 730 Operating Systems course</description>
     <item>
       <title>Initial webpage posted</title>
-      <link>http://www.cs.unc.edu/~porter/comp730/s25/announcements.html</link>
+      <link>https://donporter.github.io/courses/comp730/s25/announcements.html</link>
       <pubDate>Wed, 26 Nov 2025 00:00:00 -0500</pubDate>
       <dc:date>2025-11-26T00:00:00-05:00</dc:date>
     </item>
