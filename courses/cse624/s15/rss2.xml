@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"
+  xmlns:content="http://purl.org/rss/1.0/modules/content/"
+  xmlns:dc="http://purl.org/dc/elements/1.1/"
+  xmlns:trackback="http://madskills.com/public/xml/rss/module/trackback/"
+  xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
+  <channel>
+    <title>CSE624 Announcements</title>
+    <link>http://www.cs.stonybrook.edu/~porter/cse624/s15</link>
+    <description>Announcements feed for the CSE 624 Advanced Operating Systems course</description>
+    <item>
+      <title>Initial schedule and syllabus posted</title>
+      <link>http://www.cs.stonybrook.edu/~porter/cse624/s15/announcements.html</link>
+      <pubDate>Sun, 25 Jan 2015 00:00:00 -0500</pubDate>
+      <dc:date>2015-01-25T00:00:00-05:00</dc:date>
+    </item>
+  </channel>
+</rss>

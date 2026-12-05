@@ -1,0 +1,24 @@
+diff -rup gdb-7.7.1/gdb/remote.c ../gdb-7.7.1/gdb/remote.c
+--- gdb-7.7.1/gdb/remote.c	2016-02-04 13:19:57.000000000 -0500
++++ ../gdb-7.7.1/gdb/remote.c	2015-12-11 16:19:33.074165510 -0500
+@@ -6252,9 +6252,17 @@ process_g_packet (struct regcache *regca
+ 
+   buf_len = strlen (rs->buf);
+ 
+-  /* Further sanity checks, with knowledge of the architecture.  */
+-  if (buf_len > 2 * rsa->sizeof_g_packet)
+-    error (_("Remote 'g' packet reply is too long: %s"), rs->buf);
++  if (buf_len > 2 * rsa->sizeof_g_packet) {
++      rsa->sizeof_g_packet = buf_len;
++      for (i = 0; i < gdbarch_num_regs(gdbarch); i++) {
++          if (rsa->regs->pnum == -1)
++             continue;
++          if (rsa->regs->offset >= rsa->sizeof_g_packet)
++             rsa->regs->in_g_packet = 0;
++          else
++             rsa->regs->in_g_packet = 1;
++      }
++  }
+ 
+   /* Save the size of the packet sent to us by the target.  It is used
+      as a heuristic when determining the max size of packets that the

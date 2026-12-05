@@ -1,0 +1,292 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html 
+ PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+ "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>COMP 530: Lab 5: Disk Performance Analysis</title>
+<link rel="stylesheet" type="text/css" href="style.css" />
+<meta http-equiv="Content-Script-Type" content="text/javascript" />
+<script type="text/javascript" src="/util.js">
+</script>
+</head>
+<body>
+<h1>COMP 530: Lab 5: Disk Performance Analysis</h1>
+<div id="topnavbar">
+<ul class="topnavlist">
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Schedule</a></li>
+<li><a href="policies.html">Syllabus</a></li>
+<!--<li><a href="tentativeschedule.html">Tentative schedule</a></li>-->
+<li><a href="labs.html">Labs</a></li>
+<li><a href="tools.html">Tools</a></li>
+<li><a href="reference.html">Reference</a></li>
+<li><a href="announcements.html">Announcements</a></li>
+<li><a href="mailing.html">Mailing List</a></li>
+</ul>
+</div>
+
+<script type="text/javascript" src="labs.js"></script>
+
+<p>
+<b>Due on Wednesday, December 6, 2023, 11:59 PM<br/>
+</b>
+Note: You may use all of your remaining late hours on this lab, including after the deadline.  Also note that this assignment is strictly for extra credit and is not required.
+</p>
+
+<h2>Introduction</h2>
+
+<p>
+In this lab, you will measure the performance charactersitics of a
+hard disk drive (HDD) and a solid state drive (SSD).
+You will write a few simple micro-benchmarks,
+run them on a real test system, plot the results,
+and write a brief analysis of what you learned from the results.
+You will hand-in a write-up as a pdf---a few pages should be sufficient---as
+well as the code to run your tests.
+You are welcome to use existing unix tools, or write your own;
+if you write your own, they should only require a few tens or hundreds of lines of code.
+In either case, please hand in a script that runs all of your tests,
+so the TAs can understand precisely how you obtained the numbers you did.
+</p>
+
+<h3>Picking your group</h3>
+
+<p>
+You may do the lab alone, or in a group.  You can complete this lab with a different team than the previous lab, if you prefer.
+If you work in a group, please submit one assignment to Gradescope, and list all group members in the code comments.
+</p>
+
+
+<h2>Writing Microbenchmarks</h2>
+
+<p>
+The first task you will need to do is write several microbenchmarks.
+A microbenchmark is a simple measurement utility for different types of operations.
+Here, you will write one or more simple utilities (we recommend in C),
+that issue different I/O patterns to a disk.
+Note that Linux exposes disks
+to users as if they were simply a file (e.g., <tt>/dev/sda</tt>),
+so you can write this utility to use familiar file system interfaces
+(<tt>open</tt>, <tt>read</tt>, <tt>write</tt>, and friends).
+We do recommend you parameterize this utility to take different parameters
+and arguments (see the Lab 2 or Lab 4 starter code for an example of how one can use <tt>getopt</tt>
+to simplify command-line parameter processing).
+
+<p>The primary purpose is to understand the performance sensitivity
+of both types of devices to different I/O patterns.  Thus, you
+will also need to be able to create a range of different I/O types.
+</p>
+
+<div class="required">
+<p><span class="header">Exercise 1.</span> (10 points)
+Your first task is to write one or more microbenchmark utilities that can measure
+the time to issue different I/O patterns, as follows:
+</p>
+<ul>
+<li><b>I/O Size</b>: Sequentially write a range of logical blocks up to 1 GB, in different granularities.  Measure the throughput (i.e., 1 GB divided by the execution time of the writes).  The variable to change here is the size of each I/O.  The smallest sensible size is 4KB (one logical block).  So, you might write all 1GB in a series of 4KB writes, a series of 8KB writes, etc., up to a maximum of 100 MB.
+</li>
+<li><b>I/O Stride</b>: Extend the I/O Size experiment to also leave a configurable amount of space between each I/O request in the sequential write.
+	   The stride should range between 4KB and 100 MB, and be independent of the I/O size.
+</li>
+<li><b>Random I/Os</b>: Your microbenchmark framework should support a mode that
+	      can issue random writes within a range of LBAs.  This experiment should be
+	      able to set the range of acceptable offsets on the device, as well as a granularity,
+	      again ranging from 4KB to 100 MB.
+</li>
+<li><b>Read vs. Write</b>: For all of the tests above, you should also be able to issue
+	    the same I/O patterns as reads or writes.
+</ul>
+<p>
+Hint: You can test your framework for functional correctness by
+running these tests on a file on any system.  You only need to use the disk
+to collect performance measurements.  For easier testing, I would recommend
+that you pass the device name as a command-line parameter.  I would also
+write some unit tests that ensure you are really writing the
+patterns you think you are writing, say by re-reading the file after
+a test case.
+</p>
+<p>
+Hint: To reduce the effects of OS-level caching, open the device with
+<tt>O_DIRECT</tt>, and be sure to issue an <tt>fsync</tt> at the end
+of each test that involves a write (so you are actually measuring the time to
+write everything to disk, not just to cache).
+</p>
+<p>Hint: If you read an input, be sure it is in memory.  Or just use <tt>/dev/zero</tt>, which just generates zeros.  The issue is that if you read from a slower HDD, and benchmark on a faster SSD, you will be bottlenecked on reading from the HDD.</p>
+</div>
+
+<h2>Data collection logistics</h2>
+
+<p>You will use <tt>gwion.cs.unc.edu</tt> to run these tests.
+You will use the <tt>/dev/sdb1</tt> partition for the HDD experiments,
+and <tt>/dev/sda2</tt> for the SSD experiments.  Both should be world writable and filled with random data.</p>
+
+<p>In order to avoid interference with one another, we
+request that you use google sheets to reserve a slot
+for exclusive use of these disks.  A link will be shared in campuswire.
+Before you run any experiments on gwion, please check the reservation spreadsheet
+to avoid interfering with anyone else's tests.
+If no one has a reservation, you may run tests in "non-exclusive" mode
+(i.e., with the understanding someone else may be doing things, but
+you can make sure everything works properly on gwion or get
+some preliminary data this way).</p>
+
+<p>Please only hand-in data that you collected with exclusive use of the machine.</p>
+
+<p>The fact that we are sharing a single machine means you will need to plan ahead a bit,
+and that you will need to reserve a slot enough in advance of the deadline that you
+can have time to analyze the results, possibly run more experiments, collect
+more data if needed, and have time to write up the results before the deadline.</p>
+
+<h3>Getting enough samples</h3>
+
+<p>One important piece of good scientific methodology is
+collecting enough samples that you have some confidence
+your measurements are representative of the real average.
+Even in computer systems, there is some degree of natural variation
+(often moreso in the real world).
+If you run only one experiment, you may have come across a rare outlier.
+</p>
+
+<p>To keep this assignment tractible, we are going to require
+that each reported measurement is the mean of <b>at least 5 runs</b>.
+Be sure to keep data for each run, not just a mean, as you will also need to plot
+a confidence interval (more on this below).
+</p>
+
+<p>In deciding which points to test for each of the above experiments,
+for each variable to test, we suggest you start with the minimum, midpoint, and maximum.
+From here, you can add midpoints (think binary search) until the "shape" of the
+graph becomes clear.  You may use some judgment as to when you can skip points,
+but you should expect several of the lines to have a "knee" in the curve;
+points around the "knee" will be of particular interest.
+<b>At a minimum, there should be at least 16 data points collected</b>, evenly distributed
+over the variable space.</p>
+
+<p>For your own edification, the <i>correct</i> way to determine how many samples
+you need is to use a statistical method like the <a href="https://en.wikipedia.org/wiki/Student's_t-test">
+Student's T-Test</a> (NB: Check out the history of how this was developed),
+which uses an assumption about the expected distribution of samples
+and the measured variance to determine whether additional
+samples are needed.</p>
+
+
+
+<div class="challenge">
+<p><span class="header">Challenge.</span> (5 points)
+	 Use a Student's T-test or another statistical hypothesis test (as you see fit)
+	  to calculate how many samples
+	 are needed for each experiment.  In your write-up, explain
+	 your methodology, show some example calculations, and include
+	 a table of the number of experiments required for each data point.
+</p></div>
+
+<h2>Data collection and plots</h2>
+
+<p>This section will describe the specific experiments you should run,
+as well as how you should plot these data points.  You may use any
+graphing software you like.  Excel is probably simplest,
+although feel free to use other tools.  Prof. Porter is a fan of Ploticus,
+but there is a significant learning curve that is only worthwhile
+if you plan to use these tools again in the future.  Some of his students
+have found that the R language has some useful graphing tools.
+</p>
+
+<div class="required">
+<p><span class="header">Exercise 2.</span> (10 points)
+Collect data and graph the following experiments.
+Draw line graphs, with each point indicating a mean, and including 95% confidence
+intervals as error bars for each point.
+Unless otherwise indicated, all graphs report throughput
+on the y-axis.  You can calculate throughput as:
+total bytes read or written, divided by the completion time of the benchmark (excluding any
+setup costs, but definitely including the time to do an fsync on a write test).
+</p>
+<p>For each of these tests, include a plot for reads and a plot for writes.  There should be a complete set of
+all plots for the HDD and for the SSD.</p>
+<ul>
+<li><b>I/O Size</b>: The x-axis (variable under test) should be
+the I/O granularity, ranging from 4KB to 100MB.
+</li>
+<li><b>I/O Stride</b>: The x-axis should be the size of the stride (or "gap" between I/Os).
+	   You should plot lines for a few different I/O sizes (at least 5, ranging from 4KB to 10MB), to determine whether
+	   the trend is consistent or not.
+</li>
+<li><b>Random I/Os</b>: The x-axis should be the I/O granularity, again ranging from 4KB to 100 MB.
+	      You should plot this for a range of 1 GB worth of logical block addresses.
+</li>
+<p>Please also create a script that executes your framework with all of these parameters, such
+that a single command (like <tt>./myscript.sh</tt> will generate all of the expected data).
+This is useful for reproducing your results (in our case, for grading, but, if you continue doing
+any science in your future career, so that someone else can understand and replicate your experiment).
+</div>
+
+<h2>Analysis</h2>
+
+<p>The final step of this project is to do a short write up (1-2 pp of
+text, plus graphs) should be sufficient.  The write-up is open-ended,
+but what we are looking for here is some analysis and interpretation of these
+graphs.  </p>
+
+<div class="required">
+<p><span class="header">Exercise 3.</span> (5 points)
+Write 1--2 pp of text analyzing each graph and the trends, as discussed above.
+</p>
+<p>
+Some questions to consider in your write-up:
+What can you learn from these experiments?  Is there an "optimal"
+I/O size or pattern?  If you were designing a file system (or an application
+that does a lot of file I/Os), what lessons can you draw from these graphs.
+How do these results vary for reads vs. writes, or for HDDs vs. SSDs?</p>
+</div>
+
+<h3>Hand-In Procedure</h3>
+
+<p>You will be handing in the code and report via Gradescope.
+<b>If you work in a team, you should only submit one copy of your code in Gradescope; you can add your teammates to the handin.</b>
+We recommend handing in directly from your github repository to the assignment.
+</p>
+
+<p><b>Note: No autograding</b>.  Grading for this assignment will be entirely
+manual, and somewhat subjective (i.e., does the data make sense?  How clear is the analysis and discussion?).
+</p>
+
+<p>
+You may hand in more than once and we will take either the most recent or the one you designate as your submission, applying lateness penalties as appropriate (out-of-band).
+</p>
+
+<p>
+Pprograms will be tested or measurements checked on
+<tt>gwion.cs.unc.edu</tt>.  All  programs,  unless  otherwise  specified,
+should  be  written  to  execute  in  the  current  working  directory.  Your  correctness  grade  will  be  based
+solely  on  your  program's  performance  on
+<tt>gwion.cs.unc.edu</tt>.  Make  sure  your  programs  work  on
+<tt>gwion</tt>!
+</p>
+
+
+<p><b>Note:</b> We do not have an automated way to calculate late penalties.  These will be applied manually at the end of the semester.</p>
+
+<p>
+The program should be neatly formatted (i.e., easy to read) and well-documented.
+The <a href="style.html">Style Guide</a> gives additional guidance on lab code style.</p>
+
+<p>
+Make sure you put your name(s) in a header comment in every file you submit. </p>
+
+<p>If you complete any challenge problems, please describe the solution and how to demonstrate it in <tt>challenge.txt</tt>.
+Note that we have a separate submission option in Gradescope for submitting challenge problems, in order to accommodate later submissions without charging late hours.
+Even if you are submitting on time, please submit your challenge problems a second time through the appropriate challenge assignment --- we will only manually
+grade assignments handed in through the challenge option.</p>
+
+
+<p>
+<b>This completes the lab.</b>
+</p>
+
+
+<hr />
+<p class="lastupdated">Last updated: 2023-12-13 08:56:35 -0500
+ [<a href="http://validator.w3.org/check?uri=referer">validate xhtml</a>]</p>
+</body>
+</html>

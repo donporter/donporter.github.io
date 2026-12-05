@@ -1,0 +1,322 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html 
+ PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+ "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>CSE/ISE 311: Lab 1: PC Hardware</title>
+<link rel="stylesheet" type="text/css" href="style.css" />
+<meta http-equiv="Content-Script-Type" content="text/javascript" />
+<script type="text/javascript" src="/util.js">
+</script>
+</head>
+<body>
+<h1>CSE/ISE 311: Lab 1: PC Hardware</h1>
+<div id="topnavbar">
+<ul class="topnavlist">
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Schedule</a></li>
+<li><a href="policies.html">Syllabus</a></li>
+<!--<li><a href="tentativeschedule.html">Tentative schedule</a></li>-->
+<li><a href="labs.html">Labs</a></li>
+<!--<li><a href="tools.html">Tools</a></li>
+<li><a href="reference.html">Reference</a></li>-->
+<li><a href="announcements.html">Announcements</a></li>
+<!--<li><a href="mailing.html">Mailing List</a></li>-->
+</ul>
+</div>
+
+<script type="text/javascript" src="labs.js"></script>
+<p>
+<b>Due 11:59 PM, Friday, February 14, 2014</b>
+</p>
+
+
+
+<h2>Introduction</h2>
+
+<p>
+In this lab, you will design a "homebrew" PC system.
+You will select and price components including the CPU, motherboard,
+and disks.  You will hand in a brief summary of the system's features,
+a list of components and their prices (including shipping and tax), and 
+pdf printouts of each webpage you would order these components from.
+Each specified system will be checked that all of the hardware is mutually compatible.
+</p>
+
+<p>You are welcome to purchase and assemble this hardware, but this is not required.</p>
+
+<h3>Contests</h3>
+<p>
+10 bonus points will be awarded for the cheapest system in the class,
+best value (performance divided by cost), most powerful (highest performance), 
+and best overall design (selected subjectively).  Other meritorious designs
+may also be awarded bonus points.
+</p>
+
+
+<h3>Hand-In Procedure</h3>
+
+<p>
+Email the following items as attachments to cse311ta@cs.stonybrook.edu :
+</p>
+
+<ul>
+<li>A written (prose) summary of the system components you selected, what features you were trying to optimize for (price, performance, expandability, etc.) and the total price.</li>
+<li>A detailed list of each component by generic type (e.g., CPU, RAM, etc), specific model, price, and a link to the page listing it.</li>
+<li>For each component, print the webpage listing the item for that price to a pdf, as item prices may change over time.</li>
+<li>For comparison, identify as similar a model computer as possible on Dell's website, and print a quote (as pdf) for this machine, with the specifications.  Write a one paragraph discussion of which computer is a better value and why you think so.
+<li>How many late hours you used on this assignment (to ensure that we agree on this number).
+</ul>
+
+<p><i>If you submit multiple times, we will take the latest
+submission and count late hours accordingly.</i></p>
+
+
+<h3>Picking your group</h3>
+
+<p>
+You may do the lab alone, or in pairs.  If you work in pairs, only one student will hand in the assignment for you.  
+Be sure to list both partners' names on the handed-in assignment.
+</p>
+
+
+<h2>High-Level Goals</h2>
+
+<p>
+In designing a custom computer, you should first identify which goals are most important to you or your client.
+Some common goals include:
+</p>
+
+<ul>
+<li><b>Price</b>: Some users have minimal requirements (say just checking email and browsing the web).  These users are best served by the least expensive system that is still usable.</li>
+<li><b>Performance</b>: Some users need to run demanding applications, such as scientific workloads or video editing.  These users are best served by the most powerful system within their budget.  Note that "powerful" is not simply measured in CPU speed, but overall user experience.  Thus, all other components should perform similarly to the CPU, in order to avoid bottlenecks.</li>
+<li><b>Value</b>: Some users want the best performance per dollar spent.   In other words, they are willing to pay extra for more performance up to a point, but do not want to pay a premium for top-of-the-line components.  It is common to see a price/performance curve for components similar to the one below.  In evaluating components for value, one is generally best served to identify the "knee" of the curve.  In the image below, from <a href="http://www.pcauthority.com.au/News/169071,state-of-the-cpu-graph-showing-price-vs-performance-for-amd-and-intel.aspx">here</a>, the best value is often where the slope of the curve changes to become more steep (i.e., between 1.75 and 2.0). </li>
+</ul>
+
+<img src="cpu-table-2010.jpg"/>
+
+<p>In addition to these primary values, clients may also have particular concerns for the following:</p>
+<ul>
+<li><b>Energy Usage</b>:  Planning for energy consumption is beyond the scope of this course, but in general, the ideal system should be <i>energy proportional</i>.  In other words, power consumption should be proportional to the amount of work being done, and no power is used when the system is idle.  No system completely meets this goal.  My high-level advice is to evaluae components on: idle power consumption, peak power consumption, and the number of intermediate power states.</li>
+<li><b>Cooling Cost</b>: Cooling a data center is a major expense (and use of energy).  Some clients may want to minimize expected heat output from the system, and/or select components that tolerate operating at higher temperatures.  This information is generally specified for each component.</li>
+<li><b>Availability/Redundancy</b>:  Some mission-critical services must remain online, and clients are willing to pay a premium to ensure that the system stays online even during a hardware failure.  For instance, some servers have redundant power supplies---if one power supply fails, it can be replaced without powering off the server.  Similarly, most components have <i>hot-pluggable</i> models.  For instance, some systems allow administrators to removed and replace a hard disk without powering off the system.  These availability goals generally increase the total amount of hardware required, and often require more expensive hardware to support redundancy and hot-plugging.</li>
+<li><b>Expandability</b>:  Over the life of a computer system, a user may realize she needs additional storage, RAM, or other components.  Moreover, the price of a given component tends to drop over time (or capacity per dollar increases over time).  Thus, many users place a particular value on the ability to expand the system a few years in the future.  Expandability is generally dictated by the number of connectors on the motherboard, but can also be limited by the power supply and space in the case.  In general, expandability is one of the key reasons people build "homebrew" PCs---most off-the-shelf desktop or low-end server systems have limited expandability.</li>
+<li><b>Reliability</b>: Many users are willing to pay a little more (say around 10%) for quality parts to avoid premature failure of the system---especially for disks that store their data.  Learning which brands have good reputations is partially a matter of experience, but can also be informed by reviews online. </li>
+</ul>
+
+<div class="required">
+<p><span class="header">Exercise 1.</span>
+       Select a primary goal for your hardware design, and place this in your write-up.  Explain why you chose this goal.  Note that some 
+       additional constraints will be added in subsequent exercises.
+        </p>
+</div>
+
+<h3>Recommended Vendors</h3>
+
+<p>The following online vendors are good places to start shopping for components, 
+but are by no means an exhaustive list.  You are encouraged to shop at any site you like 
+for this assignment, as well as report particularly helpful sites to the instructor.
+Used parts are acceptable as well, as long as selecting used parts is consistent with your goals (e.g., price over reliability).
+</p>
+
+<ul>
+<li><a href="http://newegg.com">Newegg</a></li>
+<li><a href="http://cdw.com">CDW</a></li>
+<li><a href="http://frys.com">Fry's</a></li>
+<li><a href="http://amazon.com">Amazon</a></li>
+<li><a href="http://pricewatch.com">Pricewatch</a> (aggregator)</li>
+<li><a href="http://shopping.google.com">Google Shopping</a> (aggregator)</li>
+</ul>
+
+<h2>High-level System Requirement</h2>
+
+<p>
+The system you design should be sufficiently powerful to boot and run
+Ubuntu 13.10 server or desktop edition.  You may select whether you wish to 
+target a desktop or server system, which will affect the specific components you select.
+</p>
+
+<h2>Selecting a CPU, Motherboard, and RAM</h2>
+
+<p>In general, the best place to start with designing a system is with the motherboard, since this connects all of the components.  The types of
+connections available on a motherboard often dictate how many and which types of components can be selected.  I recommend selecting the CPU, motherboard,
+and RAM all at once, as these components are coupled fairly tightly.</p>
+
+<p>The primary consideration in matching a CPU to a motherboard is the <b>socket</b>, or specific arrangement of pins that connect the CPU to the motherboard.
+The socket type tends to be fairly generic.  For instance, all AMD processors of a certain class might have the same socket type (e.g., AM3 or AM3+).</p>
+
+<p>Within a socket type, you should also look at the memory bus speed.  The CPU, motherboard, and RAM must operate at 
+the same bus speed.  Most components can operate at multiple speeds, and thus there should be at least one speed at which
+all components can operate.  Note that the slowest component sets the speed of all components.  Memory bus speeds are commonly listed as
+first the memory interface specification (e.g., DDR3), followed by the supported rates (in memory transfers per second), which typically range from 800--2133.</p>
+
+<p><b>Important note:</b> A key benefit of standardized component interfaces is that similar but different components are <i>keyed</i>
+differently, preventing the user from accidentally plugging in an electrically incompatible component.  For instance, DDR2 and DDR3 RAM are 
+electrically incompatible, and place a notch in a 
+different part of the DIMM.  Thus, a DDR2 DIMM will not plug into a DDR3 motherboard.  That said, it is still possible to 
+damage components by incorrect connection, so double check all manuals and wiring diagrams before powering on a system.</p>
+
+<p>Most CPUs are shipped with a <b>heat sink</b>, or metal device designed to dissipate heat, as well as a fan.  This is required!  
+Check the specification, and reviews.  It is not uncommon for the included heatsink and CPU fan to be poor quality; even a relatively inexpensive
+heatsink/fan combo may be better than these.  Note that heatsinks and CPU fans are usually sold together, and are usually keyed to a specific CPU socket type or set of sockets.
+I treat this issue on a case-by-case basis, depending on reviews.</p>
+
+<p>Finally, note that most modern RAM performs best with, or even requires, pairs of DIMMs.  Thus, almost all RAM is sold in pairs.
+</p>
+
+<div class="required">
+<p><span class="header">Exercise 2.</span>
+       Select a CPU, motherboard, and RAM.  If needed, select a separate heatsink and CPU fan.
+       Double check that all relevant features are compatible, and that this specification is within the 
+       minimum requirements for Ubuntu 13.10.
+       Add these components and their prices to your list of specified items, and save printouts (as pdfs) of the 
+       vendor webpages.
+        </p>
+</div>
+
+
+<h2>Selecting a case</h2>
+
+<p>The primary compatibility concern in selecting a case is the form factor of the motherboard.  
+Cases include holes in a standard arrangement, into which brass mounting screws are inserted (see the image below).
+Screws then hold the motherboard to the motherboard.  The placement of mounting screw holes on the motherboard should match
+the pattern on the case, or else the case cannot hold the motherboard.</p>
+
+<img src="http://www.dansdata.com/images/buildpc/160/hexmount.JPG"/>
+
+<p>Other consideration in selecting a case are the number of bays for disk drives, ease of opening for service,
+and overall aesthetics.  Some cases are designed to reduce noise, better ventilate heat, or for a small form factor.
+If you purchase a narrow case, make sure the heatsink and CPU fan will fit within the enclosure.</p>
+
+<div class="required">
+<p><span class="header">Exercise 3.</span>
+       Select a system case.
+       Add this component and its price to your list of specified items, and save printouts (as pdfs) of the 
+       vendor webpages.
+        </p>
+</div>
+
+<h2>Selecting hard drives</h2>
+
+<p>In selecting hard drives, one must select drives that are compatible with the disk controller on the motherboard.
+There are relatively few options, such as SATA, SCSI, or IDE.  SATA has a few revisions, which are generally backwards compatible (e.g., a SATA II controller can 
+accept SATA I disks), but matching the versions will ensure optimal performance.</p>
+
+<p>Beyond the disk controller, the media type is a key consideration.  Recent flash solid state drives (SSDs) are much faster, 
+but lower capacity, more expensive, and tend to wear out sooner than traditional disk drives.</p>
+
+<p>Among types of traditional disk drives, the primary other variables to consider are size (more is better),
+the speed at which the disk rotates (higher is better, as this limits optimal read and write speed),
+and the amount of cache on the disk (more is better up to a point, as a larger disk cache can allow the disk 
+to reschedule requests more optimally).</p>
+
+<p>Finally, many users will want to spread their data across multiple drives, both for performance and redundancy if a drive fails.
+	    The most popular scheme for this is <a href="http://en.wikipedia.org/wiki/RAID">RAID</a>.  RAID 5 is a particularly popular
+	    scheme.</p>
+
+<div class="required">
+<p><span class="header">Exercise 4.</span>
+	 Read the Wikipedia article about RAID.  Be sure you understand RAID 0, 1, and 5, as well as 
+	 the types of failures each can tolerate.
+        </p>
+</div>
+
+
+<div class="required">
+<p><span class="header">Exercise 5.</span>
+       Select a hard drive.  Plan to purchase 3 drives for RAID 5, and ensure that the disk
+       controller in your motherboard will support this many drives.  If not, either select a different motherboard, 
+       or find a separate PCI-e card that permits additional drives. If drive data cables are 
+       not included with the motherboard, be sure to add these to your shopping list.
+       Add these components and their prices to your list of specified items, and save printouts (as pdfs) of the 
+       vendor webpages.
+        </p>
+</div>
+
+
+<h2>Selecting a power supply</h2>
+
+<p>Power supplies convert alternating current from the wall to direct current for each component.
+   Most power is delivered to components through the motherboard, but some devices, including disks,
+   case fans, and some GPUs, are also powered directly from the power supply.
+   Thus, you should select a power supply that is compatible with your motherboard, disks, and, if you add one,
+   a higher-end GPU.  Fortunately, there are a relatively small range of standards.  For instance,
+   most motherboards require a 24-pin and 8-pin ATX power connection.  Similarly, most disks
+   accept either an IDE- or SATA-style power connection; some even accept both (but not at the same time!).
+</p>
+
+<p>The other primary consideration in selecting a power supply is total wattage.  This should be enough to support
+       the current peripherals, as well as expected expansion.  
+</p>
+
+<p>Finally, many power supplies may also include either noise reducing features, or "green" features that improve
+	    energy efficiency.</p>
+
+<div class="required">
+<p><span class="header">Exercise 6.</span>
+       Select a power supply.  In your write-up, include the back-of-the-envelope calculations
+       that justify why this power supply is sufficient for the system you have designed.
+       Be sure the power supply includes a power cord, or include this in the parts list.
+       Add this component and its pricef to your list of specified items, and save printouts (as pdfs) of the 
+       vendor webpages.
+        </p>
+</div>
+
+<h2>Audio, Video, and peripherals</h2>
+
+<p>Most motherboards now include an onboard audio card, as well as USB controller.
+Some even include an inexpensive video card.  For a server, or regular user,
+the onboard video card is probably sufficient.  For a heavy video game player,
+media user, or user that wants multiple displays, it may be more appropriate to 
+purchase a separate video card.</p>
+
+<p>Most modern keyboards and mice simply use USB to connect to the system, although 
+	serial port (PS2) connections are also common even on modern motherboards.  
+	If you order a PS2 mouse or keyboard, be sure your motherboard supports this.
+</p>
+
+<p>Most modern monitors support both VGA (analog) and DVI (analog or digital) cable connections.
+   Some monitors also accept HDMI video inputs.
+   Monitors are also specified both by their diagonal screen size (in inches) as well as the pixel geometry (e.g., 1080x1920).
+   Video cards are similarly specified by the output geometries they support, and the number and types of output ports.
+   The video card must also be compatible with the motherboard (often using a PCI express x16 slot---check the protocol version).
+   As with most components, optimal video performance depends on the card and monitor being well-matched.
+   Both cards and monitors often support a range of configurations, and can default to a very low-quality setting (e.g., 640x480), but
+   this is not desirable.</p>
+   
+
+<div class="required">
+<p><span class="header">Exercise 7.</span>
+	 If your motherboard does not include USB ports, add a separate USB controller to your order.
+	 If the motherboard does not include a video card, or the included video card is inappropriate to the 
+	 deployment, add a video card.
+	 Finally, select a keyboard, mouse, and monitor.
+	 You may add speakers or a sound card if needed, but this is not required.
+       Add these components and their prices to your list of specified items, and save printouts (as pdfs) of the 
+       vendor webpages.
+        </p>
+</div>
+
+<div class="required">
+<p><span class="header">Exercise 8.</span>
+	 Go to Dell's website and find a computer with as similar expected performance as possible to the one you have designed.
+	 Obtain and save (as pdf) a detailed quote.  Write roughly one paragraph comparing the systems,
+	 using the criteria above.  How does price compare?  Other factors?  If you were in the market for a new computer,
+	 would you build your own or go ready-made?  Why?
+        </p>
+	<p>For the purpose of this comparison, it is ok to remove the additional cost of RAID from your custom built system.</p>
+</div>
+
+
+
+<p>
+<b>This completes the lab.</b>
+Hand-in the assignmemt over email to course staff, as specified above.
+</p>
+
+<hr />
+<p class="lastupdated">Last updated: 2014-05-09 22:40:26 -0400
+ [<a href="http://validator.w3.org/check?uri=referer">validate xhtml</a>]</p>
+</body>
+</html>

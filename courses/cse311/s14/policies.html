@@ -1,0 +1,557 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html 
+ PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+ "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>CSE/ISE 311: Systems Administration</title>
+<link rel="stylesheet" type="text/css" href="style.css" />
+<meta http-equiv="Content-Script-Type" content="text/javascript" />
+<script type="text/javascript" src="/util.js">
+</script>
+</head>
+<body>
+<h1>CSE/ISE 311: Systems Administration</h1>
+<div id="topnavbar">
+<ul class="topnavlist">
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Schedule</a></li>
+<li><a href="policies.html">Syllabus</a></li>
+<!--<li><a href="tentativeschedule.html">Tentative schedule</a></li>-->
+<li><a href="labs.html">Labs</a></li>
+<!--<li><a href="tools.html">Tools</a></li>
+<li><a href="reference.html">Reference</a></li>-->
+<li><a href="announcements.html">Announcements</a></li>
+<!--<li><a href="mailing.html">Mailing List</a></li>-->
+</ul>
+</div>
+
+
+<div id="overview">
+
+<br></br>
+<h1>Syllabus and Policies</h1>
+
+<ol>
+<li><a href="#prerequisites">Prerequisites</a></li>
+<li><a href="#who">Who Can Take This Class</a></li>
+<li><a href="#587">Taking This Class as 587</a></li>
+<li><a href="#exams">Examinations</a></li>
+<li><a href="#textbooks">Textbooks</a></li>
+<li><a href="#handouts">Handouts and Other References</a></li>
+<li><a href="#homework">Homework</a>
+ <ol>
+ <li> <a href="#lateness">Lateness</a></li>
+ </ol>
+</li>
+<li><a href="#dishonesty">Collaboration vs. Cheating</a></li>
+ <ol>
+ <li> <a href="#cheating">Cheating Yourself</a></li>
+ </ol>
+<li><a href="#grading">Grading</a></li>
+<!--
+<li><a href="#recordings">Lecture Recordings</a></li>
+-->
+<li><a href="#disabilities">Special Assistance</a></li>
+<li><a href="#integrity">Academic Integrity</a></li>
+<li><a href="#critical">Critical Incident Management</a></li>
+<li><a href="#acks">Acknowledgements</a></li>
+</ol>
+
+<h3><a name="prerequisites">Prerequisites</a></h3>
+<p>
+The officially published prerequisite for this class are:</p>
+	<ul>
+	<li><a href="http://www.cs.stonybrook.edu/undergrad/cse_courses/cse214.html">CSE 214</a> (Computer Science II) </li>
+	<li>or <a href="http://www.cs.stonybrook.edu/undergrad/cse_courses/cse230.html">CSE 230</a> (Intermediate Programming in C and C++) </li>
+	<li>or <a href="http://www.cs.stonybrook.edu/undergrad/cse_courses/cse260.html">CSE 260</a> (Computer Science B: Honors) </li>
+	<li>or <a href="http://www.cs.stonybrook.edu/students/undergrad/ise_courses/ise208.html">CSE 208</a> (Intermediate Programming).</li>
+        </ul>
+<p>
+These courses are necessary background.  It is specifically recommended
+that you have some experience with debugging programs,
+as debugging a system configuration is quite similar to debugging a program.
+</p>
+
+<p>If you do not fulfill the above requirements, you should very
+strongly consider postponing CSE/ISE 311 until you are more prepared.</p>
+
+</ul>
+
+<h3><a name="who">Who Can Take This Class</a></h3>
+
+
+<p>CSE and ISE undergraduate-level courses are generally intended <i>only</i> for 
+undergraduate students in a CSE/ISE degree program such as the BS programs!</p>
+
+<p>If you do not fulfill the class <a href="#prerequisites">prerequisites</a>,
+you may not take this class without instructor permission.</p>
+
+<p>Unfortunately, the university registration system does not always validate
+prerequisites or enforce registrations based on degree programs or
+department affiliations.  Furthermore, we have limited resources available
+for this class: seating, teaching staff, and laboratory facilities.
+Therefore, at my discretion, I will collect information about each student
+who wants to take this class and correlate it with university records.  Then
+I will decide who can take the class.  Note that this is independent of
+whether you are already registered for the class or not.  Priority will be
+given to CSE undergraduate students.</p>
+
+<p>In either case, I will endeavor to allow everyone who has the proper
+background to take this class, including non-CS majors.</p>
+
+<p>Finally, the lab resources of this class are limited and thus reserved only
+for registered students.  No auditors are allowed in this class.</p>
+
+<h3><a name="587">Taking This Class as 587 </a></h3>
+
+<P>
+In accordance with the policies detailed in the
+<A HREF="http://www.cs.sunysb.edu/files/graduate/handbook_fall2011.pdf">
+CS Department Graduate Handbook</A>,
+under certain conditions students admitted to the M.S. program
+may be permitted to register for this course under the CSE 587 designation.
+The following special conditions apply to such students:
+</P>
+
+<p>
+For the purpose of assigning final course grades, students in CSE 587
+will be regarded as a completely separate group from those registered
+for CSE/ISE 311.  Thus the distribution of letter grades assigned
+to students in CSE 587 will have no impact on the distribution of
+letter grades assigned to students in CSE/ISE 311.
+</p>
+<p>
+I will likely assign letter grades to 587 students according to
+where they would fall in the grade distribution for 311, but reserve
+the right to grade them on a separate curve altogether at my discretion.
+</p>
+
+<h2><a name="exams">Examinations</a></h2>
+
+<p>
+There will be two exams in this course: a midterm exam, to be held in-class,
+and a final exam, which will be held during Finals Week at the officially
+scheduled date/time.  See the <a href="syllabus.html">course schedule</a> for
+specific exam times and locations. Both exams will be closed book.
+</p>
+
+<p>There will be an in-class midterm on Thursday, March 27, 2014. Please mark your calendars now. <b>If you have a conflict with the midterm, tell the instructor during the first two weeks of class, and we will schedule a makeup for a time before the exam is given to the rest of the class.</b> </p>
+
+<p><i>Special offer</i>: you can write your own exam questions! Submit a question with your solution to course staff in advance of the exam, and if we like it, it will appear on the exam.</p>
+
+<h2><a name="textbooks">Textbooks</a></h2>
+
+<p><b>Required Textbook:</b> We will be using this book for required course readings, as listed on the <a href="syllabus.html">course schedule</a>.
+	       The readings will not necessarily be in order, and I will supplement the book with additional required and optional 
+	       resources as needed.</p>
+
+<ul>
+<li> <p>Evi Nemeth, Garth Snyder, Trent R Hein, and Ben Whaley<br/>
+Unix and Linux System Administration Handbook, Fourth Edition<br/>
+Prentice Hall, July 2010.</br>
+ISBN-10: 0-13-148005-7. </br>
+</p>
+</ul>
+
+<p><b>Optional Textbooks:</b> The following books are useful references for this course and system administration in general.  
+	       These books are available from the amazon, and several are available for free on the Stony Brook
+	       campus through Safari books online (links below).  There is a concurrent user limit for the Safari service; if you have problems
+	       with this, let me know and I will ask for it to be increased.</p>
+
+<p>Other recommended system administration books and references:</p>
+<ul>
+<li>  <p>Matthias Kalle Dalheimer  and Matt Welsh<br/>
+      <em><a  href="https://libproxy.cc.stonybrook.edu/login?url=http://proquestcombo.safaribooksonline.com/book/operating-systems-and-server-administration/unix/0596007604">Running Linux</a></em><br/>
+      O'Reilly &amp; Associates, December 2005.<br/>
+      ISBN: 0596007604<br/></p>
+</li>
+<li>
+	<p>&#198;leen Frisch<br/>
+	<em><a  href="https://libproxy.cc.stonybrook.edu/login?url=http://proquestcombo.safaribooksonline.com/book/operating-systems-and-server-administration/unix/0596003439">Essential System Administration, 3rd Edition</a></em> <br/>
+        O'Reilly &amp; Associates, August 2002.<br/>
+	ISBN: 978-0-596-00343-2
+	</p>
+</li>
+<li>  <p>Thomas Limoncelli, Christina Hogan, and Strata Chalup<br/>
+      <em><a  href="https://libproxy.cc.stonybrook.edu/login?url=http://proquestcombo.safaribooksonline.com/book/operating-systems-and-server-administration/unix/9780321545275">The Practice of System Administration, Second Edition</a></em>
+      <br/>
+      Addison Wesley Professional, July 2007.<br/>
+      ISBN: 0321492668<br/></p>
+</li>
+
+</ul>	
+
+
+<!-- XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX -->
+<h2><a name="handouts">Handouts and Other References</a></h2>
+
+<p>
+Besides the course text, during the semester we may study some
+research papers from industry and academia.  We will also read parts
+of the source code of the Linux operating system.
+These references will be made available via the course home page,
+at the following URL:
+</p>
+<blockquote><p><code><a href="http://www.cs.stonybrook.edu/~cse311/">
+http://www.cs.stonybrook.edu/~cse311/</a></code></p></blockquote>
+
+
+
+<!-- XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX -->
+<h2><a name="homework">Homework</a></h2>
+
+<p>
+The homework in this course will consist of two types of activities:
+</p>
+<ol>
+<li> <p><b>Reading</b> from the textbook and other assigned readings.
+	You obviously won't be graded on this part of the homework,
+	but the exams will contain questions to determine
+	whether you have done the reading and integrated the
+	reading material into your own understanding of systems administration.  
+	</p>
+</li>
+
+<li> <p><b>Labs</b> in which you will practice system administration tasks,
+     such as installation and configuration of a system.
+     The course will also include a substantial, open-ended <b>final project</b>,
+     which will be a larger system configuration assignment.</p>
+</li>
+</ol>
+<p>
+Reading will take place on an ongoing basis throughout the semester.
+There will be four lab assignments, with each assignment due
+three to four weeks after it is issued.  
+I feel that hands-on experience is extremely important
+to effective systems administation, and so I have assigned a fairly high weight to the
+programming portion of the grade (see <a href="#grading">Grading</a> below)
+to help motivate you.  If you work in pairs, you should both understand what was done,
+as the exam will also include questions about the labs. </p>
+
+<p>You may work alone or with a partner for all assignments.
+  Larger teams will not be permitted. You may change partners 
+  after each assignment.  
+</p>
+
+<p>
+  Each team should only hand in one copy of each assignment for both partners.
+</p>
+
+
+<h3><a name="lateness">Lateness</a></h3>
+
+<p>Each student has <b>72 late hours</b> to be used at their discretion
+throughout the semester.  After your late hours are exhausted,
+each additional day late will incur a full letter grade penalty.
+In your lab handin code, you must include a file called slack.txt that lists how many late
+hours you have used.  
+</p>
+
+<p>If you work in a team, a late assignment deducts hours from <b>both</b> partners.
+      In other words, if an assignment is an hour late, both partners have spent one hour.
+</p>
+
+<p>
+Conflicts with other courses, research deadlines, holidays, etc. are unavoidable.
+Thus, you are expected to budget these to account for your other obligations,
+as well as plan ahead and start early.
+</p>
+
+<p>
+The lowest grade you will receive for lateness is a D.
+If you turn nothing in by the end of the semester for a given lab,
+you will get an F for that lab.
+</p>
+
+<p> I would recommend turning in what you have by the deadline for a
+lab, and then submit an updated version late if it will improve your
+grade after the deducted late penalties.  Course staff will generally
+not grade labs until several days to a week after they are turned in.
+</p>
+
+<p>Labs will no longer be accepted 72 hours after the last day of classes,
+	allowing students to spend the balance of their late hours.</p>
+
+<p>
+Exemptions to the lateness rule will be allowed in three cases:
+</p>
+
+<ol>
+<li> Illness, which has to be documented by a doctor and approved by the university.</li>
+<li> Death in the immediate family.</li>
+<li> Accomodations for students with disabilities, as prescribed by the university.</li>
+</ol>
+
+<p>No extensions will be given for any other reason.</p>
+
+
+<!-- XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX -->
+<h2><a name="dishonesty">Collaboration vs. Cheating</a></h2>
+<p>All enrolled students must complete and return a copy of <a href="honesty.pdf">this form</a>,
+which explains the course policies.  Course staff will not grade any assignments for a student
+until this form is received.</p>
+
+<p>
+In all labs you may work with a partner or alone.
+If you work alone, you submit your own work.  If
+you work in a team, you will submit your assignments jointly with your
+partner.  Whether or not you work in a team, you <i>may discuss</i> the
+assignments with anyone you like in general terms, but you <em>may not</em> share
+
+<i>code</i>, <i>specific solutions</i>, or <i>configuration files</i> 
+with anyone other than your partner.  The work you and your
+partner submit must be your own work.  Any evidence
+that a solution has been copied, shared, or transmitted <em>in any way</em>
+between non-partners (this includes using configuration or scripts written by others in
+previous semesters, or at other universities!) will be
+regarded as evidence of academic dishonesty.  
+</p>
+
+<p><b>Handing in someone else's work is expressly forbidden.</b></p>
+
+<p>
+Some more specific guidelines for the labs:
+</p>
+<ul>
+ <li>You should not discuss actual code, specific commands to use, or configuration file entries, in any form.  You may not discuss these at a white board.  You may not help each other debug your system.</li>
+ <li>You must write down the names of people with whom you discussed the assignment and what you discussed with them. If student A gets an idea from student B, both students must write down that fact and also what the idea was. </li>
+ <li>You must further acknowledge any other contributions (for example, ideas from Web sites or other sources). </li> 
+ <li>Take suitable precautions to protect your written work.  For instance, do not leave printouts lying around, lest you be suspected as an accessory to cheating.</li>
+ <li>You may not look at code from previous years of this course.</li>
+ <li>You may not look at code from similar courses at other universities.</li>
+ <li><b>Do not show another person (other than the instructor or TA) your work until after the semester end.</b>  Because we have a very liberal lateness policy, you should not assume that another student has completed an assignment after the deadline.</li>
+</ul>
+
+<p>
+Note that the course staff will use
+tools such as MOSS to detect cheating.  These tools are very good
+at comparing large sets of programing assignments and
+correlating those that have a shared code basis, <i>even</i> if the code has
+been changed significantly!  
+</p>
+
+<p> You are welcome to use existing public libraries in your
+programming assignments (such as public classes for queues, trees,
+etc.) You may also look at system or application source code for public domain
+software such as Linux, CUPS, or apache. Such activities qualify under approved
+collaboration practices, and you are welcome to take advantage of
+them.  Note that you <b>must</b> cite and 
+ acknowledge those sources properly.  Not doing so
+constitutes academic plagiarism, and will not be tolerated.</p>
+
+<p>
+I am very serious about not tolerating academic dishonesty.  In an undergraduate
+class, when I am able to establish that academic dishonesty has occurred, I
+generally assign the student in question a grade of "F" for the course and
+forward the particulars to the Undergraduate Program Director (UPD) for inclusion
+in the student's folder. If the
+student is a repeat offender, I ask that the UPD
+initiate proceedings to dismiss the student from the degree program.
+</p>
+
+<p>Intellectual dishonesty can end your career, and it is your responsibility to stay on the right side of the line. If you are not sure about something, ask.</p>
+
+<p>For more information, see the <a href="http://www.stonybrook.edu/uaa/academicjudiciary/index.shtml">Academic Judiciary</a> Web site.
+
+The following is an official statement required by the Undergraduate Council to be included in any undergraduate syllabus:
+
+    Each student must pursue his or her academic goals honestly and be personally accountable for all submitted work. Representing another person's work as your own is always wrong. Any suspected instance of academic dishonesty will be reported to the Academic Judiciary. For more comprehensive information on academic integrity, including categories of academic dishonesty, please refer to the academic judiciary website at <a href="http://www.stonybrook.edu/uaa/academicjudiciary/">http://www.stonybrook.edu/uaa/academicjudiciary/</a>.
+
+<h3 name="cheating">Cheating Yourself</h3>
+
+<p>Let me also appeal to your better nature, and remind you of what you will miss out on if
+       you engage in dishonest behavior.</p>
+
+<p>This is a demanding course, and computer science and information systems are a demanding majors.  A successful CS/IS student 
+	will learn many skills that are in high demand on the job market.
+	In this course, I hope you will learn to build and maintain computer systems---a very	
+	valuable skill.</p>
+
+<p>It is my experience that there are some skills that can only be learned 
+      through struggling with a problem, such as debugging a complex configuration error.
+      If you "take a shortcut" by cheating,
+      you will nominally complete the assignment, but you are cheating yourself
+      of learning how to fix these problems in the future.</p>
+
+<p>By analogy, this class is like signing up with a personal trainer.  If you 
+      tell your trainer you did all your exercises while she had her back turned,
+      are you actually going to be stronger?</p>
+
+<p>When you graduate, I hope you will get a good job.  Your employer and colleagues
+	will expect you to be a master programmer.  If you are not a master programmer, 
+	and you won't be if you violate the academic integrity policy,
+	you will not have a long or rewarding career.
+	</p>
+
+<p>In summary, these academic honesty guidelines are in your long-term interest.</p>
+
+
+<!-- XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX -->
+<h2><a name="grading">Grading</a></h2>
+
+<p>The course will be graded with +/- grades (e.g., A, A-, B+, etc.).</p>
+
+<p>
+The final grade will be determined as follows:
+The raw scores obtained by all students on each assignment and exam will be
+standardized for that particular assignment or exam either (at my discretion)
+by converting them to percentile scores, or else by applying a linear
+transformation to map the scores to a standard [0, 100] scale.
+A weighted sum of the resulting standardized scores will then be formed
+(with weights as shown below) to obtain a composite score for each student.</p>
+<ul>
+	<li>  Lab 1                        (10%)   </li>
+	<li>  Lab 2                        (10%)   </li>
+	<li>  Lab 3                        (10%)   </li>
+	<li>  Lab 4                        (20%)   </li>
+	<li>  Midterm examination          (25%)   </li>
+	<li>  Final examination            (25%)   </li>
+</ul>
+<p>
+Finally, the composite scores will be ranked, and I will apply a subjective
+method of my choice to determine the cutoffs for each grade category.
+Absolute performance standards, the distribution of composite scores,
+information derived from late homeworks, and class participation are factors
+likely to contribute to this decision.</p>
+
+<p>Generally speaking, to get at least a B+ in this class, your overall
+numeric grade in this class must be above 75% of the total possible number
+of points (not counting extra credit).  Note that this does not mean that
+everyone who gets less than 75% will automatically get a grade less than B+.</p>
+
+
+<p>To pass this course, you have to get at least 50% of the total numeric
+cumulative grade, not counting extra credit.  Note that if you get less than
+50%, it does not mean an automatic failing grade, but the grade will not be
+a good one either.</p>
+
+<p>Attendance and participation in classes, in particular, will be factors
+that can offset borderline grades.  This includes conversations with the
+instructor and TA over email, using the class mailing list, and so on.  I
+also often take into account evidence of improvement over the course of a
+semester.  However, I will not entertain end-of-term pleas to get a certain
+grade.</p>
+
+<p>So that you can get an idea of how you are doing as the term progresses,
+I will report rough percentile information when I hand back each assignment.
+Final percentile scores will not be computed until after all grade changes
+and corrections have been taken into account at the end of the term.</p>
+
+<p>The exams are closed book and include a mix of multiple-choice, short answer,
+and programming questions.</p>
+
+<!--
+<p><b>Grading of Programming Assignments</b>: The programming assignments
+include a grading script that the course staff will use to grade 
+your work.  Note that the labs also include questions which affect your grade,
+but functionality and a correct implementation is the primary factor in grading.</p>
+-->
+
+<p><b>Re-grading</b>: after each grade is given out, you will have a chance
+to discuss it with the grader and the instructor.  You must first discuss
+your grade with the grader, within the first 48 hours after the grade has
+been handed back.  It's highly recommended that you take some time to review
+your entire grade before discussing it with the grader.  After discussing
+your grade with the grader, if you wish, you may discuss it with the
+instructor during office hours or by appointment. <b>If, after discussion 
+with the grader or instructor,
+you ask for an assignment to be regraded, the entire assignment will be regraded.
+Your grade can be improved or harmed by regrading.</b>
+</p>
+
+<p><b>Extra credit:</b> Some labs may include optional challenge problems, which may be completed 
+for extra credit.  Please indicate if you do these in your lab's challenge.txt file.
+The instructor may also assign bonus work in class at my discretion.
+Any extra credit points accrued by any student will be used as follows.  
+The final course grade will be assigned as a letter grade which excludes all extra
+credit points.  Then I will apply a subjective method to determine how much
+value to assign to extra credit points.  Extra credit points can only be
+used to raise your final course letter grade.  In other words, <b>you are not
+obligated to do any of the extra credit work</b>, and you can still get an A in
+this course.  <br/><b> A note of caution:</b> in the past, some students have spent 
+too much time working challenge problems and gotten behind on core assignments;
+note that the relative value of extra credit is small compared to the main 
+course assignments.
+</p>
+
+<p>
+<b>Working alone on the Labs:</b> Some of you may choose to work alone on assignments; others may work in teams. To be fair to the people who work alone, I often will expect more substantial work accomplished when working in pairs. In addition, when assigning final course grades, I will often apply a subjective method to account for people who worked alone.</p>
+
+<!--
+<h2><a name="recordings">Lecture Recording</a></h2>
+
+<p>Recordings of the lectures (audio and screen capture, no video) 
+will be made available on BlackBoard. These recordings are intended to 
+help students review the material after attending lectures, 
+and are not a substitute for attending lectures in person.
+Lecture attendance is still expected, to facilitate questions, announcements, 
+and discussion.  If lecture recording substantially harms attendance, it will be discontinued.</p>
+
+<p><b>This is a best-effort service
+and should not replace lecture attendance.</b>  Student questions, chalkboard 
+drawings, and other materials may not record properly, and TLT warns that 
+recordings may be accidentally lost. </p> 
+-->
+
+<!-- XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX -->
+<h2><a name="disabilities">Special Assistance</a></h2>
+
+<p>
+The Provost has required that all faculty include the following statement
+in their syllabus handouts:
+</p>
+<blockquote><p>
+	     If you have a physical, psychological, medical or
+             learning disability that may impact on your ability
+             to carry out assigned course work, I would urge that you
+             contact the staff in the Disabled Student Services office
+             (DSS), Room 133 Humanities, 632-6748/TDD.  DSS will review
+             your concerns and determine, with you, what accommodations
+             are necessary and appropriate.  All information and
+             documentation of disability is confidential.
+</p></blockquote>
+
+
+<h3><a name="integrity">Academic Integrity</a></h3>
+
+<p>
+Each student must pursue his or her academic goals honestly and
+    be personally accountable for all submitted work. Representing
+    another person's work as your own is always wrong. Faculty are
+    required to report any suspected instances of academic
+    dishonesty to the Academic Judiciary.  Faculty in the Health
+    Sciences Center (School of Health Technology &amp; Management,
+    Nursing, Social Welfare, Dental Medicine) and School of 
+    Medicine are required to follow their school-specific 
+    procedures.  For more comprehensive information on academic
+    integrity, including categories of academic dishonesty, please
+    refer to the academic judiciary website at 
+    http://www.stonybrook.edu/uaa/academicjudiciary/
+</p>
+
+<h3><a name="critical">Critical Incident Management:</a></h3>
+
+<p>
+    Stony Brook University expects students to respect the rights, 
+    privileges, and property of other people. Faculty are required
+    to report to the Office of Judicial Affairs any disruptive
+    behavior that interrupts their ability to teach, compromises 
+    the safety of the learning environment, or inhibits students'
+    ability to learn.  Faculty in the HSC Schools and the School of
+    Medicine are required to follow their school-specific 
+    procedures.
+</p>
+
+<h3><a name="acks">Acknowledgements</a></h3>
+<p>Portions of this course design, organization, policies, syllabus, web design, etc. came from Gene Stark, Erez Zadok, and Ellen Liu.
+</p>
+
+
+</div>
+
+<hr />
+<p class="lastupdated">Last updated: 2014-05-09 22:40:26 -0400
+ [<a href="http://validator.w3.org/check?uri=referer">validate xhtml</a>]</p>
+</body>
+</html>

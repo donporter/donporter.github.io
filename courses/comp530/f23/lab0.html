@@ -1,0 +1,408 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html 
+ PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+ "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>COMP 530: Lab 0: C Warm-Up</title>
+<link rel="stylesheet" type="text/css" href="style.css" />
+<meta http-equiv="Content-Script-Type" content="text/javascript" />
+<script type="text/javascript" src="/util.js">
+</script>
+</head>
+<body>
+<h1>COMP 530: Lab 0: C Warm-Up</h1>
+<div id="topnavbar">
+<ul class="topnavlist">
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Schedule</a></li>
+<li><a href="policies.html">Syllabus</a></li>
+<!--<li><a href="tentativeschedule.html">Tentative schedule</a></li>-->
+<li><a href="labs.html">Labs</a></li>
+<li><a href="tools.html">Tools</a></li>
+<li><a href="reference.html">Reference</a></li>
+<li><a href="announcements.html">Announcements</a></li>
+<li><a href="mailing.html">Mailing List</a></li>
+</ul>
+</div>
+
+<script type="text/javascript" src="labs.js"></script>
+
+<p>
+<b>Due 11:59 PM, <strike>Tuesday, August 29, 2023</strike>, Wednesday, September 6, 2023</b>
+</p>
+
+<h2>Introduction</h2>
+<p>
+This lab will be a very gentle introduction to C programming in a Linux (or Linux-like) environment.
+</p>
+
+<h2>Getting Started</h2>
+
+<h3>Set up Docker</h3>
+
+<p>Setup the your Docker environent by following the steps outlined in the <a href="ref/LinuxGettingStarted.pdf">Linux getting started guide (Docker Environment) document</a>. Using the same Docker environment ensures consistency during both the coding and grading process.</p>
+
+<p>
+<b>Mac/Linux</b>: When you run <kbd>./learncli.sh</kbd> and start the Docker image, Docker will create the <tt>workdir</tt> directory that is bridged between the image and your native operating system, where you can copy and move files between the the two.</p>
+
+<p>
+<b>Windows:</b> When you run <kbd>./learncli.ps1</kbd> and start the Docker image, Docker will create the <tt>workdir</tt> directory that is bridged between the image and your native operating system, where you can copy and move files between the the two.</p>
+
+<h3>Learn the Command Line</h3>
+
+<p>Read Chapters 2 through 6 in the
+<a href="https://linuxcommand.org/tlcl.php">
+Linux Command Line textbook</a>.
+This will teach you everything you need to know about running programs and navigating directories in your LINUX environment. Make sure you practice running the commands, the shell will be your playground for the semester, so gain familiarity with it.</p>
+
+<h3>Learn vim or emacs</h3>
+
+<p>We recommend using a terminal-based editor, such as <kbd>vim</kbd> or <kbd>emacs</kbd>.
+They are designed to make editing code very fast, although it may not seem like it at first.
+</p>
+
+<p>At this point, we recommend you pick one of these two editors and complete the tutorial as explained below.
+You can also try both and see which one you prefer.
+You may also open your preferred graphical text editor and edit files from <tt>learncli211/workdir</tt>.
+
+<p>It will take a while before you remember everything from the tutorial. We recommend you just learn enough to be comfortable enough to complete Part 1 of the assignment in vim or emacs, then you can go back to the tutor or look at other online guides for the next two weeks to learn more as you go.</p>
+
+
+<p><i>Note that the <tt>vim</tt> and <tt>emacs</tt> in your Docker image are configured with features for the C programming language and may look different than on your home computer.</i></p>
+
+<h4>Vim Tutorial</h4>
+
+<p>Start your Ubuntu environment that you set up earlier and type <kbd>vimtutor</kbd>. When you press enter, a tutorial document will be opened with <kbd>vim</kbd> explaining how to use it.</p>
+
+<h4>Emacs Tutorial</h4>
+
+<p>Start your Ubuntu environment that you set up earlier and type <kbd>emacs</kbd>. When you press enter, an emacs session will start.  You can begin the tutorial by holding down the Control key and typing <kbd>h</kbd>, then release the control key and type <kbd>t</kbd>.  This can be abbreviated <tt>C-h t</tt>.  To exit <kbd>emacs</kbd>, hold down Control while typing <kbd>x</kbd>, then release control and type <kbd>q</kbd>, or <tt>C-x q</tt>.
+
+<h4>Git Environment Variables</h4>
+
+<p>Git has certain config values it relies on, specifically your name and email which are transcribed in git commit logs. If you see the following output from a <kbd>git</kbd> command:</p>
+<pre>
+Author identity unknown
+
+*** Please tell me who you are.
+
+Run
+
+  git config --global user.email "you@example.com"
+  git config --global user.name "Your Name"
+
+to set your account's default identity.
+Omit --global to set the identity only in this repository.
+
+fatal: unable to auto-detect email address (got 'root@07a5f55598d3.(none)')
+</pre>
+
+<p>Then those values have not been set. You can run the commands git recommends here, but they will be cleared once you end your Docker session. Instead of doing that, you can edit the environment variables created once the container starts as follows:</p>
+<ol>
+<li> Start your container (<kbd>./learncli.sh</kbd> or <kbd>./learncli.ps1</kbd>).</li>
+<li> Open <kbd>../.bash_profile</kbd> in your favorite text editor (<kbd>vim ../.bash_profile</kbd>).</li>
+<li> Change lines 8-11 from...
+<pre>
+    #export GIT_AUTHOR_NAME=""
+    #export GIT_COMMITTER_NAME=""
+    #export GIT_AUTHOR_EMAIL=""
+    #export GIT_COMMITTER_EMAIL=""
+</pre>
+    to...
+<pre>
+    export GIT_AUTHOR_NAME="Ram Zees"
+    export GIT_COMMITTER_NAME="Ram Zees"
+    export GIT_AUTHOR_EMAIL="ramzs@live.unc.edu"
+    export GIT_COMMITTER_EMAIL="ramzs@live.unc.edu"
+</pre>
+    but with, of course, your own name/email instead of our mascot's fake email. Save the file.</li>
+<li> Restart the container.</li>
+</ol>
+
+<p>Again if you don't do this, you will have to enter <kbd>git config --global ...</kbd> after each restart if you want to commit, which is extra unnecessary work.</p>
+
+<h3>Github classroom</h3>
+
+<p>
+The files you will need for this and subsequent lab assignments in this
+course are distributed using the <a href="http://git-scm.com/">Git</a>
+version control system.
+</p>
+
+<p>This semester, we will use github classroom to hand-out and submit assignment.
+This means you will need to create an account at <a href="https://github.com">github.com</a> (if you don't have one already).
+When you click the link below to accept the starter code, it will ask you to link your github account to the class roster.
+If you have issues, send your github user ID to the instructor.
+If you create a new account you will need to verify your email address.
+Once you are invited to join the class, you will need to authorize github classroom to access your account.
+</p>
+
+<p>The next step will be to create either an SSH key or a Personal Access Token.</p>
+
+<h3>Setting up SSH authentication</h3>
+
+<p>
+In order to interact with GitHub from the command line, SSH authentication must be set up. This is a standard procedure and should only need to be done once.</p>
+
+<h4>On Your Local Computer</h4>
+<ol>
+<li> Navigate to the <tt>learncli211</tt> directory that contains the <kbd>learncli.sh</kbd> file, but do not execute it! This must be done outside of the container. If you are not sure whether or not your are in a container, then restart your console, and <kbd>cd</kbd> into <kbd>learncli211</kbd>.</li>
+<li> Type <kbd>ssh-keygen</kbd>, type <kbd>.ssh/id_rsa</kbd> as the location to save the key, and press enter for no passphrase at the password prompt.</li>
+
+<pre>
+$ ssh-keygen
+Generating public/private rsa key pair.
+Enter file in which to save the key (/home/root/.ssh/id_rsa): .ssh/id_rsa
+Enter passphrase (empty for no passphrase):
+Enter same passphrase again:
+Your identification has been saved in .ssh/id_rsa.
+Your public key has been saved in .ssh/id_rsa.pub.
+The key fingerprint is:
+SHA256:4yheFb7P2rzq/fJ71+AKPssyEQq7+bI0YcnK8+rzfr8 ceclia@topkek
+The key's randomart image is:
++---[RSA 2048]----+
+|                 |
+|                 |
+|        .        |
+|   ... ...       |
+|    =o .S.       |
+| . o...+.o    .  |
+|  + +oo o..  . ..|
+|  .=++. oOo.  o o|
+| .o=*=.oE*@B=+ . |
++----[SHA256]-----+
+</pre>
+
+<li> Inside of your <kbd>learncli211</kbd> folder, a folder called <kbd>.ssh</kbd> should now exist. Running <kbd>cat .ssh/id_rsa.pub</kbd> should output the needed key as text to the console, which you should copy for the next part. For the macOS Terminal, highlighting the key and then pressing <kbd>CTRL</kbd> + <kbd>C</kbd> should copy it; on Windows Terminal, you must highlight it and then <b>right-click</b> the highlighted text to copy it. If nothing is highlighted in Windows Terminal, a right-click will paste.</li>
+</ol>
+
+<h4>On GitHub</h4>
+<ol>
+<li> Click your profile in the top right corner.</li>
+<li> Click Settings -> SSH and GPG keys -> New SSH Key.</li>
+<li> Paste the contents of <tt>.ssh/id_rsa.pub</tt> into the "Key" section.</li>
+<li> Give it a Title and click "Add SSH Key".</li>
+</ol>
+
+
+<h3>Setting up a Personal Access Token</h3>
+
+<p>Alternatively to an SSH key, you may authenticate to github using a Personal Access Token by following these steps:</p>
+
+<ol>
+<li> Create your Github Personal Access Token based on the following tutorial. You may find the way to create it in **Settings --> Developer settings (end of the left column) --> Personal access tokens**
+     <ul>
+     <li> More documentaiton is available <a href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/creating-a-personal-access-token">here</a> </li>
+     <li> For security concerns, only grant access to **repo** for this token. </li>
+     <li> The personal access token looks like the following format: <tt>ghp_hTn***********2N9msm</tt></li>
+     </ul>
+     </li>
+<li> Find your repository HTTPS web URL on Github.
+     <ul>
+     <li> Your repository ULR looks like the following format: <tt>https://github.com/comp530-f23/lab0-[team-name].git</tt></li>
+     </ul>
+     </li>
+<li> Clone your repository by interpolating your personal access token before the <tt>github.com</tt>, following this pattern: <kbd>git clone https://[personal-access-token]@[repository-address]</kbd>.  For example, if repository is lab0-team-max.git and your token is <tt>ghp_hTndummytoken2N9msm</tt>, you would type the following to clone your repository:
+</li>
+</ol>
+
+<pre>
+# Example
+git clone https://ghp_hTndummytoken2N9msm@github.com/comp530-f23/lab0-team-max.git
+</pre>
+
+<h3>Getting familiar with git</h3>
+
+<p>
+Git is a powerful, but tricky, version control system.
+We highly recommend taking time to understand git so that you will be comfortable using it during the
+labs.
+We recommend the following resources to learn more about git, if you are not already a proficient user:
+<ol>
+<li> <a href="http://www.sbf5.com/~cduan/technical/git/">Understanding git conceptually</a>
+This is a MUST READ if you want to work on git smoothly. (You may
+skip the last part: Rebasing, for now)</li>
+<li> <a href="http://try.github.com/levels/1/challenges/1">Quick 15-20 mins online exercise to get to know git.</a></li>
+<li> <a href="http://www.kernel.org/pub/software/scm/git/docs/user-manual.html">Git
+user's manual</a></li>
+<li> If you are already familiar with other version control
+systems, you may find this
+<a href="http://eagain.net/articles/git-for-computer-scientists/">CS-oriented
+overview of Git</a> useful.</li>
+</ol>
+</p>
+
+
+
+<h3>Working in a group</h3>
+
+<p>You may complete this assignment alone or with as many teammates as you like,
+per the <a href="policies.html#grading-labs">course collaboration policy</a>.
+However, you are expected to understand all components of the work that is handed in,
+and you may find it useful to (re-)work any portions independently that a teammate completes on your behalf.
+Moreover, this assignment will also help you warm up on C programming.
+</p>
+
+<p>Once you join the group, you will be asked to create a team, or join a team in github.  Once a team is created, you can add members to your team.
+</p>
+
+<h2>Getting the starter code </h2>
+
+<p>You will need to click on <a href="https://classroom.github.com/a/VupsPwq7">this link</a>
+to create a private repository for your
+code.</p>
+
+<p>Once you have a repository, you will need to clone your private repository (see the URL under the green "Clone or Download" button, after selecting "Use SSH".
+You will want to issue this command from your Docker environment.
+For instance, if your private repo is called lab0-team-don:</p>
+
+<pre>
+git clone git@github.com:comp530-f23/lab0-team-don.git
+</pre>
+
+
+<h3>Editing the source</h3>
+
+<p>
+Next, you’ll want to edit a new file named hello.c. To begin editing this file in vim, simply run the command:
+</p>
+
+<pre>
+vim hello.c
+</pre>
+
+<h3>Authorship</h3>
+
+<p>Each source file in COMP 530 will begin with a standard header comment below. Note this header is checked by the autograder for an exact match. Please be sure to format your PID as a single 9-digit number with no spaces nor dashes. Since we do grade manually for style we do not include names on code listings to avoid biasing the grading.
+</p>
+
+<pre>
+// PID: 123456789
+</pre>
+
+<p>If you have multiple members in your team, include one comment line per member:
+
+<pre>
+// PID: 123456789
+// PID: 912345678
+// PID: 891234567
+</pre>
+
+<h3>Compiling and running the code</h3>
+
+<p>We provided a <tt>Makefile</tt> which effectively scripts compilation.
+To build the code simply type <kbd>make</kbd>.  You may wish to read the Makefile to understand
+the individual commands to compile the code.
+</p>
+
+<p>To run the code, simply type <kbd>./hello</kbd>.  Your initial output will be empty.
+</p>
+
+<h3>Lab Requirements</h3>
+
+<div class="required">
+<p><span class="header">Exercise 0.</span> (2 points.)
+Add code to print the following message, followed by a newline:</p>
+<pre>
+hello, welcome to comp 530!
+</pre>
+Also modify the code to return the value <tt>EXIT_SUCCESS</tt>.
+</p>
+</div>
+
+<p>Note that <tt>EXIT_SUCCESS</tt> is defined in a header file, <tt>stdlib.h</tt>.
+Your starter code includes a line:</p>
+<pre>
+#include &lt;stdlib.h&gt;
+</pre>
+<p>This include line brings all of the declarations from this file into the program that is being compiled.
+System-level headers are typically under <tt>/usr/include</tt>.</p>
+
+
+<div class="required">
+<p><span class="header">Exercise 1.</span> (4 points.)
+Add code to print a second line, with the process ID of the current process.
+For instance, if 2834 is the current process ID, the output should be:
+<pre>
+hello, welcome to comp 530!
+2834
+</pre>
+</p>
+</div>
+
+<p>Each running process in a system has a unique integer to identify it.  You can see
+the current set of processes on a Linux system using the <kbd>ps -eax</kbd> command.
+<b>Hint</b>: Check out the manual for <tt>getpid()</tt> using <kbd>man getpid</kbd> in your
+provided Docker environment</kbd>. Use the <kbd>q<kbd> key to exit. </p>
+
+<p>Note that your pid should be different each time <tt>hello</tt> runs.</p>
+
+<div class="required">
+<p><span class="header">Exercise 2.</span> (4 points.)
+Add code to print a third line, which lists the current working directory of the running process.
+For instance, if you are running <kbd>hello</kbd> from <tt>/root/workdir/lab0</tt> and the process ID is 2834, the output should be:
+<pre>
+hello, welcome to comp 530!
+2834
+/root/workdir/lab0
+</pre>
+</p>
+</div>
+
+<p>Note that the current directory is not always where the <tt>hello</tt> binary is.  For instance, if I <kbd>cd ..</kbd>
+out of my <tt>lab0</tt> directory, I can type <kbd>./lab0/hello</kbd> and the binary should run, but the output would
+then be:</p>
+<pre>
+hello, welcome to comp 530!
+2834
+/root/workdir
+</pre>
+
+<p><b>Hint</b>: Check out <kbd>man getcwd</kbd> for a helper function to get the current working directory.
+Do NOT hard-code a path in your code.</p>
+
+<h2>Hand-In Procedure</h2>
+
+<p>You will be handing in the code via gradescope.  You should have been added to the class;
+if not, please contact the instructors as soon as possible.
+<b>If you work in a team, you should only submit one copy of your code in gradescope; you can add your teammates to the handin.</b>
+We recommend handing in directly from your github repository to the assignment.
+Gradescope will run the autograding program, giving you immediate feedback on the assignment.
+You may hand in more than once and we will take the most recent, applying lateness penalties as appropriate (out-of-band).
+</p>
+
+<p>
+The autograder should be running the exact same container environment as your workspace, so
+we do not expect discrepancies.  However, should you notice a difference in behavior in the autograder that you cannot reproduce,
+let course staff know.</p>
+
+<p>
+Generally,  unless  the  homework  assignment  specifies  otherwise,
+you  should  compile  your  program using the provided Makefile (e.g., by just typing <kbd>make</kbd> on the console).
+Do not add any special command line arguments ("flags") or compiler options to the Makefile. </p>
+
+<p><b>Note:</b> We do not have an automated way to calculate late penalties.  These will be applied manually at the end of the semester.</p>
+
+<p>
+The program should be neatly formatted (i.e., easy to read) and well-documented.
+The <a href="style.html">Style Guide</a> gives additional guidance on lab code style.</p>
+
+<p>
+Make sure you put your pid(s) in a header comment in every source file you modify. For provided files that you do not modify, you should leave those files as-is.</p>
+
+<p>If you complete any challenge problems, please describe the solution and how to demonstrate it in <tt>challenge.txt</tt>.
+Note that we have a separate submission option in gradescope for submitting challenge problems, in order to accommodate later submissions without charging late hours.
+Even if you are submitting on time, please submit your challenge problems a second time through the appropriate challenge assignment --- we will only manually
+grade assignments handed in through the challenge option.</p>
+
+
+<p>
+<b>This completes the lab.</b>
+</p>
+
+<hr />
+<p class="lastupdated">Last updated: 2023-12-13 08:53:53 -0500
+ [<a href="http://validator.w3.org/check?uri=referer">validate xhtml</a>]</p>
+</body>
+</html>

@@ -1,0 +1,318 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html 
+ PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+ "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>CSE 311: Lab 4: LDAP Server</title>
+<link rel="stylesheet" type="text/css" href="style.css" />
+<meta http-equiv="Content-Script-Type" content="text/javascript" />
+<script type="text/javascript" src="/util.js">
+</script>
+</head>
+<body>
+<h1>CSE 311: Lab 4: LDAP Server</h1>
+<div id="topnavbar">
+<ul class="topnavlist">
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Schedule</a></li>
+<li><a href="policies.html">Syllabus</a></li>
+<!--<li><a href="tentativeschedule.html">Tentative schedule</a></li>-->
+<li><a href="labs.html">Labs</a></li>
+<!--<li><a href="tools.html">Tools</a></li>
+<li><a href="reference.html">Reference</a></li>-->
+<li><a href="announcements.html">Announcements</a></li>
+<!--<li><a href="mailing.html">Mailing List</a></li>-->
+</ul>
+</div>
+
+<script type="text/javascript" src="labs.js"></script>
+
+<p>
+<b>Due on Friday, May 9, 2014, 11:59 PM<br/>
+</b>
+Note: You may use your remaining late hours on this lab.
+</p>
+
+<h2>Introduction</h2>
+
+<p>
+In this lab, you will configure your VM to also run an LDAP server, and configure your 
+VM and wiki server to use LDAP to obtain user account information.
+As with the previous lab, you will need to read, understand, and search the manuals 
+for some configuration options.
+</p>
+
+<p>This lab will be graded on a scale of 10 points.</p>
+
+<h3>Picking your partner</h3>
+
+<p>
+You may do the lab alone, or with one partner.  
+If you work with a partner, only one student will hand in the assignment for you.  
+Be sure to list both partners' names on the handed-in assignment.
+</p>
+
+
+<h3>Getting started</h3>
+
+<p>
+You will use your VM from lab 3 to complete this assignment.
+</p>
+
+<h3>Hand-In Procedure</h3>
+
+<p>
+When you are ready to hand in your lab code and write-up,
+upload the following to blackboard under Lab 4:
+</p>
+
+<ul>
+<li>Your name and your partner's name.</li>
+<li>The name of the VM you want to hand in (i.e., which partner's VM you used).</li>
+<li>A description of any challenge problems completed (if applicable).</li>
+<li>How many late hours you used on this assignment (to ensure that we agree on this number).</li>
+<li>Any relevant LDAP server passwords.</li>
+<li>The user names and passwords for a sample account on LDAP, both for the system itself and for the wiki.  Be sure to list which users should have wiki access and which should not.</li>
+</ul>
+
+<p><b>Note:</b> Within a few days, the system administration staff will clone your VM, which will temporarily take it offline.</p>
+
+<p><i>Because cloning the VM is a somewhat involved procedure, please do not submit
+multiple times unless the change in your grade will be substantial.</i></p>
+
+<p>In this and all other labs, you may complete challenge problems for extra credit.
+If you do this, please include in your handin text
+a short (e.g., one or two paragraph) description of what you did
+to solve your chosen challenge problem and how to test it.
+If you implement more than one challenge problem,
+you must describe each one.
+</p>
+
+
+<h2>LDAP Overview</h2>
+
+<p>You may find it helpful to begin with a review of the slides on LDAP from 3/4.
+</p>
+
+<p><b>NB:</b> Ubuntu also provides an <a href="https://help.ubuntu.com/13.10/serverguide/openldap-server.html">excellent quick-start guide and explanation of LDAP</a> which you may find helpful.</p>
+
+<p>Lightweight Directory Access Protocol, or LDAP, is a network
+service for storing directory information.  One of the most common
+uses of LDAP is to store user account information, which is what you will do in this lab.
+</p>
+
+
+<p>For this lab, we will use OpenLDAP, an open-source implementation of the LDAP protocol client and server.  You can consult the manual for
+OpenLDAP <a href="http://www.openldap.org/doc/">here</a>.
+<b>Please read Chapter 1 of the manual before proceeding.</b>
+The manual also explains how to build OpenLDAP; we will skip these steps by using <tt>apt-get</tt>.
+Chapters 2, 5, 6, and 7 will be useful and you would benefit from skimming these now.
+</p>
+
+<p>The OpenLDAP server software is called <tt>slapd</tt>, and, by default, listens for connections
+on port 389.  A client connects to the server to query whether a user exists, a given password hash
+matches the database, etc.  The server generally stores its records in a database, BDB by default. </p>
+
+
+<p>
+Similar to DNS, LDAP stores records in a hierarchical, tree-like format; each entry in the database has a distinguished name (DN) that uniquely and globally identifies the record.
+Each DN is a comma-separated list of both the ancestors, followed by the name of the entry.
+For instance, "cn=porter,dc=oscar,dc=cs,dc=stonybrook,dc=edu" is a DN for a record (cn=porter), that has
+4 ancestors.  The administrator can make whatever hierarchy she likes,
+but DNS-like top-level hierarchies are common by convention.
+Globally unique identifiers allow a client to aggregate records from different LDAP servers.
+</p>
+
+<p>A record can store an abritrary number of fields.  A record can instantiate object types, which basically define a set of expected records.  For this assignment, you will need to define users as classes <tt>inetOrgPerson</tt>, <tt>posixAccount</tt>, and <tt>shadowAccount</tt>, which creates relevant record entries for a user.</p>
+
+<h2>LDAP installation</h2>
+
+<p>First, select a "domain" for which you want serve an LDAP directory information tree (DIT).  <b>Before you install</b>, configure this in <tt>/etc/hosts</tt>.  If I want my domain to be oscar.cs.stonybrook.edu, my hosts file should look like this:</p>
+
+<pre>
+127.0.0.1	localhsot
+127.0.1.1	ubuntu.oscar.cs.stonybrook.edu	ubuntu
+
+#The following lines are for IPv6 capable hosts
+::1  	       ip6-localhost ip6-loopback
+fe00:0	       ip6-localnet
+ff00::0	       ip6-mcastprefix
+ff02::1	       ip6-allnodes
+ff02::2	       ip6-allrouters
+</pre>
+
+<p>Note that it is possible, but substantially harder, to change the base DN for a server after installation.</p>
+
+<p>Use apt to install the slapd server; do not download and compile source.</p>
+
+<p>To start slapd, use <tt>service slapd start</tt>.  If the service fails to start, you can set the <tt>loglevel</tt> directive in the slapd.conf file, and look for entries in <tt>/var/log/syslog</tt>.</p>
+
+<h2>LDAP Configuration and Browsing</h2>
+
+<p>The configuration of sladp used to be in a single file, similar to many Unix utilities.  Now, slapd actually stores its own configuration in its own directory tree; in my opinion, this makes initial 
+setup and bootstrapping a little more difficult.  You can see the raw configuration database files under <tt>/etc/ldap/slapd.d</tt>, but you should <b>not</b> edit these files by hand---the format is fairly fragile and even a small error
+may be impossible to recover from.  Instead, you should use tools like <tt>ldapsearch</tt> and <tt>ldapmodify</tt> to read and modify configuration entries (as well as to create and edit user-facing records).</p>
+
+<p>For instance, you can read the current state of your configuration tree with this command:</p>
+
+<pre><kbd>sudo ldapsearch -Q -LLL -Y EXTERNAL -H ldapi:/// -b cn=config dn</kbd></pre>
+
+<p>Similarly, you can dump the current record for your domain (substituting your base dn for dc=oscar,dc=cs,dc=stonybrook,dc=edu) with this command:</p>
+
+<pre><kbd>sudo ldapsearch -x -LLL -H ldap:/// -b dc=oscar,dc=cs,dc=stonybrook,dc=edu dn</kbd></pre>
+
+<p>Currently, you will only have a top-level directory, and an administrator user.</p>
+
+<p><b>NB:</b> A useful, graphical tool for working with an LDAP server is <a href="http://jxplorer.org">jxplorer</a>.  Jxplorer lets you visually walk the directory tree.  You will need to install and run jxplorer on your own desktop machine, which may require you to create an ssh tunnel to connect to port 389 on your VM from outside the department or off campus.  You can modify entries in the tree with either command-line tools or jxplorer.  My recommendation is to start with jxplorer until you have a better intuition about the tree-structure of your data, and then get some practice with the command-line utilities.</p>
+
+
+<div class="required">
+<p><span class="header">Exercise 1.</span> (2 points)
+Install and configure slapd.  You may need to refer to the manual for
+the configuration parameters.
+</p>
+<p>
+Use jxplorer to verify that you can connect to the server and see a nearly-empty directory tree.
+</p>
+<p>In jxplorer, create two <tt>organizationalUnit</tt> objects (i.e., directories) under your base DN called <tt>users</tt> and <tt>group</tt>.  This will
+store your user and group objects.</p>
+</div>
+
+<h2>Create a directory hierarchy for users and groups on Linux</h2>
+
+<p>Your next task will be to create an organizational hierarchy, similar to <tt>dc=oscar,dc=cs,dc=stonybrook,dc=edu</tt>.  We recommend replacing oscar as your "organization", with something like your netid.
+Within your organization, you will need to create directories for groups, users, as well as an ldapadmin account record of classes <tt>simpleSecurityObject</tt> and <tt>organizationalRole</tt> types.
+</p>
+
+<p>Initially, create a test user and group in the appropriate folders using jxplorer.
+Set up the group first.  A group record should be of class posixGroup.
+The group record should include the following fields:</p>
+
+<ol>
+<li>cn is the group's name, or identifier, such as <tt>porter</tt>.  This is equivalent to the first entry in a record in <tt>/etc/group</tt>. </li>
+<li>gidNumber sets the group ID number, such as 4009.  <b>Be sure to select a group number that is substantially higher than the system will use for local groups</b> (e.g., starting at 4000 or 10000).</li>
+<li>One or more <tt>memberUid</tt> entries should be added to the group to indicate membership.  These are userid names, like <tt>porter</tt>.
+</ol>
+
+<p> 
+As described above, your user should be in the users folder, and should instantiate objectClasses top, inetOrgPerson, posixAccount, and shadowAccount.  Although some fields will not be instantiated,
+you should be sure to set up the follwing fields:</p>
+
+<ol>
+<li>cn and displayName should be set to the user's name</li>
+<li>gidNumber should set the default group number (e.g., 4009), and should match a group record.</li>
+<li>homeDirectory should be the user's home directory, like <tt>/home/porter</tt>.
+<li>uid is the human-readable, user id, like <tt>porter</tt>
+<li>uidNumber is a unique integer representing the uid, like 4010.  As with groups, select unique numbers that are not likely to be allocated by any clients (say starting at 4,000 or 10,000).
+<li>loginShell sets the default shell, such as <tt>/bin/bash</tt>
+<li>userPassword stores an md5 hash of the user's password.  You may set this in jxplorer, and it will offer you a selection of hash algorithms; select md5.
+</ol>
+
+<h3>Bulk and scripted creation of users</h3>
+
+<p>Creating entries by hand in jxplorer is cumbersome and error prone.  You can also create LDAP Directory Information Format files (.ldif) by hand,
+or write scripts that generate them for new users, and then add them in bulk.
+You can pattern match an ldif file (adapted from the Ubuntu tutorial), like the one below:</p>
+
+<pre>
+dn: cn=john,ou=group,dc=oscar,dc=cs,dc=stonybrook,dc=edu
+objectClass: posixGroup
+cn: john
+gidNumber: 5000
+
+dn: cn=john,ou=users,dc=oscar,dc=cs,dc=stonybrook,dc=edu
+dn: uid=john,ou=users,dc=oscar,dc=cs,dc=stonybrook,dc=edu
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: shadowAccount
+uid: john
+sn: Doe
+givenName: John
+cn: John Doe
+displayName: John Doe
+uidNumber: 10000
+gidNumber: 5000
+userPassword: johnldap
+gecos: John Doe
+loginShell: /bin/bash
+homeDirectory: /home/john
+</pre>
+
+
+<p>Such an ldif file can have an arbitrary number of records.  Once you have created this file, called test-info.ldif, you can add it to the tree using this command:</p>
+
+<pre><kbd>ldapadd -x -D cn=admin,dc=oscar,dc=cs,dc=stonybrook,dc=edu -W -f test-info.ldif</kbd></pre>
+
+<p>You can then use ldapsearch (or jxplorer) to confirm that the entries were created properly.</p>
+
+<div class="required">
+<p><span class="header">Exercise 2.</span>  (3 points)
+Create a directory hierarchy for your "organization", and create at least 3 test accounts and groups.
+Be sure to list these accounts and their passwords as part of your handin.
+</p>
+<p>Also, for your own edification, try adding users both through jxplorer and on the command line, via an ldif file.</p>
+</div>
+
+
+<h2>Configuring an LDAP client</h2>
+
+<p>As we discussed in class, Linux systems with Pluggable Authentication Modules, or PAM, can 
+be configured to get user and group information from LDAP <i>and</i> the local database.
+</p>
+
+<p>Begin by installing <tt>libnss-ldap</tt>.  Note that the apt setup dialog asks most of the questions you need to answer.  Nonetheless, you 
+may need to edit the following files:</p>
+<ol>
+<li><tt>/etc/ldap.conf</tt> --- This file configures the ldap server and search base (e.g., dc=oscar,dc=cs,dc=stonybrook,dc=edu) to use, as well as the server (use ldap://localhost).  The defaults for other options should be sufficient.</li>
+<li><tt>/etc/pam.d/common-[account,auth,password,session]</tt> all require entries for ldap and unix.  Be sure to check out <tt>try_first_pass</tt> for common-password and <tt>use_first_pass</tt> for common-auth.</li>
+<li><tt>/etc/nsswitch.conf</tt> --- this file configures where to get password, group, and shadow information.  This is where you can select files as well as ldap.</li>
+</ol>
+
+<p>Troubleshooting: If you have problems, start with the logs <tt>/var/log/syslog</tt> and <tt>/var/log/auth.log</tt> for
+messages about what might be going wrong.</p>
+
+<div class="required">
+<p><span class="header">Exercise 3.</span> (2 points)
+Configure your system to get users and groups from both the local database and LDAP.
+Once this is successfully configured, the output of <tt>getent passwd</tt> should include both local
+and LDAP user accounts.  Similarly, confirm that you can log in to the system as these users, and change their passwords.
+</p>
+</div>
+
+<h2>MediaWiki and LDAP</h2>
+
+<p>Part of what makes LDAP so useful is that a given server can manage
+multiple users of multiple services.  In the final exercise, we will also configure
+your MediaWiki server to use LDAP for user accounts.
+Specifically, we will create a group, called ldapwiki, which we can add system users to
+and automatically grant them wiki access with the same password.</p>
+
+<p>You will need to install and configure the <a href="http://www.mediawiki.org/wiki/Extension:LDAP_Authentication">mediawiki ldap plugin</a>.  The manual
+lists several examples of the configuration necessary.</p>
+
+<p>One particularly useful directive is:</p> 
+
+<pre>$wgLDAPRequiredGroups = array( "<domain>"=>array("cn=ldapwiki,ou=groups,dc=LDAP,dc=example,dc=com") );</pre>
+
+<p>where, the prefix should match your organization.</p>
+
+<div class="required">
+<p><span class="header">Exercise 4.</span> (3 points)
+Configure your wiki to allow ldap users in group ldapwiki.  Add one of your test users to this group, and keep one out of the group.  Verify that one user can log in and the other cannot.
+</p>
+</div>
+
+
+
+<p>
+<b>This completes the lab.</b>
+Hand in the assignment as explained above.  The system staff will clone your VM a few days after you hand in the assignment via blackboard, which temporarily takes the VM offline.  
+</p>
+
+
+<hr />
+<p class="lastupdated">Last updated: 2014-05-09 22:40:26 -0400
+ [<a href="http://validator.w3.org/check?uri=referer">validate xhtml</a>]</p>
+</body>
+</html>

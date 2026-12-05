@@ -1,0 +1,320 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html 
+ PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+ "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>COMP 411: Lab 3: Arrays and Functions in C</title>
+<link rel="stylesheet" type="text/css" href="style.css" />
+<meta http-equiv="Content-Script-Type" content="text/javascript" />
+<script type="text/javascript" src="/util.js">
+</script>
+</head>
+<body>
+<h1>COMP 411: Lab 3: Arrays and Functions in C</h1>
+<div id="topnavbar">
+<ul class="topnavlist">
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Schedule</a></li>
+<li><a href="policies.html">Syllabus</a></li>
+<!--<li><a href="tentativeschedule.html">Tentative schedule</a></li>-->
+<li><a href="labs.html">Labs</a></li>
+<li><a href="reference.html">Reference</a></li>
+<li><a href="announcements.html">Announcements</a></li>
+<li><a href="mailing.html">Mailing List</a></li>
+</ul>
+</div>
+
+<script type="text/javascript" src="labs.js"></script>
+
+<p>
+<b>Due 11:59 PM, Friday, February 2, 2018</b>
+</p>
+
+<hr size="2" width="100%" align="center">
+
+<h2>Reading</h2>
+
+<p>Prior to beginning this tutorial, carefully review the following material from the Perry and Miller textbook:  Chapters 21-23 (arrays) and 30-32 (functions).</li>
+</p>
+
+
+<hr size="2" width="100%" align="center">
+
+<h2>Exercise 1</h2>
+
+<p>
+Compile and run the program
+<a href="lab3/analyse.c">
+<tt>analyse.c</tt></a>. Modify the program to replace the loop containing repeated <kbd>getchar()</kbd> calls with a single call to <kbd>fgets()</kbd>.  Refer to P&amp;M (pp. 235-236) for details on the <kbd>fgets()</kbd> function, but here is a quick tip on its usage:
+
+<p> <kbd>fgets(text, MAX, stdin);</kbd>
+
+<p> <kbd>fgets</kbd> stands for "get string from file", and it stores the string read into <kbd>text</kbd>, reading up to a maximum number of <kbd>MAX</kbd> characters, from the file specified in the third argument, which in our case is the "standard input" or <kbd>stdin</kbd> (meaning keyboard, or a file if input is redirected using "&lt;").
+
+<p> Once you make this change, however, you will no longer have the length of the string in <kbd>length</kbd>, so you will have to use the C library function <kbd>strlen()</kbd> (see P&amp;M pp. 176-177 for details) to compute the length of the string.
+
+<p> Note that the string read using <kbd>fgets</kbd> has a newline character at the end, and <kbd>strlen</kbd> <i>includes</i> this newline character in the length of the string, which is not what we want.  So, adjust the string length accordingly.
+
+<p> Note that while there are several others ways to accomplish this exercise, you <i>must</i> do exactly as explained above, in particular:  (i) use <kbd>fgets()</kbd> to read the line of input; and (ii) use <kbd>strlen()</kbd> to compute the length of the input line.
+
+Call your program <kbd>ex1.c</kbd>.  Compile it and run it on a few inputs of your choice.  Also, run it on the sample inputs provided and check that the output is correct.
+
+<p>
+<hr> 
+<h2>Exercise 2</h2>
+
+<p> Make a copy of the program of Exercise 1, and name it <kbd>ex2.c</kbd>.  Modify the program so that it outputs the line entered by the user
+<i>in the reversed order of characters</i>.  Then, if the line is a <i>palindrome</i>, i.e., it reads the same forward and reverse, then your program should also indicate that.
+
+<p> Specifically, your program should display, "<kbd>Your input in reverse is:</kbd>" (with newline), and the reversed input on the next line.  And if the line were a palindrome, it should also print, "<kbd>Found a palindrome!</kbd>" (with newline).</p>
+
+<p>NOTE:  For this exercise, we will use a very strict definition of palindrome:  <i>A string is a palindrome if and only if it reads exactly the same backward as forward, including spaces and punctuation</i>.  Thus, for this exercise, "madam" is a palindrome, but "Madam" is not.  Also, "nurses, run" is not a palindrome, but "nursesrun" is.  We will use this highly restrictive definition for now just to make coding easier.</p>
+
+<p> Compile and run the program on a few inputs of your choice.  Also, run it on the sample inputs provided and check that the output is correct (i.e., identical to the output provided, no extra white space anywhere).
+
+
+<p>
+<hr> 
+<h2>Exercise 3</h2>
+
+<p>The following program computes the mean, standard deviation and correlation of two sets of data held in a 2-dimensional array: <a href="lab3/correlation.c">correlation.c</a>.  Read through the program and understand how it calculates these values using array accesses.  If you are unfamiliar with correlation, you can learn about the math behind it <a href="https://www.mathsisfun.com/data/correlation.html" target=_blank>here</a>.</p>
+
+<p>Rewrite the program to read 5 pairs of <strong>floats</strong> from input instead of being defined in the program.  The program should first print the string "Enter 5 pairs of floats (one per line):\n".  Then it should read the 5 pairs of floats, one pair per line, with the values in a pair separated by a space.  The first value on each line belongs to the 'X' dataset and the second value belongs to the 'Y' dataset.  You can also assume the user will not try to input invalid values.</p>
+
+<p>Specifically, use a <kbd>for</kbd> loop to read the floats from stdin, not a long series of <kbd>printf()</kbd> / <kbd>scanf()</kbd> calls.  You do not need to modify anything else in the program.</p>
+
+<p>Name the file <kbd>ex3.c</kbd>.  Compile and run your program on inputs of your choice.  Make sure it runs correctly on the sample inputs provided.  The numbers in the input are assumed to be in decimal floating-point format.</p>
+
+<p>To compile, you will need to slightly modify the compile command in order to include the basic C math library:</p>
+
+<pre>% gcc -o ex3 ex3.c -lm</pre>
+
+<p>The flag "<kbd>-lm</kbd>" tells the compiler to include the <kbd>l</kbd>ibrary of <kbd>m</kbd>ath functions.</p>
+
+<p><i>Reminder:</i> As explained in Lab 2, when reading integers separated by whitespace, the preferred method is <i>not</i> to put a space within the <span>scanf</span> format string:  i.e., <kbd>scanf("%f%f", ...)</kbd> is preferable to <kbd>scanf("%f %f", ...)</kbd>.  This is because <kbd>scanf()</kbd> automatically skips over whitespace when reading numbers, so the first version will work whether there is one or more spaces, tabs, or even newlines between the numbers.  The latter version, however, will expect a space between the numbers, not a tab or newline, and is thus unnecessarily over-specified.</p>
+
+<hr> 
+<h2>Exercise 4</h2>
+
+<p>Write a program to read in a series of text strings.  When you get an empty line, the program should return the count of 
+how many times each of the letters (A...Z) and (a...z) appear in the text and then exit, as illustrated below.  For this assignment,
+you may ignore any characters that are not letters, such as numbers or whitespace.  You should also count capital and lower-case
+letters together; for instance, the string "Aaa" should increment the count of 'A' by 3.</p>
+
+<p>Note that <tt>char</tt>'s here are ASCII characters, which are also encoded as numbers from 0..255.  Take a 
+quick look at the table of ASCII values <a href="http://www.asciitable.com/">here</a>.  For instance, 'A' is value 65 and 'Z' is 90;
+it is valid to write code like the following:<p>
+
+<pre>char buf[MAX_BUF];
+if (buf[0] >= 'A' && buf[0] <= 'Z') /* ... */
+</pre>
+
+<p>in order to figure out if a character in the char array is a capital letter or not.  Also note that upper and lower case ASCII values all differ by the fixed amount of 32.</p>
+
+<p>We provided you with some starter code in <a href="lab3/ex4.c">ex4.c</a>.  You may assume that no input line will be larger 
+than MAX_BUF.  As with exercise 1, note that fgets still returns one character for the newline, so take this into account when terminating the <tt>do</tt> loop in the example code.  </p>
+
+<p>Some example outputs follow:</p>
+
+<pre style="color: blue;">%  ./ex4
+<span style="color: red;">aaaaaaa</span>
+
+Distribution of letters in corpus:
+A: 7
+B: 0
+C: 0
+D: 0
+E: 0
+F: 0
+G: 0
+H: 0
+I: 0
+J: 0
+K: 0
+L: 0
+M: 0
+N: 0
+O: 0
+P: 0
+Q: 0
+R: 0
+S: 0
+T: 0
+U: 0
+V: 0
+W: 0
+X: 0
+Y: 0
+Z: 0
+</pre>
+
+<pre style="color: blue;">%  ./ex4
+<span style="color: red;">asdf;lkj
+sdkeiflan
+lsweinvk</span>
+
+Distribution of letters in corpus:
+A: 2
+B: 0
+C: 0
+D: 2
+E: 2
+F: 2
+G: 0
+H: 0
+I: 2
+J: 1
+K: 3
+L: 3
+M: 0
+N: 2
+O: 0
+P: 0
+Q: 0
+R: 0
+S: 3
+T: 0
+U: 0
+V: 1
+W: 1
+X: 0
+Y: 0
+Z: 0
+</pre>
+
+<pre style="color: blue;">%  ./ex4
+<span style="color: red;">the quick brown fox jumped over the lazy dog</span>
+
+Distribution of letters in corpus:
+A: 1
+B: 1
+C: 1
+D: 2
+E: 4
+F: 1
+G: 1
+H: 2
+I: 1
+J: 1
+K: 1
+L: 1
+M: 1
+N: 1
+O: 4
+P: 1
+Q: 1
+R: 2
+S: 0
+T: 2
+U: 2
+V: 1
+W: 1
+X: 1
+Y: 1
+Z: 1
+</pre>
+
+<hr> 
+<h2>Exercise 5</h2>
+
+<p>
+Have a look at the program
+<a href="lab3/bubble.c">
+<tt>bubble.c</tt></a>. Do you understand how it works? Compile and run 
+the program.
+
+<p>
+The number of swaps is not a very accurate measure of performance,
+as much time is inevitably spent comparing elements that do not require
+swapping. Modify the program to count the number of iterations of the 
+<kbd>do...while</kbd> loop and display this number together with the
+number of swaps.  Refer to the sample inputs and outputs provided on exactly how to format your I/O.
+
+<p> Name the file with your program <kbd>ex5.c</kbd>.   Compile and run your program on inputs of your choice, and also make sure it runs correctly on the sample inputs provided.
+
+
+
+<hr size="2" width="100%" align="center">
+
+<h2>Exercise 6</h2>
+
+<p>Write a function to compute <i>n choose k</i>, i.e., the value of the binomial coefficient <sup><i>n</i></sup>C<sub><i>k</i></sub>.  Call your function <kbd>NchooseK()</kbd>.  (For more on binominal coefficients, see <a href="https://en.wikipedia.org/wiki/Binomial_coefficient">Wikipedia article.</a>)</p>
+
+<p>Specifically, we will implement this function using the <a href="https://en.wikipedia.org/wiki/Binomial_coefficient#Recursive_formula" target=_blank>recursive definition</a>:</p>
+
+<pre>
+        NchooseK(n, 0) = 1
+        NchooseK(n, n) = 1
+        NchooseK(n, k) = NchooseK(n-1, k-1) + NchooseK(n-1, k)
+</pre>
+
+<p>You can assume that <i>k</i> will never be greater than <i>n</i>.</p>
+
+<p> Note: There is another, more common, definition of <kbd>NchooseK()</kbd> that is not recursive, and uses factorials.  You are not supposed to implement that definition.  Implement the recursive definition provided above, which only uses additions.</p>
+
+<p> Now write the <kbd>main()</kbd> function of your program so it does the following, <i>repeatedly:</i>  (i) reads two integers from the terminal, <i>n</i> and <i>k</i>, separated by space; (ii) calls <kbd>Nchoosek()</kbd> to compute the binomial coefficient; and (iii) displays the result.  The program should do so <i>repeatedly</i> until the user enters "0 0", in which case it prints the result ("1") and terminates.
+
+<p> Refer to the sample inputs and outputs provided on exactly how to format your I/O.  The numbers in the input are assumed to be in <i>decimal</i> format.  Name the file with your program <kbd>ex6.c</kbd>.   Compile and run your program on inputs of your choice, and also make sure it runs correctly on the sample inputs provided.
+
+
+<hr size="2" width="100%" align="center">
+<h2>Testing Inputs</h2>
+
+<p><i>Reminder:</i> Before beginning work, it is generally a good idea to run the following command so your terminal environment is set up properly:</p>
+
+<pre>% /home/porter/comp411/bin/comp411start</pre>
+
+<p>Sample inputs and corresponding outputs are provided under <kbd>/home/porter/comp411/samples/lab3</kbd>.  You should try running your program on the sample input files provided, and make sure the program's output is <strong>identical</strong> to that in the sample output files.
+
+<p>The sequence of steps to run your program and verify its output is as follows. First, copy all the sample input and output files to your <kbd>lab3</kbd> folder:
+
+<pre> % cd ~/comp411lab/lab3
+ % cp /home/porter/comp411/samples/lab3/* .
+</pre>
+
+<p>Then do the following to compile and run your programs:</p>
+
+
+<pre> % gcc ex1.c -o ex1 
+ % ./ex1 &lt; ex1in1 &gt; ex1result1 
+ % diff -qs ex1result1 ex1out1 </pre>
+
+<p>... and so on.  If <kbd>diff</kbd> reports the files are different, carefully inspect them to identify the differences.  You can run <kbd>diff</kbd> with some of the other options, as explained in Lab 2, to highlight the differences, and also use <kbd>pico</kbd> or <kbd>hexdump -c</kbd> to inspect the files.</p>
+
+<p>Before submitting your work, be sure that <i>each of your compiled programs</i> runs correctly on <i>all of the sample inputs provided</i> exactly.  You may receive zero credit if your program's output does not exactly match the sample outputs provided.</p>
+
+
+<hr size="2" width="100%" align="center">
+
+<h2>Due Date and Submission Procedure</h2>
+
+<p>Your assignment must be submitted electronically by <strong>11:59pm on Friday, February 2</strong>.</p>
+
+<p>You will submit your work on Exercises 1-6.  Specifically, the files <kbd>ex1.c</kbd>, <kbd>ex2.c</kbd>, <kbd>ex3.c</kbd>, <kbd>ex4.c</kbd>, <kbd>ex5.c</kbd> and <kbd>ex6.c</kbd> will be collected.</p>
+
+<p><strong>How to submit:</strong> Navigate to the folder where these files are stored (<kbd>~/comp411lab/lab3</kbd>), and run the following command for running a self-checking script (which does not submit the files):</p>
+
+<pre> % cd ~/comp411lab/lab3
+ % /home/porter/comp411/bin/selfchecklab3</pre>
+
+<p>If the self-check did not report any errors, you can submit your work as follows:</p>
+<pre> % cd ~/comp411lab/lab3
+ % /home/porter/comp411/bin/submitlab3</pre>
+
+<p>When you invoke the submit script, it submits your files, and once again performs a quick check on your source files (including compiling, running and comparing the output of your program with the expected output, for all sample input/output files), and provides a quick summary of any errors.  Your work is submitted regardless of whether errors were found or not, but you are free to fix any errors and submit again before the due date.</p>
+
+
+<p>In case of any problems, please contact the instructor or the TAs.</p>
+
+<hr size="2" width="100%" align="center">
+
+<address> Revised: 25 September 2005, f.mokhtarian@surrey.ac.uk </address>
+<address> Revised: 13 September 2017, Montek Singh, montek@cs.unc.edu </address>
+<address> Revised: 24 January 2018, Don Porter, porter@cs.unc.edu </address>
+
+<hr />
+<p class="lastupdated">Last updated: 2018-02-19 19:04:27 -0500
+ [<a href="http://validator.w3.org/check?uri=referer">validate xhtml</a>]</p>
+</body>
+</html>

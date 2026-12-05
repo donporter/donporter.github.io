@@ -1,0 +1,337 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html 
+ PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+ "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>COMP 730: Operating Systems</title>
+<link rel="stylesheet" type="text/css" href="style.css" />
+<meta http-equiv="Content-Script-Type" content="text/javascript" />
+</head>
+<body>
+<h1>COMP 730: Operating Systems</h1>
+<div id="topnavbar">
+<ul class="topnavlist">
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Schedule</a></li>
+<li><a href="policies.html">Syllabus</a></li>
+<!--<li><a href="tentativeschedule.html">Tentative schedule</a></li>-->
+<li><a href="announcements.html">Announcements</a></li>
+<li><a href="project.html">Project</a></li>
+<li><a href="mailing.html">Mailing List</a></li>
+</ul>
+</div>
+
+
+<div id="overview">
+
+<br></br>
+<h1>Syllabus and Policies</h1>
+
+<ol class="shortcuts">
+<li><a href="#description">Bulletin Description</a></li>
+<li><a href="#general">General Course Info</a></li>
+<li><a href="#instructor">Instructor Info</a></li>
+<li><a href="#textbooks">Textbooks and Resources</a></li>
+<li><a href="#detailed">Course Description</a></li>
+<li><a href="#audience">Target Audience</a></li>
+<li><a href="#prerequisites">Prerequisites</a></li>
+<li><a href="#objectives">Goals and Key Learning Objectives</a></li>
+<li><a href="#requirements">Course Requirements</a></li>
+<li><a href="#grading">Grading</a>
+       <ol class="shortcuts">
+       <li><a href="#grading-labs">Project Teams</a></li>
+       </ol>
+</li>
+<li><a href="#policies">Course Policies</a>
+ <ol class="shortcuts">
+ <li> <a href="#lateness">Lateness</a></li>
+ <li><a href="#dishonesty">Collaboration vs. Cheating</a></li>
+ <li><a href="#ai">AI Usage Guidelines</a></li>
+ </ol>
+</li>
+<li><a href="#ars">Accessibility Resources</a></li>
+<li><a href="#caps">Counseling and Psychological Services</a></li>
+<li><a href="#title9">Title IX Resources</a></li>
+<li><a href="#caveat">Disclaimer</a></li>
+<li><a href="#acks">Acknowledgements</a></li>
+</ol>
+
+<h2><a name="description">Bulletin Description</a></h2>
+
+<p>
+Theory, structuring, and design of operating systems. Sequential and cooperating processes. Single processor, multiprocessor, and distributed operating systems.
+</p>
+
+<h2><a name="general">General Course Info</a></h2>
+
+<table>
+<tr>	<td>Term:</td>		<td>Spring 2025</td></tr>
+<tr>	<td>Department:</td>	<td>COMP</td></tr>
+<tr>	<td>Course Number:</td>	<td>730</td></tr>
+<tr>	<td>Section Number:</td><td>001</td></tr>
+<tr>	<td>Time:</td>		<td>MW, 3:35-4:50</td></tr>
+<tr>	<td>Location:</td>	<td>SN 011</td></tr>
+<tr>	<td>Website:</td>	<td>http://www.cs.unc.edu/~porter/courses/comp730/s25</td></tr>
+</table>
+<br/>
+<br/>
+
+<h2><a name="instructor">Instructor Info</a></h2>
+
+<table>
+<tr>	<td>Name:</td>		<td>Dr. Donald Porter</td></tr>
+<tr>	<td>Office:</td>	<td>Fred Brooks 344</td></tr>
+<tr>	<td>Email:</td>		<td>porter at cs dot unc dot edu</td></tr>
+<tr>	<td>Phone:</td>		<td>919-590-6044</td></tr>
+<tr>	<td>Web:</td>		<td>http://www.cs.unc.edu/~porter</td></tr>
+<tr>	<td>Office Hours:</td>	<td>W 2:30--3:30 pm, or by
+appointment.</td></tr>
+</table>
+
+<h2><a name="textbooks">Textbooks and Resources</a></h2>
+
+<p> There is no textbook for this course. The course is based on a collection of journal and conference papers that describe the history and state of the art in operating systems. The list of papers and schedule will be posted on this site. You must read the papers before class. At a minimum we recommend two close readings. We will provide most papers online; those that are only available in hardcopy will be provided about a week before they are needed.</p>
+
+<h2><a name="detailed">Course Description</a></h2>
+
+<p>
+Students will study advanced operating system topics and be exposed to recent developments in operating systems research.
+In addition to being conversant in classic and recent research papers,
+this course aims to teach students to read research papers critically,
+formulate new research questions, and evaluate these questions experimentally.
+Thus, a significant portion of the course grade is determined by
+class participation and a course research project.
+</p>
+<p>
+Topics to be covered include: operating system design, virtual memory management, virtual machines, OS interaction with the hardware architecture, synchronization and communication, file systems, protection, and security.
+</p>
+
+<h2><a name="audience">Target Audience</a></h2>
+
+<p>The course is intended for graduate students and advanced undergraduates in computer science.
+Unlike prior courses in operating systems, which cover best practices, the focus of this course
+is on how to conduct and evaluate research in operating systems.  Certainly, this is a critical
+skill for students interested in pursuing a Ph.D.  Even for students planning to go to industry,
+say as a technical leader on a product, one must discern whether an exciting new idea is appropriate
+for a given situation; the same skills apply to this scenario.
+</p>
+
+<h2><a name="prerequisites">Prerequisites</a></h2>
+
+<p>
+The prerequisite for this class is COMP 530 (Operating Systems - undergraduate), or a comparable course at your undergraduate institution.
+For students who took COMP 530 at UNC, I would recommend taking this course if you have earned at least a B+ in COMP 530; you will likely
+struggle with the material if your COMP 530 grade was lower.
+COMP 530 provides necessary background.
+</p>
+
+<!--
+<p>To enroll in the Honors section, you must also have a 3.0 GPA (or higher), or be in the Honors Carolina program.</p>
+-->
+
+<h2><a name="objectives">Goals and Key Learning Objectives</a></h2>
+
+<p>
+Students will learn how to read and critique research papers in operating
+systems, as well as gain familiarity with seminal papers, ideas, and history within the field.
+Students will also gain hands-on experience with research in operating systems
+by completing a small research project as part of the course.
+</p>
+
+<h2><a name="requirements">Course Requirements</a></h2>
+
+<p>
+The course is taught in an interactive discussion style.
+Most of the work in this course consists of reading journal and conference papers. Most of the papers we read will be good, and all are influential. We will cover one to two papers at each class meeting. This class will be primarily discussion based. Active discussion will (hopefully) give you a non-trivial understanding of the material. </p>
+
+<!--
+<p>This class is larger than ideal for a discussion-based class. I believe we can overcome this hurdle if everyone comes to class well prepared to participate in (or lead) discussions. If you skim papers and space out during discussion, you are doing your colleagues a disservice by lowering the level of discussion.  The other problem, of course, is that individually you will learn much less if you follow that approach. The assignments and grading, therefore, are focused on creating an atmosphere where everyone comes to class well prepared for discussion.</p> -->
+
+<p>Class time will not be used to rehash the material in the papers. Instead, it will be used to highlight the important points and discuss some of the more interesting features. There will be as much as 10-15 hours of reading per week. <i>Do not take this course unless you are willing and able to do a lot of reading.</i></p>
+
+<p><b>Paper critiques.</b> We will read about 28 "core technical" papers in class (plus a number of "background" and "professional development" papers.) For each of the core technical papers, you will prepare an (approximately) 1-page written critique, which you can submit via gradescope (where you can also see a template/form). This critique must be turned in before the start of the class that discusses the paper.</p>
+
+<p><b>You may skip up to 4 critiques with no grading penalty.</b> </p>
+
+<p><b>Class participation.</b> The class will provide ample opportunity to get involved in the discussions, and if you do not regularly participate in discussions, you will not get as much out of the class as you could. Your class participation will be based on three factors: (1) the instructor's assessment of whether you were regularly involved in the discussions over the course of the semester, (2) turning in acceptable critiques as described above, (3) the in-class presentation of at least one paper (4) there might be several pop quizzes on the reading assignments over the course of the semester. If you turn in a critique (e.g., claim to have read and understood the paper) but your quiz indicates that you don't understand the paper, we will lower your class participation grade. (Note that if you don't turn in a critique for a class, you are "exempt" from taking a quiz for that class.)</p>
+
+<h2><a name="grading">Grading</a></h2>
+
+<p>
+The final grade will be determined as follows:
+A weighted sum of the assignment scores will then be formed
+(with weights as shown below) to obtain a composite score for each student.</p>
+<ul>
+	<li>  Participation and Reviews	  (75%)   </li>
+	<li>  Project                     (25%)   </li>
+</ul>
+<p>
+Finally, the composite scores will be ranked, and I will apply a subjective
+method of my choice to determine the cutoffs for each grade category.
+Absolute performance standards, the distribution of composite scores,
+information derived from late homeworks, and class participation are factors
+likely to contribute to this decision.</p>
+
+
+<h3><a name="grading-labs">Project Teams</a></h3>
+
+<p><b>Groups:</b> You may form groups of up to three students for the course project.
+All group members must be enrolled in the course, and listed in comments in the handed-in assignment.
+</p>
+
+<p><b>Deadbeats:</b> All group members are responsible for all
+code and text that is handed in.  Group members are responsible for ejecting students
+that are not contributing, or adjusting group composition on future assignments.
+<em>A word to the wise:</em> Think carefully about who you work with - a poor
+group member can harm your grade beyond repair.  Further, it is my experience that
+when students do not substantially participate in programming homeworks, but rather let their
+partner(s) do the work for them, they tend to perform poorly on exams.</p>
+
+<p>The instructor reserves the right to quiz or
+otherwise question any student about their understanding of work handed in;
+failure to explain the code satisfactorily is grounds for losing all points on the
+assignment.  If an assignment is found to constitute <a href="#dishonesty">academic dishonesty</a>,
+all group members are considered responsible and will all be reported to Honor Court.</p>
+
+<p><b>Changing Groups:</b> If something goes horribly wrong, you may change or reform groups on the project,
+after obtaining permission of the course instructor.
+</p>
+
+
+<h2> <a name="policies">Course Policies</a></h2>
+
+<p>
+There is no final exam for this course.</p>
+
+
+<h3><a name="lateness">Lateness</a></h3>
+
+<p>Each student may skip four reviews over the semester without a grading penalty.
+Late reviews will not be accepted.  The project is also due on the last day of classes, and extensions will not be allowed, so that students may focus on preparing for other exams.</p>
+
+<p>
+Conflicts with other courses, research deadlines, holidays, etc. are unavoidable.
+Thus, you are expected to budget these missed reviews to account for your other obligations,
+as well as plan ahead and start early.
+</p>
+
+<p>
+Additional reviews will be waived, or possible extensions to the final project will be allowed in three cases:
+</p>
+
+<ol>
+<li> Illness, which has to be documented by a doctor and approved by the university.</li>
+<li> Death in the immediate family.</li>
+<li> Accomodations for students with disabilities, as prescribed by the university.</li>
+</ol>
+
+<p>No extensions will be given for any other reason.</p>
+
+
+<!-- XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX -->
+<h3><a name="dishonesty">Honor Code</a></h3>
+<p>All enrolled students must complete the academic integrity homework on Gradescope.
+Course staff will not grade any assignments for a student
+until this form is received.</p>
+
+<p>Students are encouraged to discuss papers and study together.
+However, the written critiques and other homeworks must be your own work and handed in individually.
+The policies below apply to the course project.
+</p>
+
+<p>
+In the project you may work as a team.
+If you work alone, you submit your own work.  If
+you work in a team, what you submit may only have been written by team members, and all
+team members should understand and have contributed to the code handed in.
+</p>
+
+
+<p>Unlike a coding-focused course, such as COMP 530, your work is really the experiment and results more than the code artifact.
+So using third party code can be ok, if not wise, to accelerate an experiment.
+For instance, you can build your experiment by modifying Linux; you do not need to first write a new OS kernel from scratch.
+It is even ok to use someone else's patch to Linux, provided that you clearly document
+what is your original contribution and what was done elsewhere.</p>
+
+<p> The write-up you and your
+partner submit must be your own work.
+Code may be a combination of your work and third-party code, but you must document
+all third-party sources, as well as what you wrote or changed.
+Failure to document/attribute which students in the class contributed to the assignment is grounds for all students losing points on the project.
+</p>
+
+
+<p><b>Handing in someone else's work is expressly forbidden.</b></p>
+
+<p> I am very serious about not tolerating academic dishonesty.
+Unacceptable collaboration, copying or unapproved use of others results, or
+failure to attribute sources used to formulate a homework solution
+will be considered a violation of the UNC Honor Code and will be
+reported to the Student Attorney General.
+</p>
+
+<p>Intellectual dishonesty can end your career, and it is your responsibility to stay on the right side of the line. If you are not sure about something, ask.</p>
+
+<h3><a name="ai">AI Usage Guidelines</a></h3>
+
+<p>
+Carolina students are expected to follow these AI guidelines:
+</p>
+
+<ol>
+<li> AI should help you think, not think for you. You may be able to use these tools to brainstorm
+ideas, research topics, and analyze problems, but you must decide what’s appropriate and
+accurate.</li>
+<li> Engage responsibly with AI. You must evaluate AI-generated outputs for potential biases,
+limitations, inaccuracies, false output, and ethical implications. Do not put personal or
+confidential data into these tools.</li>
+<li> The use of AI must be open and documented. You should declare, explain, and cite any use of AI
+in the creation of your work using applicable standards (e.g., APA, MLA, course
+guidelines). Understand that you are ultimately 100% responsible for your final product.</li>
+<li> Follow specific AI guidelines in this syllabus. If you are unsure, check with me. Guidance offered
+in this syllabus would be referenced should an issue be referred to Student Conduct for alleged
+academic misconduct.</li>
+</ol>
+
+<p>Generative AI tools, such as ChatGPT, are not allowed on any assignment in this course.  All written and programming assignments must be completed by you (or your team), without the use of generative AI tools.  You may use a tool such as Grammarly to check your grammar or formatting, but not to generate content.</p>
+
+<p>Because a key learning exercise in this course is reading and understanding original source material, there is no substitute for doing this yourself.  Using an AI to summarize these texts is not a sufficient substitute for reading the text. </p>
+
+<h2><a name="ars">Accessibility Resources.</a></h2>
+
+<p>The University of North Carolina at Chapel Hill facilitates the implementation of reasonable accommodations, including resources and services, for students with disabilities, chronic medical conditions, a temporary disability or pregnancy complications resulting in barriers to fully accessing University courses, programs and activities.</p>
+
+<p>
+Accommodations are determined through the Office of Accessibility Resources and Service (ARS) for individuals with documented qualifying disabilities in accordance with applicable state and federal laws. See the ARS Website for contact information: https://ars.unc.edu or email ars@unc.edu.
+</p>
+
+<h2><a name="ars">Counseling and Psychological Services.</a></h2>
+
+<p>
+CAPS is strongly committed to addressing the mental health needs of a diverse student body through timely access to consultation and connection to clinically appropriate services, whether for short or long-term needs. Go to their website: https://caps.unc.edu/ or visit their facilities on the third floor of the Campus Health Services building for a walk-in evaluation to learn more. (source: Student Safety and Wellness Proposal for EPC, Sep 2018)</p>
+
+<h2><a name="title9">Title IX Resources</a></h2>
+<p>
+Any student who is impacted by discrimination, harassment, interpersonal (relationship) violence, sexual violence, sexual exploitation, or stalking is encouraged to seek resources on campus or in the community. Please contact the Director of Title IX Compliance (Adrienne Allison – <a href="mailto:Adrienne.allison@unc.edu">Adrienne.allison@unc.edu</a>), Report and Response Coordinators in the Equal Opportunity and Compliance Office (<a href="mailto:reportandresponse@unc.edu">reportandresponse@unc.edu</a>), Counseling and Psychological Services (confidential), or the Gender Violence Services Coordinators (<a href="mailto:gvsc@unc.edu">gvsc@unc.edu</a>; confidential) to discuss your specific needs. Additional resources are available at <a href="http://safe.unc.edu/">safe.unc.edu</a>.
+</p>
+
+
+<h2><a name="caveat">Disclaimer</a></h2>
+<p>The professor reserves to right to make changes to the syllabus, including project due dates and test dates. These changes will be announced as early as possible.
+</p>
+
+
+
+<h2><a name="acks">Acknowledgements</a></h2>
+<p>Portions of this course design, organization, policies, syllabus, web design, etc. came from Emmett Witchel and Erez Zadok.
+</p>
+
+
+</div>
+
+<hr />
+<p class="lastupdated">Last updated: 2025-03-21 15:40:27 -0400
+ [<a href="http://validator.w3.org/check?uri=referer">validate xhtml</a>]</p>
+</body>
+</html>

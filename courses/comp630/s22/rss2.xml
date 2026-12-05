@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"
+  xmlns:content="http://purl.org/rss/1.0/modules/content/"
+  xmlns:dc="http://purl.org/dc/elements/1.1/"
+  xmlns:trackback="http://madskills.com/public/xml/rss/module/trackback/"
+  xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
+  <channel>
+    <title>COMP630 Announcements</title>
+    <link>http://www.cs.unc.edu/~porter/comp630/s22</link>
+    <description>Announcements feed for the COMP 630 - Operating System Implementation course</description>
+    <item>
+      <title>&lt;a href=&quot;survey.pdf&quot;&gt;Self-check quiz&lt;/a&gt; posted</title>
+      <link>http://www.cs.unc.edu/~porter/comp630/s22/announcements.html</link>
+      <pubDate>Sun, 02 Nov 2025 00:00:00 -0500</pubDate>
+      <dc:date>2025-11-02T00:00:00-05:00</dc:date>
+    </item>
+    <item>
+      <title>Initial webpage posted</title>
+      <link>http://www.cs.unc.edu/~porter/comp630/s22/announcements.html</link>
+      <pubDate>Sun, 21 Sep 2025 00:00:00 -0500</pubDate>
+      <dc:date>2025-09-21T00:00:00-05:00</dc:date>
+    </item>
+  </channel>
+</rss>

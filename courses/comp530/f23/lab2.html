@@ -1,0 +1,977 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html 
+ PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+ "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>COMP 530: Lab 2: Simple Shell</title>
+<link rel="stylesheet" type="text/css" href="style.css" />
+</head>
+<body>
+<h1>COMP 530: Lab 2: Simple Shell</h1>
+<div id="topnavbar">
+<ul class="topnavlist">
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Schedule</a></li>
+<li><a href="policies.html">Syllabus</a></li>
+<!--<li><a href="tentativeschedule.html">Tentative schedule</a></li>-->
+<li><a href="labs.html">Labs</a></li>
+<li><a href="tools.html">Tools</a></li>
+<li><a href="reference.html">Reference</a></li>
+<li><a href="announcements.html">Announcements</a></li>
+<li><a href="mailing.html">Mailing List</a></li>
+</ul>
+</div>
+
+<script type="text/javascript" src="labs.js"></script>
+
+<p>
+<strike><b>Due 11:59 PM, Thursday, September 28, 2023.</b></strike>, <b>Due 11:59 PM, Thursday, October 4, 2023.</b>
+</p>
+
+<h3>Picking your group</h3>
+
+<p>
+You may do the lab alone, or in a group.  You should complete this lab with the same team as Lab 1, except with instructor permission.
+You will extend the code you wrote for Lab 1 to complete a working shell.
+If you work in a group, please submit one assignment to Gradescope, and list PIDs of all group members in the code comments.
+</p>
+
+<h2>Introduction</h2>
+
+
+<p>
+To become familiar with low-level Unix/POSIX system calls related to process
+and job control, file access, IPC (pipes and redirection).  You will write a
+mini-shell with basic operations (a small subset of Bash's functionality).
+Expected length of this C program is 1000-2000 lines of code (not very long,
+but the code will be challenging, so start early).
+</p>
+
+<h3>Getting the starter code </h3>
+
+<p>The starter code for this assignment is on the <tt>lab2</tt> branch of your <tt>thsh</tt> repository from lab 1.
+You will need to merge your solution for lab1 into the lab2 starter code.
+
+<pre>
+comp530% <kbd>cd ~/thsh</kbd>
+comp530% <kbd>git commit -am 'my solution to lab1'</kbd>
+Created commit 254dac5: my solution to lab1
+ 3 files changed, 31 insertions(+), 6 deletions(-)
+comp530% <kbd>git pull</kbd>
+
+Already up-to-date.
+comp530% <kbd>git checkout -b lab2 origin/lab2</kbd>
+Branch lab2 set up to track remote branch refs/remotes/origin/lab2.
+Switched to a new branch "lab2"
+comp530%
+</pre>
+
+<p>
+The <kbd>git checkout -b</kbd> command shown above actually does two
+things: it first creates a local branch <tt>lab2</tt> that is
+based on the <tt>origin/lab2</tt> branch provided by the course
+staff, and second, it changes the contents of your <tt>lab</tt>
+directory to reflect the files stored on the <tt>lab2</tt> branch.
+Git allows switching between existing branches using <kbd>git
+checkout <i>branch-name</i></kbd>, though you should commit any
+outstanding changes on one branch before switching to a different
+one.
+</p>
+
+<p>
+You will now need to merge the changes you made in your <tt>lab1</tt>
+branch into the <tt>lab2</tt> branch, as follows: <kbd>git merge lab1</kbd>.</p>
+
+<p>
+In some cases, Git may not be able to figure out how to merge your changes with
+the new lab assignment (e.g. if you modified some of the code that
+is changed in the second lab assignment).  In that case, the <kbd>git
+merge</kbd> command will tell you which files are <i>conflicted</i>,
+and you should first resolve the conflict (by editing the relevant files)
+and then commit the resulting files with <kbd>git commit -a</kbd>.
+</p>
+
+<h2>Helpful References</h2>
+
+<p>
+There are no required readings for this lab, but
+a few references explain how shells work in some detail.
+These references may provide substantial insight into
+how to complete this assignment.  <b>Do NOT copy and paste
+code from these sources into your assignment.</b>
+</p>
+
+<ol>
+<li> <a href="http://www.gnu.org/software/libc/manual/html_node/">The GNU C Library</a>.  See specifically Chapter 28.5, "Implementing a Job Control Shell".</li>
+<li> Chapters 4 and 10 of "The Design and Implementation of FreeBSD" (1st edition), or Chapters 4 and 8.6 (2nd edition).</li>
+</ol>
+
+<h2>Core assignment</h2>
+
+<p>
+You will fill in the C program, called "thsh.c" (for Tar Heels SHell)
+that performs a subset of commands you're
+familiar with from other shells like GNU's Bash.  You're welcome to study
+the code for bash, but the code you submit should be your own!
+</p>
+
+<p>
+Assuming you completed lab 1 correctly, the starter code for thsh should
+let you
+type commands, and they are initially just repeated back to the console:
+</p>
+
+<pre>
+$ ./thsh
+thsh> ls
+ls
+</pre>
+
+
+<p>Note that commands like <kbd>ls</kbd> are (usually) just programs.  There are a few built-in commands,
+discussed below.  In general, though, the shell's job is to launch programs and coordinate their input and output.</p>
+
+<p><b>Important:</b> You do not need to reimplement any binaries that already exist, such as <tt>ls</tt>.
+You simply need to launch these programs appropriately and coordinate their execution.</p>
+
+<h3>Helpful and allowed interfaces</h3>
+
+<p>You are welcome to use any standard C version, including C99 or C11, as well as K&R, ANSI, or ISO C.</p>
+
+<p>
+The code from lab 1 should be sufficient to parse any expected input for thsh.
+In this lab, you will need to take the parsed command and then use fork(2), clone(2),
+and/or and exec(2) (or flavors of exec, such as exece, execle, etc.).
+Programs you run should output to stdout and stderr (errors); programs you
+run should take input from stdin.  You will have to study the wait(2) system
+call and its variants, so your shell can return the proper status codes.
+You may use any system call
+(section 2 of the man pages) or library call (section 3 of the man pages)
+for this assignment, other than system(3).
+</p>
+
+<p><b>Hint:</b> Note that, by convention, the name of the binary is the first argument to a program.
+Carefully check in the manual of the exec() variant you are using whether you should
+put the binary name in the argument list or not.
+</p>
+
+<p>
+In general, your selection of libraries is unrestricted, with one important exception: you
+should avoid the use of <kbd>system()</kbd>, which is really just a wrapper for another shell.
+Speaking more broadly, it is not acceptable to simply write a wrapper for another shell---you should implement
+your own shell for this assignment.</p>
+
+<h3>Finding programs</h3>
+
+<p>Shells provide a nicer command-line environment by automatically searching
+common locations for commands.  For instance, a user may type <kbd>ls</kbd>,
+and the shell will automatically figure out that the binary is actually located at
+<kbd>/bin/ls</kbd>.  On Linux, the paths to automatically search
+is stored in the environment variable <kbd>PATH</kbd>.</p>
+
+<p>In Lab 1, you implemented code to parse the PATH and construct a table of
+prefixes to search for commands.
+In this lab, you will complete the <tt>run_command</tt> function in <tt>jobs.c</tt>,
+which actually finds and executes a command.  You will also need to add code to <tt>thsh.c</tt>
+to call this function.</p>
+
+<p>Hint: You can use the <kbd>stat()</kbd> system call to check whether a file exists, rather than
+relying on the more expensive <kbd>exec()</kbd> system call to fail.</p>
+
+<p>You may not use <tt>execlp()</tt>, <tt>execvp()</tt>, <tt>execvpe()</tt>, or any other *p* variant
+that searches the PATH for you.
+Also, be sure to correctly handle the case where the shell is launched with
+different values of PATH (i.e., do not hard-code a given PATH value or array of values).</p>
+<!--test the case where the user changes
+the PATH (as described below), ensuring that the
+newer PATH value is used.-->
+
+<p>You will also need to add code to <tt>thsh.c</tt> that checks whether a command is a built-in.
+(Hint: see <tt>handle_builtin</tt> from Lab 1.).  You should check for a builtin before trying
+to find a file on the file system.
+</p>
+
+
+<div class="required">
+<p><span class="header">Exercise 1.</span> (6 points)
+
+Implement simple command support in your shell.  Upon reading a line, launch the appropriate
+binary, or detect when the command is a special "built-in" command, such as <kbd>exit</kbd>.
+For now, <kbd>exit</kbd> and <kbd>cd</kbd> are the only built-in command you need to worry about, but we will add more
+in the following exercises.
+</p>
+
+<p>
+The shell should print output from commands as output arrives, rather than buffering all
+output until the command completes.  Similarly, if the user is typing input that should go
+to the running command via stdin, your shell should send these characters as soon as possible,
+rather than waiting until the user types a newline.  If you use the right <tt>exec</tt> variant,
+inheritance should handle most of this for you.
+</p>
+
+<p>You do not need to clear characters from the screen if the user presses backspace (and this doesn't "just work" on your system).  Simply rewrite
+the command on a new line without the missing character.  </p>
+
+<p>Be sure to use the <kbd>PATH</kbd> environment variable to search for commands.  Be sure
+you handle the case where a command cannot be found.</p>
+
+<p> When you are finished, your shell should be able to execute simple commands like <kbd>ls</kbd>
+and then exit.</p>
+
+<p>Note that for the purposes of testing/grading, your shell should only report an error
+if there was a failure to create or run the child process.  If the child runs and returns
+a non-zero exit code, shells (including <tt>thsh</tt>) do not treat this as an error.  Rather,
+a fully functional shell would store this in a special variable called <kbd>$?</kbd>; for this lab
+you may ignore exit_codes from the child.</p>
+
+</div>
+
+
+
+<h2>Changing Directories</h2>
+
+<p>
+Another built-in command you should support is 'cd' to change
+directory using the chdir(2) system call.
+</p>
+
+<pre>
+thsh> pwd
+/home/porter
+thsh> ls
+# shows files in /home/porter
+thsh> cd /tmp
+thsh> pwd
+/tmp
+thsh> ls
+# shows files in /tmp
+</pre>
+
+<div class="required">
+<p><span class="header">Exercise 2.</span> (3 points.)
+
+Add support for changing the working directory, (i.e., <kbd>cd</kbd>).  Verify
+that <kbd>pwd</kbd> works properly.  At this point, you should extend the starter
+code in <tt>handle_cd</tt> in <tt>builtin.c</tt>.
+</p>
+<p>Note that the working directory can affect the interpretation of environment variables,
+as '.', the current working directory, is a valid entry in <kbd>PATH</kbd>.
+</p>
+<p>
+Note that <kbd>cd -</kbd> should change to the last directory the user was in, and
+<kbd>cd</kbd> with no argument should go to a user's home directory (also stored in an
+environment variable).</p>
+<p>Similarly, the built-in command should handle the targets <kbd>cd .</kbd> and <kbd>cd ..</kbd>
+properly. (Note that every directory includes these file names if you type <kbd>ls -a</kbd>, so this should not require special handling.)</p>
+</div>
+
+<p>
+Now that we can change directories, let's add some style to our shell.
+Any self-respecting shell has a fancier command prompt, which includes the
+working directory.</p>
+
+<div class="required">
+<p><span class="header">Exercise 3.</span> (2 points.)
+
+Add the current working directory to your shell prompt.
+Rather than simply printing <kbd>thsh> </kbd>, instead print the current working directory in brackets, like this:
+</p>
+
+<pre>
+[/tmp] thsh> ls
+# shows files in /tmp
+</pre>
+
+<p>Hint: We recommend extending the <tt>print_prompt</tt> function in <tt>builtin.c</tt>.
+
+</div>
+
+<div class="challenge">
+<p><span class="header">Challenge!</span>  (1 bonus point)
+Complete support for a "NULL" entry in the PATH environment variable, i.e., two colons with nothing between them (there is a related challenge in Lab 1 to handle the parsing for this case).
+For example: <kbd>PATH=/bin:/sbin::/usr/bin</kbd>.  In this example,
+the third entry should be converted to the current working directory --- "./" would suffice.
+Demonstrate that this setting can find a binary file in the current working directory.
+When you change directories, the search should be changed to look in the new directory.
+</p>
+</div>
+
+
+<h3>Dealing with Zombies!</h3>
+
+<p> Whenever you fork a process (i.e.,
+create a new process), the forked process runs in parallel with the
+forking process.  If these processes are not synchronized properly, or
+do not terminate properly, you run the risk of creating a "zombie"
+process.  A zombie process is a process that does not execute (is
+"dead") but does not terminate and go away ("die") , and as such
+continues to consume resources within the operating system such as
+process descriptors.  If zombie processes accumulate, it is possible
+to slow down, hang, or crash the operating system.
+</p>
+
+<p>
+Since this
+assignment will be the first time many of you have created processes,
+there is an excellent chance you will create one or more zombie
+processes because of bugs in your program.  If this happens, your system
+can become sluggish and/or hang until you either reboot or open the task manager
+(or equivalent) to terminate them.
+</p>
+
+<p>
+That you
+will have bugs related to the use of fork is to be expected. However,
+to mitigate the effect of these bugs on the performance of the server,
+you need to take steps to limit the number of processes you can
+create. </p>
+
+
+
+<p>Unfortunately, the command to limit process creation depend on
+what your shell is.  The default shell on your container is bash.
+But you may be using another shell, such as tcsh or zsh.
+You can figure out what shell you are running with this command:</p>
+
+<pre>
+$ echo $SHELL
+/bin/bash
+</pre>
+
+<p>In this example, bash is the currently running shell.</p>
+
+<h4>Limiting processes in bash</h4>
+
+<p>These commands can keep you from creating too many processes:
+</p>
+<pre>
+ulimit -u
+ulimit -Su 10
+ulimit -u
+</pre>
+
+<p>
+The first command will show the limits of
+various resources you can consume. The second command limits the
+number of processes you can create to 10.  The third command will
+again show your limits and allow you to confirm that you've correctly
+limited the number of processes you can create.
+</p>
+
+<p>
+In order to execute these commands every time you
+create a shell intance, you can
+edit the file ".bashrc" (with a
+leading period) in your home directory, and add the line "ulimit
+-Su 10" to the file as the last line in the file.  This will
+always set the process limit and then you don't manually have to do
+it every time you log in.  </p>
+
+
+<h4>Limiting processes in tsch</h4>
+
+<p>This is the equiavlent tsch syntax as above:
+</p>
+<pre>
+limit
+limit maxproc 10
+limit
+</pre>
+
+<p>
+The first command will show the limits of
+various resources you can consume. The second command limits the
+number of processes you can create to 10.  The third command will
+again show your limits and allow you to confirm that you've correctly
+limited the number of processes you can create.
+</p>
+
+<p>
+In order to execute these commands every time you
+create a shell intance, you can
+edit the file ".cshrc" (with a
+leading period) in your home directory, and add the line "limit
+maxproc 10" to the file as the last line in the file.  This will
+always set the process limit and then you don't manually have to do
+it every time you log in.  </p>
+
+<h4>What to do if you run out of processes?</h4>
+
+<p>
+If you limit the maximum number of
+processes, then, if you have a bug in your program and are creating
+zombie processes, you'll eventually get an error message when you try
+to run your program (the message indicating the maximum number of
+processes has been exceeded).  This error message will be the only
+indication you get that you have a bug in your program.  Should this
+happen, you won't be able to continue testing your program until
+you kill off your zombie processes. To kill zombie processes, first,
+use the "ps" command to see the identities of the processes you've
+created:</p>
+
+<pre>
+ps - ef | egrep -e PID -e YOUR-ONYEN
+</pre>
+<p>
+where you
+replace <tt>YOUR-ONYEN</tt> with your ONYEN.  For
+example, if this were my login session I'd type:
+</p>
+<pre>
+ps -ef | egrep -e PID -e porter
+</pre>
+
+<p>
+ You can then use the "kill" command to kill any found
+zombie processes by using the process number (the PID) which is shown
+under the second column of output by the ps command.  To kill a
+process use the command: </p>
+
+<pre>
+kill PID
+</pre>
+
+<p> where PID is the number you get from
+executing the ps command.</p>
+
+<p><b>Generally, until you are certain your
+program is working, execute the ps command prior to logging out so that
+you can see if you are leaving behind any zombie processes and kill them before you log out.</b></p>
+
+
+<h3>Debugging</h3>
+
+<p>
+One feature which will help with development of your shell is to add debugging messages, which
+can be enabled when you start your shell.
+</p>
+
+<div class="required">
+<p><span class="header">Exercise 4.</span> (3 points.)
+Add debugging messages to your shell</p>
+<p>
+If you start thsh with -d, it should display debugging info on stderr:
+</p>
+<ul>
+<li> every command executed should say "RUNNING: [cmd]", where cmd is replaced with the text of the command. For instance, if you run <kbd>ls -l</kbd>, thsh should print "RUNNING: [ls]"</li>
+<li> When command ends you should say something following the pattern "ENDED: [ls] (ret=0)" and show <!-- its exit status -->
+the return value from <tt>run_command</tt></li>
+</ul>
+</div>
+
+<!--
+<h2>Variables and Echo Support</h2>
+
+<p>In some sense, a shell actually defines a simple programming language.
+Like any self-respecting language, thsh should have variables.
+In order to avoid confusion with commands, our shell will require all variable
+names to start with a '$' character, and only have either alphanumerical names or
+a single "special" character (e.g., '?', '@', etc.), and are terminated by a space or newline.
+</p>
+
+<p>
+For now, we will just add a few simple variables, namely the environment variables
+and a special variable to store the return code (<kbd>$?</kbd>).  You are welcome to
+add others if you like.
+</p>
+
+<p>A shell user may use a variable in a command, and the shell will automatically
+replace the variable with the value of this variable.  Similarly, a user may
+assign a new value to a variable (including an environment variable) using the built-in <kbd>set</kbd> commands.
+A useful tool for debugging variables is the <kbd>echo</kbd> program.</p>
+
+<pre>
+[/home/porter] thsh> echo $PATH
+/bin:/usr/bin
+[/home/porter] thsh> set PATH=/bin:/usr/bin:.
+[/home/porter] thsh> echo $PATH
+/bin:/usr/bin:.
+[/home/porter] thsh> ls
+foo.c Makefile
+[/home/porter]thsh> echo $?
+0
+[/home/porter]thsh> ls /blah
+/blah: no such file or directory
+[/home/porter]thsh> echo $?
+1
+</pre>
+
+<div class="required">
+<p><span class="header">Exercise 5.</span> (3 points.)
+Add variable support to thsh.  You should be able to
+set variables, and use them in commands, as illustrated above.
+</p>
+
+<p>Test your environment variable support with the <kbd>printenv</kbd> binary, which prints all of the environment variables and their values.
+Be sure that, if the shell user changes an environment variable, the output of <kbd>printenv</kbd> reflects this.
+</p>
+<p>
+It is ok to treat all variables as environment variables.  You may exclude or include <kbd>$?</kbd> from the environment variable list.</p>
+</div>
+
+-->
+
+<h2>Redirection Support</h2>
+
+<p>One of the most powerful features of a Unix-like shell is the ability to
+compose a series of simple applications into a more complex workflow.
+The key feature that enables this composition is output redirection.
+</p>
+
+<p>Redirection is accomplished by three special characters '&lt;', '&gt;', and '|'.
+You already wrote code in lab1 that identifies these characters in the course of parsing.
+</p>
+
+<p>The first two characters can direct input from a file into a program, and
+and output from a program, respectively.</p>
+
+<pre>
+[/home/porter] thsh> ls -l >newfile
+[/home/porter] thsh> cat &lt; newfile
+newfile
+thsh
+...
+</pre>
+
+<p>In the example above, the standard output of <kbd>ls -l</kbd> is
+directed to a file, named newfile.  If this file didn't exist previously, the shell
+created it.  Note that the <kbd>ls</kbd> program does not know it is writing to a file,
+and is not passed the string '>newfile' as an argument.
+Similarly, the contents of newfile are passed to the <kbd>cat</kbd> program
+as its standard input.
+</p>
+
+<!-- <p>Note that we are not constrained to just use standard input (handle 0)
+and output (handle 1) with these
+operators.  You should be able to put an integer in front of
+the operator to indicate another handle, such as stderr.</p>
+
+<pre>
+[/home/porter] thsh> somecommand 2>err.log
+</pre>
+
+<p>This example runs "somecommand" and redirects its stderr to "err.log". </p>
+-->
+
+<p>
+You'll have to learn how to manipulate file descriptors carefully using
+system calls such as open, close, read/write, dup/dup2, and more.
+</p>
+
+
+<p>Finally, you can string multiple applications together using the '|' operator:</p>
+
+<pre>
+[/home/porter] thsh> ls | grep .txt | wc -l
+4
+</pre>
+
+<p> In this example, my shell creates three child processes.  The
+first reads the contents of my home directory and outputs them to the
+<kbd>grep</kbd> program, which searches for the string '.txt'.  The
+output of <kbd>grep</kbd>, i.e., all files with the .txt extension, is
+then sent to the <kbd>wc</kbd> program, which counts how many lines of
+input it is given (i.e., the number of .txt files in my home
+directory.
+</p>
+
+<div class="required">
+<p><span class="header">Exercise 5.</span> (7 points.)
+
+Add support for all three forms of redirection described above.
+<br/>
+Be sure to run several test cases for piping applications together,
+and ensure that termination is handled cleanly.
+</p>
+</div>
+
+<div class="challenge">
+<p><span class="header">Challenge!</span>  (3 bonus points)
+Add support for assigning inputs to arbitrary file handles other than stdin and stdout.
+The syntax for specifying the file handle is to put an integer in front of
+the redirection operator to indicate another handle, such as stderr.  For example:</p>
+</p>
+
+<pre>
+[/home/porter] thsh> somecommand 2>err.log
+</pre>
+
+<p>This example runs "somecommand" and redirects its stderr to "err.log".
+Note that you should handle multi-digit integers.</p>
+</div>
+
+
+<h2>Scripting Support</h2>
+
+<p>
+Most shells can be run interactively as well as non-interactively.  In
+non-interactive mode, you can put the shell commands in a plain file---essentially creating
+a program of shell commands (called a shell script).  For
+example, if I put this in a file called "foo.sh":
+</p>
+
+<pre>
+cat foo.sh
+ls -l
+echo hello world
+</pre>
+
+<p>
+Then I can use this file (or program) to have the shell run these commands sequentially as follows:
+</p>
+
+<pre>
+$ thsh foo.sh
+</pre>
+
+<p> In other words, <kbd>thsh</kbd> will identify the string 'foo.sh' on its own
+command line and then interpret these commands as a batch.
+In a batch, the first line runs to completion, then the second, and so forth.
+These commands do not need to run in parallel, except for pipes on the same line (described below).
+</p>
+
+<p>One can also make the shell script, executable, and then run it
+directly like any other program.  For that, I need the file to start with a
+special character sequence called a 'shebang' followed by the path of the
+shell</p>
+
+<pre>
+$ cat foo.sh
+#!thsh
+ls -l
+echo hello world
+$ chmod u+x foo.sh
+$ ./foo.sh
+</pre>
+
+<p>
+Note that <kbd>thsh</kbd> must be in your PATH for the shebang above to work, otherwise,
+you should use an absolute path, like /home/porter/thsh/thsh.</p>
+
+<p>When in scripting mode, unlike interactive mode (the default you have implemented thus far), thsh does not need to print the prompt or commands within the script - only the output from the commands in the script.</p>
+
+<div class="required">
+<p><span class="header">Exercise 6.</span> (3 points.)
+Add support for thsh to run non-interactively: this boils down to basically
+supporting an optional input file argument.  If 'testscript' is a shell script,
+the following examples should work, where '$' indicates your default shell (e.g., bash).
+</p>
+
+<pre>
+$ ./thsh testscript
+</pre>
+
+<p>or</p>
+
+<pre>
+[/home/porter] thsh> chmod u+x testscript
+[/home/porter] thsh> ./testscript
+</pre>
+
+<p>Note that you implemented support for identifying comment characters in lab 1.</p>
+
+<pre>
+[/home/porter] thsh> #this is some text
+[/home/porter] thsh>
+</pre>
+</div>
+
+<h2>Challenge: Job Control Support</h2>
+
+<p>Another useful feature of a shell is the ability to pause and resume execution
+of a job.  Here, we define a job as a single command, which can be either a single process, or multiple processes in a pipeline.
+For instance, <kbd>ps -eaf | grep foo</kbd> would be a single job.</p>
+
+<p>In the case of a long-running program, it is helpful to be able to place it
+in the "background"---allowing the user
+to issue more commands interactively while the long-running program continues execution.
+</p>
+
+<p>Your shell should identify the special character '&amp;', which means that a program should be executed
+in the background, returning a shell prompt immediately.
+The built-in command <kbd>jobs</kbd>
+should list all background running jobs, their name, PID, job number, etc.
+just like bash with their status (running or suspended).  It should also print
+the exit status code of background jobs that just ended.  </p>
+
+<p>
+In addition to <kbd>jobs</kbd>, we will need to add a few more built-in commands
+to make job control useful.
+The command <kbd>fg 3</kbd>
+should make job number in your list to go to the foreground (and resumed
+execution if it is not running/stopped).  The command
+<kbd> bg 2</kbd>
+should cause suspended program 2 to run in  the background.
+</p>
+
+<p>Finally, we need to be able to forcibly pause or terminate a program.
+If you type Ctrl+C: the foreground program(s) should be killed.  If you hit Ctrl+Z: the
+foreground program(s) should be suspended and added to the list of jobs (i.e.,
+you send it a SIGTSTP signal to suspend it; fg sends it a SIGCONT to
+resume running).
+</p>
+
+
+<!--
+<p><b>Important:</b> Because you will be launching <tt>thsh</tt>
+from a parent shell, you need to disable job control on the parent shell.
+Otherwise, the parent will intercept the Control key, and
+key sequences such as Ctrl+Z or Ctrl+C.  We have included a launcher script,
+invoked as <kbd>. ./launcher.sh</kbd>, which will disable job control
+in the parent shell, so that thsh will receive control sequences
+on standard in appropriately.  <b>Note also that you must include a single . in front of the launcher script</b>.  This dot causes the script
+to be "sourced", or executed within the parent process,
+rather than only in the child.  We need to do this in order to disable job control
+in the parent shell.  </p>
+
+<p><b>Even if you do not implement job control, you should still use the launcher to simplify the TA's testing and grading.</b></p>
+-->
+
+<div class="challenge">
+<p><span class="header">Challenge!</span>  (5 bonus points)
+Add support for job control, including the '&amp;' character,
+the built-in commands jobs, fg, and bg, and Ctrl+C and Ctrl+Z.  Be sure to run
+plenty of tests, including handling of piped applications or scripts.</p>
+</div>
+
+
+<h3>Fun</h3>
+
+<p>Since this is a Tar Heel shell, we should add a signature command.</p>
+
+<div class="required">
+<p><span class="header">Exercise 7.</span> (1 point.)
+ Create a built-in command,
+or a separate program, called <kbd>goheels</kbd>
+that draws a Tar Heel on the console using <a href="http://en.wikipedia.org/wiki/ASCII_art">ASCII art</a>.  You are welcome to use an ASCII art generator, or draw your own by hand</p>
+</div>
+
+<h2>Contests</h2>
+
+<p>In order to encourage creativity and a bit of friendly competition,
+the instructor and TAs will judge a few contests.  The prizes will be
+bonus points.  Only teams that complete all exercises will be eligible
+to win.</p>
+
+<div class="challenge">
+<p><span class="header">Challenge!</span> (3 bonus points)
+	 The team with the coolest-looking Tar Heel will get 3 bonus points, as
+	 subjectively judged by the course staff.
+</p>
+</div>
+
+<div class="challenge">
+<p><span class="header">Challenge!</span> (8 bonus points)
+	 The team that implements its shell in the fewest lines of <b>readable, clean code</b>
+	 will get a bonus.  This count excludes blank lines and comments (comments are always welcome).
+	 Code that is confusing and difficult to read, as subjectively judged by the course staff,
+	 will be disqualified.
+</p>
+</div>
+
+<p>Winners will be announced in class after the grading of lab 2 is complete.  More than the points, of course, is the pride of winning.</p>
+<p>
+Late submissions that are
+handed in after the judging has started (probably a few days to a week after the deadline), will not be included.</p>
+
+<!--
+<h2>Keeping History</h2>
+
+<p>A very useful feature of a shell is the ability to keep previously typed commands,
+and allow a user to easily re-issue them.</p>
+
+<p>For this feature, the user should be able to type the 'up' or
+'down' arrow and cycle through a circular buffer of their previous commands.
+In other words, if I type an up arrow, I should see a prompt followed by my previous command,
+and if I hit 'enter', the command will execute again.</p>
+
+<p>Although a production-quality shell would clear the command buffer when you type the up or down arrow,
+it is ok for this assignment to just print a new prompt with the command on a new line.
+</p>
+
+<!--
+<p><b>Important:</b> You will also need to run with the launcher (as described above)
+for this exercise, as
+the parent shell buffers input characters until it sees a newline by default.  The launcher
+will disable line buffering in the parent.</p>
+-->
+
+
+<div class="challenge">
+<p><span class="header">Challenge!</span> (3 bonus points.)
+Add support for tracking the history of a user, including saving the history to a file.
+Support the up and down keys to cycle through history, and add a built-in command <kbd>history</kbd>
+that dumps the entire history to the console.  Also, add a built-in command, <kbd>clear</kbd>
+to reset the history.
+</p>
+<p>For this challenge problem, it is fine to set a compile-time history length, such as 50 lines.</p>
+
+<p>In order for my history to survive after the shell exits, most shells will write a file
+in the user's home directory, such as /home/porter/.thsh_history.  For full credit, your
+shell should persistently store the user's command history.  You can use environment
+variables to figure out where the user's home directory is.</p>
+</div>
+
+<div class="challenge">
+<p><span class="header">Challenge!</span> (2 bonus points)
+	 Add support to clear the command buffer when the user types an up or down arrow.
+	 This typically requires interaction with the tty device.
+</p>
+</div>
+
+
+
+<h2>Style and More</h2>
+
+<p>It should not be possible for a user of your shell to ever make
+your shell crash or hang.  If your shell has some limitation (e.g., the command line is limited to being x characters or less),
+you must detect when the limitation is reached and take an appropriate
+action (e.g., output a meaningful error message). </p>
+
+<p>
+Along the lines of the previous point, any error conditions generated by
+fork
+or
+exec
+(or any other system
+calls you make) should be processed by your program and should result in the generation and output of an
+appropriate error message. </p>
+
+<p>
+To be sure your code is very clean, it must compile with <kbd>make</kdb>
+without any errors or warnings!
+</p>
+
+<p>
+If the various sources you use require common definitions, then do not
+duplicate the definitions.  Make use of C's code-sharing facilities.
+</p>
+
+<!--
+<p>
+You must include a README file with this and any assignment.  The README
+file should describe what you did, what approach you took, results of any
+measurements you made, which files are included in your submission and what
+they are for, etc.  Feel free to include any other information you think is
+helpful to us in this README; it can only help your grade.
+</p>
+-->
+
+<div class="challenge">
+<p><span class="header">Challenge!</span> (5 bonus points)
+Support time counting.  If you start thsh with -t, it should count how long
+each program ran and print stats when the program ends.  The output should
+be something like:
+</p>
+<pre>
+$ thsh -t
+thsh> du -sh /usr
+4.3MB /usr
+TIMES: real=23.7s user=12.1s sys=7.0s
+</pre>
+	 <br/>Be sure to note this in challenge.txt
+	 if you do this.
+</div>
+
+<!--
+<div class="challenge">
+<p><span class="header">Challenge!</span> (15 bonus points)
+Support pipes, so you could run multiple commands such as
+</p>
+<pre>
+thsh> find /usr/include | egrep -v /sys/ | sort | uniq | wc -l
+</pre>
+<p>
+Note that you should handle the situation where one types ^C to abort a
+program: the whole pipe sequence should end; also, if a program in the
+middle of a pipe fails, the entire pipe should be aborted.  When in doubt,
+follow what regular shells like GNU bash do.
+	 <br/>Be sure to note this in challenge.txt
+	 if you do this.
+</p></div>
+-->
+
+<div class="challenge">
+<p><span class="header">Challenge!</span> (5 bonus points)
+Support file "globbing" for extensions, such as
+</p>
+<pre>
+thsh> ls *.jpg
+</pre>
+<p>
+The above should print all the file names that end with ".jpg".  Only
+support *.[EXTENSION].  That is, you'll need to check to see if an argument
+starts with an '*', then use readdir(2) and getdents(3) as needed to read
+all files from the current directory, match them -- using strstr(3) -- and
+add them to list of args you pass to exec(2). In other words, your shell
+will be exec-ing a command that'll be as if you typed the full names of all
+the files on the command line one by one.
+	 <br/>Be sure to note this in challenge.txt
+	 if you do this.
+</p></div>
+
+<div class="challenge">
+<p><span class="header">Challenge!</span> (5 bonus points)
+Add support for conditional control flow in your shell, including if
+statements, while loops, and for loops.
+</p></div>
+
+<div class="challenge">
+<p><span class="header">Challenge!</span> (5 bonus points)
+Add support for "tab completion" in your shell.  If a user types a prefix of a command
+and then hits the "Tab" key twice, the shell should show all possible commands
+that match the prefix.  If only one command is possible, the shell should automatically
+fill in the rest of the command.  If all possible commands share subsequent letters, automatically
+fill in letters until the commands diverge.
+<br/>
+Hint: Consider using a trie data structure to organize the available commands.
+</p></div>
+
+<h3>Hand-In Procedure</h3>
+
+<p>You will be handing in the code via gradescope.  You should have been added to the class;
+if not, please contact the instructors as soon as possible.
+<b>If you work in a team, you should only submit one copy of your code in gradescope; you can add your teammates to the handin.</b>
+We recommend handing in directly from your github repository to the assignment.
+Gradescope will run the autograding program, giving you immediate feedback on the assignment.
+You may hand in more than once and we will take the most recent, applying lateness penalties as appropriate (out-of-band).
+</p>
+
+<p>
+In the event of any discrepancies with the autograder environment, please contact course staff as soon as possible.
+</p>
+
+<p>
+Generally,  unless  the  homework  assignment  specifies  otherwise,
+you  should  compile  your  program using the provided Makefile (e.g., by just typing <kbd>make</kbd> on the console).
+Do not add any special command line arguments ("flags") or compiler options to the Makefile. </p>
+
+<p><b>Note:</b> We do not have an automated way to calculate late penalties.  These will be applied manually at the end of the semester.</p>
+
+<p>
+The program should be neatly formatted (i.e., easy to read) and well-documented.
+The <a href="style.html">Style Guide</a> gives additional guidance on lab code style.</p>
+
+<p>
+Make sure you put your PID(s) in a header comment in every file you submit. </p>
+
+<p>If you complete any challenge problems, please describe the solution and how to demonstrate it in <tt>challenge.txt</tt>.
+Note that we have a separate submission option in gradescope for submitting challenge problems, in order to accommodate later submissions without charging late hours.
+Even if you are submitting on time, please submit your challenge problems a second time through the appropriate challenge assignment --- we will only manually
+grade assignments handed in through the challenge option.</p>
+
+<p>
+<b>This completes the lab.</b>
+</p>
+
+<h3>Acknowledgments</h3>
+
+<p>The current lab includes helpful contributions from Kevin Jeffay, Jacob Fisher,
+and Yicheng Wang.</p>
+
+<hr />
+<p class="lastupdated">Last updated: 2025-02-04 17:02:38 -0500
+ [<a href="http://validator.w3.org/check?uri=referer">validate xhtml</a>]</p>
+</body>
+</html>

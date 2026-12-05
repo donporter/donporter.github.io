@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html 
+ PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+ "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>CSE 306: Lab 4: Fast File System for xv6</title>
+<link rel="stylesheet" type="text/css" href="style.css" />
+<meta http-equiv="Content-Script-Type" content="text/javascript" />
+<script type="text/javascript" src="/util.js">
+</script>
+</head>
+<body>
+<h1>CSE 306: Lab 4: Fast File System for xv6</h1>
+<div id="topnavbar">
+<ul class="topnavlist">
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Schedule</a></li>
+<li><a href="policies.html">Syllabus</a></li>
+<!--<li><a href="tentativeschedule.html">Tentative schedule</a></li>-->
+<li><a href="labs.html">Labs</a></li>
+<li><a href="tools.html">Tools</a></li>
+<li><a href="reference.html">Reference</a></li>
+<li><a href="announcements.html">Announcements</a></li>
+<li><a href="mailing.html">Mailing List</a></li>
+</ul>
+</div>
+
+<script type="text/javascript" src="labs.js"></script>
+
+<p>
+<b>Due on Friday, May 6, 2016, 11:59 PM<br/>
+</b>
+Note: You may use your remaining late hours on this lab, including after the deadline.
+</p>
+
+<h2>Introduction</h2>
+
+<p>
+In this lab, you will implement the core performance optimtimizations in the Unix Fast 
+File System (FFS), including block groups and the large file exception, on the xv6 file system.
+The current xv6 file sytsem is implemented using a simple layout that places all metadata 
+at the front of the disk, followed by data blocks, followed by a journal log.
+This lab will implement a more performant variant of this design.
+</p>
+
+<h3>Hand-In Procedure</h3>
+
+<p>
+When you are ready to hand in your lab code and write-up,
+create a file called <tt>slack.txt</tt> noting how many
+late hours you have used both for this assignment and in
+total. (This is to help us agree on the number that you have used.)
+This file should contain a single line formatted as follows (where n is the number of late hours):
+</p>
+<pre>Late Hours Taken for Lab 1: x
+Late Hours Taken for Lab 2: y 
+Late Hours Taken for Lab 3: z
+Late Hours Taken for Lab 4: q
+</pre>
+<p>
+Then run <kbd>make handin-lab4</kbd> in the <tt>xv6</tt> directory.
+<i>If you submit multiple times, we will take the latest
+submission and count late hours accordingly.</i></p>
+
+<p>In this and all other labs, you may complete challenge problems for extra credit.
+If you do this, please create a file called challenge.txt, which includes 
+a short (e.g., one or two paragraph) description of what you did
+to solve your chosen challenge problem and how to test it.
+If you implement more than one challenge problem,
+you must describe each one.
+</p>
+
+<p>This lab does not include any questions for you to answer,
+but you should document your design in the README file.</p>
+
+<h2>Unix FFS Background</h2>
+
+<p>
+The absolute first place to start is to understand the Fast File System (FFS)
+design.  If you have not already, please read <a href="http://pages.cs.wisc.edu/~remzi/OSTEP/file-ffs.pdf">Chapter 41</a> of the course textbook, and review the <a href="slides/ffs.pdf">lecture slides</a> (and/or echo recordings) from the FFS lecture.
+You will be implementing several features of this design in xv6.
+</p>
+
+<h2>xv6 File System Background</h2>
+
+<p>A second essential task before starting is to read Chapter 6 of <a href="https://pdos.csail.mit.edu/6.828/2014/xv6/book-rev8.pdf">the xv6 book</a>.  This chapter explains the 
+basics of how the xv6 file system is implemented and has a number of useful
+code pointers and explanation that will be invaluable in completing the assignment.
+</p>
+
+<p>The current xv6 file system is basic and functional, but will not
+get good performance on a real disk.  Similar to the basic strawman in the 
+lecture slides, xv6 places all of the metadata at the front of the disk, followed
+by the data.  Thus, there is guaranteed to be a large seek between reading
+an inode and reading data.  A technique such as block groups can reduce the likelihood
+of seeks by placing inodes and data blocks relatively close to each other on disk.
+Similarly, the xv6 file system simply picks the first free inode and block, rather
+than making an attempt to place contents of a file together.
+</p>
+
+<p>Note: Free data blocks are tracked with a bitmap.  Free inodes are tracked by
+setting the flag field to zero (usually this would encode the type, such as regular
+file or directory.</p>
+
+<h2>Block groups</h2>
+
+<p>Your first coding task will be to implement support in xv6 for block groups.
+The initial xv6 layout is defined in <tt>mkfs.c</tt>, with a hard-coded, but configurable 
+size (<tt>FSSIZE</tt>) and number of inodes (<tt>NINODES</tt>).  You should add a macro,
+called <tt>BLOCKGROUPS</tt>, that defines a number of block groups.  
+</p>
+
+<p>One can think of the current design as one large block group, with this format:</p>
+<pre>
+[ boot block | sb block | log | inode blocks | free bit map | data blocks ]
+</pre>
+
+<p>With multiple block groups, the layout would look like this:</p>
+
+<pre>
+[ boot block | sb block | log | inode blocks | free block bit map | data blocks | inode blocks | free bit map | data blocks | inode blocks | free bit map | data blocks | ... ]
+</pre>
+
+<div class="required">
+<p><span class="header">Exercise 1.</span> (20 points)
+Your first task is to modify the file system to stripe the inodes, free data block bit map, and data blocks across multiple groups.  
+</p>
+<p>
+You should make the number of block groups a compile-time macro for <tt>mkfs.c</tt> and test that multiple sizes
+divide the disk space correctly (and reasonbly if the disk space is not evenly divisible).
+</p>
+<p>
+For the kernel file system, you should store the number of block groups in the 
+super block, rather than hard-code this value, so that the kernel can 
+correctly handle multiple file systes with different numbers of block groups.
+</p></div>
+
+<p>For simplicity, you are welcome to add assertions to <tt>mkfs.c</tt> that 
+the number of inodes and blocks must divide evenly by the number of block groups,
+and suggest alternative values to the user that would divide evenly, rather than deal with
+edge cases where the last block group is not completley full.</p>
+
+<p>Hint: one sector must store 4096 bits (512 bytes * 8 bits/byte).  It is also acceptable
+to set the smallest block group to 4096 blocks, to avoid wasting bitmap space.</p>
+
+<p>Hint 2: The macros <tt>IBLOCK()</tt> and <tt>BBLOCK()</tt> in <tt>fs.h</tt> will
+be helpful in adjusting how inodes and data blocks are located on disk.</p>
+
+<h2>Spreading and Packing Heuristics</h2>
+
+<p>FFS included a number of heuristics for maintaining locality, including (1) placing new directories in one of the 
+ least-utilized  block groups, (2) placing files in the same directory in the same block group (when possible),
+and (3) chunking and spreading large files across multiple block groups. Currently, 
+xv6 just places new files and data blocks on the first available inode or block.</p>
+
+<div class="required">
+<p><span class="header">Exercise 2.</span> (10 points)
+Implement each of these three heuristics in xv6.  Note that this requires keeping some statistics
+about how full each block group is, so that load can be spread across block groups.
+</p>
+<p>
+An important aspect of this is handling the cases where a heuristic doesn't work neatly,
+such as when a block group is full and more files would be added, if possible.
+For instance, if a directory is in a full block group, it would be best for all newly-created
+files in that directory to be in the same, second block group.  Similarly, if space in
+the first block group becomes available later, new files in the directory should
+be in the first block group.
+</p></div>
+
+<div class="required">
+<p><span class="header">Exercise 3.</span> (5 points)
+Write at least three test cases and that exercise 
+these heuristics (and block groups in general).  These tests should be enough
+to show that related files and blocks are being placed in the same block group.
+You may need to add a debugging output mode that can log or print the mapping
+of the directory hierarchy to block groups.  Be sure to document how these
+tests work and the expected output in a README file.
+</p></div>
+
+<div class="challenge">
+<p><span class="header">Challenge.</span> (15 points)
+	 Spread the transaction log across block groups for
+	 faster commit.  This requires a number of subtle design issues,
+	 and should be discussed with Prof. Porter if you are planning to tackle
+	 this.  In short, you will need to handle recovery correclty,
+	 as well as reason about how to figure out where the head of the log
+	 is, and when to checkpoint an "log group."
+</p></div>
+
+
+<p>
+<b>This completes the lab.</b>
+Make sure you rigorously test your code, document the design well, and
+hand in your work with <kbd>make handin-lab4</kbd>.
+</p>
+
+
+<hr />
+<p class="lastupdated">Last updated: 2016-05-10 19:16:55 -0400
+ [<a href="http://validator.w3.org/check?uri=referer">validate xhtml</a>]</p>
+</body>
+</html>

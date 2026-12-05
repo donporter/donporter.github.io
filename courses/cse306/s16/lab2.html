@@ -1,0 +1,344 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html 
+ PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+ "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>CSE 306: Lab 2: Copy-on-Write Fork</title>
+<link rel="stylesheet" type="text/css" href="style.css" />
+<meta http-equiv="Content-Script-Type" content="text/javascript" />
+<script type="text/javascript" src="/util.js">
+</script>
+</head>
+<body>
+<h1>CSE 306: Lab 2: Copy-on-Write Fork</h1>
+<div id="topnavbar">
+<ul class="topnavlist">
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Schedule</a></li>
+<li><a href="policies.html">Syllabus</a></li>
+<!--<li><a href="tentativeschedule.html">Tentative schedule</a></li>-->
+<li><a href="labs.html">Labs</a></li>
+<li><a href="tools.html">Tools</a></li>
+<li><a href="reference.html">Reference</a></li>
+<li><a href="announcements.html">Announcements</a></li>
+<li><a href="mailing.html">Mailing List</a></li>
+</ul>
+</div>
+
+<script type="text/javascript" src="labs.js"></script>
+
+<p>
+<b>Due 11:59 PM, Friday, March 18, 2016</b>
+</p>
+
+
+<h2>Introduction</h2>
+
+
+<p>
+To become familiar with Unix-style forking and x86 memory management,
+you will convert the simple fork() implementation in xv6 to a copy-on-write
+fork().  This will involve writing a trap handler for page faults, 
+augment the phyical memory management code, and, of course, manipulate page tables.
+</p.
+
+<p>This assignment does not involve writing that many lines of code (hundreds to a thousand),
+but the hard part is figuring out what to change and writing careful unit tests for each
+change.  We strongly recommend starting early and writing many test cases.</p>
+
+<p><b>Important note:</b> Be sure to pull the latest code from the read-only (http) git repository.
+We have added a few essential helper functions and error code definitions you will need for
+this lab.</p>
+
+<h3>Hand-In Procedure</h3>
+
+<p>
+When you are ready to hand in your lab code and write-up,
+add an entry to the file <tt>slack.txt</tt> noting how many
+late hours you have used both for this assignment and in
+total. (This is to help us agree on the number that you have used.)
+This file should contain a single line formatted as follows (where n is the number of late hours):
+</p>
+<pre>late hours taken: n</pre>
+<p>
+Then run <kbd>make handin-lab2</kbd> in the <tt>xv6</tt> directory.
+<i>If you submit multiple times, we will take the latest
+submission and count late hours accordingly.</i></p>
+
+<p>In this and all other labs, you may complete challenge problems for extra credit.
+If you do this, please create a file called challenge.txt, which includes 
+a short (e.g., one or two paragraph) description of what you did
+to solve your chosen challenge problem and how to test it.
+If you implement more than one challenge problem,
+you must describe each one.
+</p>
+
+<!--If you are submitting late, <tt>turnin</tt> will fail, and you
+will need to email <tt>lab2-handin.tar.gz</tt> to the TA.-->
+
+<p>This lab does not include any questions for you to answer,
+but you should document your design in the README file.</p>
+
+<h2>Core assignment</h2>
+
+<p>
+You will convert the xv6 <tt>fork()</tt> implemenation
+to use copy-on-write.  The current version does a simple copy of
+each page in the address space.  You will modify the xv6 kernel
+to do copy-on-write instead.<p>
+
+<h3>Tracking page reference counts</h3>
+
+<p>Currently, xv6 does not allow physical page frames to be
+shared.  The first step in copy-on-write support will be adding 
+a reference count to each physical page descriptor.<p>
+
+<p>First, you will need to understand how physical pages are allocated.
+Begin by reading <tt>kalloc.c</tt>.  Here, each 4KB page of 
+free physical memory is represented as a <tt>struct run</tt>, and these 
+structures are organized into a free list.
+</p>
+
+<div class="required">
+<p><span class="header">Exercise 1.</span> (5 points)
+
+Add a reference count to this page descriptor structure.
+You should set the count to one when a page is allocated, 
+write a helper function to increment and decrement the count (using appropriate locks
+or atomic instructions!),
+and assert that the count is one when a page is freed.</p>
+
+<p>Checking that a page is not in use by more than one process at the 
+time of freeing will help you find bugs later. </p>
+
+</div>
+
+
+<h3>Catching page faults</h3>
+
+<p>
+The second building block you will need for copy-on-write fork is 
+the ability to catch page faults.  Read <tt>trap.c</tt>:
+you will see a number of fault handlers registered, such as for <tt>T_SYSCALL</tt>.
+You will register a handler for <tt>T_PGFLT</tt> in the <tt>trap()</tt> function.
+Currently, this handler can copy the default behavior, but you will later extend it
+to handle writes to a copy-on-write page.</p>
+
+<div class="required">
+<p><span class="header">Exercise 2.</span> (5 points)
+
+Register a page fault handler for page faults, which prints a slightly different error message.  
+Write a unit test that deliberately
+accesses an invalid address, and be sure that your handler is being called to kill the process.</p>
+</div>
+
+<h3>Copy-on-write</h3>
+
+
+<p>The main part of the assignment is changing the fork implementation.
+<b>We highly recommend that you keep the old version for easy comparison and debugging,
+such as with a <tt>#define#</tt>.</b>
+</p>
+
+<p>Begin by reading and understanding the default <tt>fork()</tt> implementation.
+The system call is defined in <tt>proc.c</tt>, although the main workhorse is
+the function <tt>copyuvm()</tt>, defined in <tt>vm.c</tt>.
+<i>Before you write any code</i> make sure you completely understand what this function
+(and its helpers) are doing.  The following paragraphs will give some explanation,
+as will the relevant Intel manual entries below.</p>
+
+<p>
+Before doing anything else,
+familiarize yourself with the x86's
+protected-mode memory management architecture:
+namely <i>segmentation</i> and <i>page translation</i>.
+</p>
+
+<div class="required">
+<p><span class="header">Exercise 3.</span>
+	Look at chapters 5 and 6 of the
+	<a href="ref/i386/toc.htm">
+	Intel 80386 Reference Manual</a>,
+	if you haven't done so already.  Read the sections about page
+	translation and page-based protection closely (5.2 and 6.4).
+	We recommend that you also skim the sections about
+	segmentation; while xv6 uses paging for virtual memory and
+	protection, segment translation and segment-based protection
+	cannot be disabled on the x86, so you will need a basic
+	understanding of it.
+</p></div>
+
+<h3>Virtual, Linear, and Physical Addresses</h3>
+
+<p>
+In x86 terminology,
+a <i>virtual address</i>
+consists of a segment selector and an offset within the segment.
+A <i>linear address</i>
+is what you get after segment translation but before page translation.
+A <i>physical address</i>
+is what you finally get after both segment and page translation and
+what ultimately goes out on the hardware bus to your RAM.
+</p>
+
+<center>
+<table><tr><td>
+<pre>
+           Selector  +--------------+         +-----------+
+          ---------->|              |         |           |
+                     | Segmentation |         |  Paging   |
+Software             |              |-------->|           |---------->  RAM
+            Offset   |  Mechanism   |         | Mechanism |
+          ---------->|              |         |           |
+                     +--------------+         +-----------+
+            Virtual                   Linear                Physical
+</pre>
+</td></tr></table>
+</center>
+
+<p>
+A C pointer is the "offset" component of the virtual address.
+In <tt>bootasm.S</tt>, xv6 installed a Global Descriptor Table (GDT)
+that effectively disabled segment translation by setting all segment
+base addresses to 0 and limits to <code>0xffffffff</code>.  Hence the
+"selector" has no effect and the linear address always equals the
+offset of the virtual address.  As for memory translation, we can
+ignore segmentation throughout the xv6 labs and focus solely on page
+translation.
+</p>
+
+
+<!-- XXX Go back to the boot loader and understand the transition to
+     the bootstrap page table.  Single-step through the code.  After
+     we enable paging, what EIP are we running at (approximately)?
+     (Hint: It's not a high number.)  At what point do we transition
+     to running above KERNBASE?  What makes it possible for us to
+     continue executing at a low EIP after we enable paging?  Draw
+     something.  Corresponds to current homework 4 -->
+
+<div class="required">
+<p><span class="header">Exercise 3.</span>
+	While GDB can only access QEMU's memory by virtual address,
+	it's often useful to be able to inspect physical memory while
+	setting up virtual memory.  Review the QEMU <a
+	href="tools.html#qemu">monitor
+	commands</a> from the lab tools guide, especially the
+	<tt>xp</tt> command, which lets
+	you inspect physical memory.  To access the QEMU monitor,
+	press <kbd>Ctrl-a c</kbd> in the terminal (the same binding
+	returns to the serial console).
+	</p>
+
+	<p>Use the <kbd>xp</kbd> command in the QEMU monitor and the
+	<kbd>x</kbd> command in GDB to inspect memory at corresponding
+	physical and virtual addresses and make sure you see the same
+	data.</p>
+
+	<p>Our patched version of QEMU provides an <kbd>info pg</kbd>
+	command that may also prove useful: it shows a compact but
+	detailed representation of the current page tables, including
+	all mapped memory ranges, permissions, and flags.  Stock QEMU
+	also provides an <kbd>info mem</kbd> command that shows an
+	overview of which ranges of virtual memory are mapped
+	and with what permissions.
+</p></div>
+
+<p>From code executing on the CPU, once we're in protected mode (which
+we entered first thing in <tt>boot/bootasm.S</tt>), there's no way to
+directly use a linear or physical address.  <i>All</i> memory
+references are interpreted as virtual addresses and translated by the
+MMU, which means all pointers in C are virtual addresses.</p>
+
+<h3>Adding copy-on-write flags</h3>
+
+<p>You will need to define a page table flag for copy-on-write.
+The x86 architecture reserves a few flags in the page table 
+for use by the OS.  We recomment <tt>0x800</tt>.  Define
+this flag as <tt>PTE_COW</tt> in <tt>mmu.h</tt>.
+Note that this flag will not be interpreted by the CPU---it is only there
+for your code to use to identify COW pages.</p>
+
+<div class="required">
+<p><span class="header">Exercise 4.</span> (40 points.)
+
+Implement a variant of <tt>copyuvm</tt> called <tt>cowuvm</tt>
+that does the following:
+</p>
+<ol>
+<li>Converts each writeable page table entry in the parent and child to read-only and <tt>PTE_COW</tt>.  You will need to also shoot down the TLB entries for any virtual addresses you change using the <tt>invlpg()</tt> function (note this was pushed recently to the read-only repository.</li>
+<li>For each page that is shared copy-on-write, you will need to increment the refernce count.</li>
+</ol>
+
+<p>Note that your <tt>cowuvm</tt> implementation will not need to allocate new
+page frames using <tt>kalloc()</tt> for the process.  Rather, this will be done lazily
+in the page fault handler.
+</p>
+
+<p>Finally, you will need to implement COW support in the page fault handler you registered above.
+This handler will need to:</p>
+
+<ol>
+<li>Check if the fault is a write fault for a user address.  Hint, look at the
+<tt>tf->err</tt> field, and the newly-added <tt>FEC_WR</tt> flags in <tt>mmu.h</tt>.</li>
+<li>Check if the fault is for an address whose page table includes the <tt>PTE_COW</tt> flag.
+If not, kill the program as usual.  If so, check the reference count on the page.
+   <ol>
+   <li> If the page has more than one reference, copy the page and replace it with a <i>writeable</i> copy in the local process.  Be sure to invalidate the TLB!.  Decrement the reference count on the original page.</li>
+   <li> If the page has only one reference, you can remove the <tt>PTE_COW</tt> flag and restore write permission to the page.  No need to copy, as the other process has already copied the page.  Be sure to invalidate the TLB!</li>
+   </ol> 
+</li>
+</ol>
+</p></div>
+
+
+<p>At this point, you should be able to pass the <tt>forktest</tt> utility, as well
+as run all of the usertests provided.  Of course, we want you to write addtional
+unit tests.</p>
+
+<div class="required">
+<p><span class="header">Exercise 4.</span> (15 points.)
+Write at least 3 additional unit tests for fork.  Extra credit is possible
+for particularly clever or tricky ways to detect edge cases in fork.
+This is very important going forward, as bugs in fork can cause other problems
+in future assignments.</p></div>
+
+
+<h2>Style and More</h2>
+
+<p>
+Aside from testing the proper functionality of your code, we will also
+evaluate the quality of your code.  Be sure to use a consistent style, well
+documented, and break your code into separate functions and/or source files
+as it makes sense.
+</p>
+
+<p>
+To be sure your code is very clean, it must compile with "gcc -Wall -Werror"
+without any errors or warnings!
+</p>
+
+<p>
+If the various sources you use require common definitions, then do not
+duplicate the definitions.  Make use of C's code-sharing facilities.
+</p>
+
+<p>
+You must include a README file with this and any assignment.  The README
+file should describe what you did, what approach you took, results of any
+measurements you made, which files are included in your submission and what
+they are for, etc.  Feel free to include any other information you think is
+helpful to us in this README; it can only help your grade.
+</p>
+
+
+<p>
+<b>This completes the lab.</b>
+Type <kbd>make handin-lab2</kbd> in the <tt>xv6</tt> directory.
+</p>
+
+<hr />
+<p class="lastupdated">Last updated: 2016-03-16 18:52:47 -0400
+ [<a href="http://validator.w3.org/check?uri=referer">validate xhtml</a>]</p>
+</body>
+</html>

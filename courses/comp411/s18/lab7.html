@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html 
+ PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+ "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>COMP 411: Lab 7: More Advanced Assembly</title>
+<link rel="stylesheet" type="text/css" href="style.css" />
+<meta http-equiv="Content-Script-Type" content="text/javascript" />
+<script type="text/javascript" src="/util.js">
+</script>
+</head>
+<body>
+<h1>COMP 411: Lab 7: More Advanced Assembly</h1>
+<div id="topnavbar">
+<ul class="topnavlist">
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Schedule</a></li>
+<li><a href="policies.html">Syllabus</a></li>
+<!--<li><a href="tentativeschedule.html">Tentative schedule</a></li>-->
+<li><a href="labs.html">Labs</a></li>
+<li><a href="reference.html">Reference</a></li>
+<li><a href="announcements.html">Announcements</a></li>
+<li><a href="mailing.html">Mailing List</a></li>
+</ul>
+</div>
+
+<script type="text/javascript" src="labs.js"></script>
+<script src="https://cdn.mathjax.org/mathjax/latest/MathJax.js?config=AM_HTMLorMML"></script>
+
+<p>
+<b>
+Due <strike>Friday, March 2, 2018, 11:59 PM</strike>, Sunday, March 4, 2018, 11:59 PM
+</b>
+</p>
+
+<h2>Exercise 1:  Converting a Color Image (PPM) to Grayscale (PGM)</h2>
+
+<p> For this exercise, you will first write a MIPS assembly program to convert a color image (in PPM format) to grayscale (PGM format).  A C version of the program (<a href="lab7/ex1.c" target=_blank>ex1.c</a>) is provided; study it carefully and then convert it line-by-line to MIPS assembly.
+
+<h3>PPM and PGM File Formats</h3>
+
+<p> For this exercise, we will use the ASCII file formats of type PPM (color) and PGM (grayscale).  For a detailed description of these file formats, please see the <a href="http://en.wikipedia.org/wiki/Netpbm_format" target=_blank>Wikipedia entry on Netpbm format.</a>  A short description is given below.
+
+<p> The format of a PPM or PGM file is as follows:
+
+<ul>
+<li> A PPM or PGM file begins with an identifier on the first line (called "magic number").  A magic number of "P3" means this file is an ASCII PPM file; "P2" means it is an ASCII PGM file.  
+<li> There may be an optional comment line following this, starting with "#".  To make this assignment a little easier, the input files given to you will not have this optional comment line (or any other comment lines anywhere else in the input).  
+<li> Next, there are two numbers, the first indicating the number of columns, and the second the number of rows in the image.
+<li> Next, there is a max value (PPM_MAX), which indicates the maximum value any pixel component (R, G, B, or gray value) may have.  This value may be any positive integer, although values of 15 and 255 are quite typical.
+<li> Finally, there are color or gray values for all the column * row pixels.  The values are ordered by rows from top to bottom, i.e., row 1 first, then row 2, etc., and within each row, the pixels are listed left to right.
+<ul>
+<li> For a PPM image, each pixel value is listed as the values of its three components, Red, Green and Blue.
+<li> For a PGM image, each pixel value is a single gray value.
+</ul>
+<li> A whitespace (i.e., typically a space or newline character) must separate these integers.  Other than that, the file is allowed to have any number of values on each line.  For example, it is possible that the file has a single pixel value (R, G and B, separated by spaces) on a single line.  Or, the file may have a single pixel color component per line (i.e., R on one line, G on the next, then B, then the next pixel, etc.).  Or, one line in the file may have color values for multiple pixels, e.g., the RGB values for an entire row of pixels may be listed on a single line (as in the Wikipedia examples).  But, we will put some restrictions on this format to simplify reading/writing these files.
+</ul>
+
+<p> <b>Additional Formatting Specifications for This Exercise:</b>  Since the MIPS input/output routines (syscalls) available in MARS are somewhat limited, we will put further restrictions on the format of PPM/PGM files as follows:
+
+<ul>
+<li> The files will not have any comments in them (so, no need to look for "#").
+<li> Each line will only have <b>one</b> number on it.  This means that the number of columns and the number of rows in the image will appear on separate (consecutive) lines.  Also, the three color components of a pixel (R, G and B values) will appear on three separate lines.
+<li> Please refer to the samples provided for any other formatting questions.
+</ul>
+
+
+
+
+<h3>PPM and PGM Viewers</h3>
+
+<p> There are a number of free/open-source viewers available for displaying PPM/PGM image files, including:
+
+<ul>
+<li> Windows/Mac:  GIMP (GNU Image Manipulation Program), available from <a href="http://www.gimp.org">http://www.gimp.org</a>.  You can also look into IrfanView, AyeView (fee trial), and ToyViewer (for Mac).  I would recommend GIMP.</li>
+<li> Mac:  Depending on your OS version, you may be able to look at these files simply using "quick look", by selecting them and then pressing the space bar.</li>
+<li> Linux:  I would recommend GIMP again, but many X Windows distributions already include a lighter-weight tool called XV.</li>
+</ul>
+
+
+<h3>C Program</h3>
+
+<p> The C version of the program is provided (<a href="lab7/ex1.c" target=_blank>ex1.c</a>).  It reads a PPM image (on its standard input, i.e., keyboard), and outputs its corresponding PGM image (on its standard output, i.e., console).  Keep in mind the following:
+
+<ul>
+<li> The max value for each color component can be specified to be any number 1 or greater.  For this exercise, this number could be from 1 to 255 for the input PPM images.</li>
+<li>We will use a better formula to convert RGB to gray values than the simple averaging we used in Lab 6.  It turns out that the human eye has different sensitivities to red, green and blue colors, so the color values must be weighted different for a more accurate conversion to gray:  (R*30% + G*59% + B*11%) </li>
+
+
+<li> <b> The max value for the gray values for the <i>output</i> must be 255.</b>  Thus, if the input PPM image has a max color component value of 15, then all of the values must be scaled appropriately.  In particular, if the red, green and blue values of the pixel colors in the PPM image is R, G and B, respectively, and the max value is specified to be PPM_MAX, then the corresponding gray value in the output PGM image must be computed exactly as follows:
+
+<pre><b>Gray_Value = ((R*30 + G*59 + B*11) * 255) / (100 * PPM_MAX)</b></pre>
+
+Your assembly code must compute the gray value exactly as described by the last expression above, and exactly in the order indicated by the parentheses.  The division is a truncated integer division (i.e., no rounding, throw away remainder); therefore, for best accuracy, all of the multiply operations are performed first, and division last.</li>
+
+<li> <b>The magic number of the output image must be "P2" since it is an ASCII PGM file.</b>
+<li> You can compile and run the C program and test it by typing (or cutting-and-pasting) sample inputs onto the console, and looking at the console output.  For the larger examples, use input/output redirection:
+
+<pre><b> ex1 &lt; ex1in1.ppm &gt; ex1result1.pgm
+ Copy the PGM output to your laptop and view it in GIMP
+ The PGM output is the grayscale version of the PPM input</b></pre>
+
+</ul>
+
+<h3>Assembly Program</h3>
+
+<p> Write an equivalent MIPS assembly program that implements the same conversion from PPM to PGM images.  The best strategy would be to convert your C code (pretty much line-by-line) into its assembly equivalent.  A starter file is provided (<a href="lab7/ex1.asm" target=_blank>ex1.asm</a>).  Be sure to follow the structure outlined in the starter file.  Specifically, your <samp>main</samp> procedure must call the procedure <samp>rgb_to_gray</samp>, just as in Lab 6.</p>
+
+<p>TIP:  Your program does not (in fact, should not) need to store the entire image in an array.  Simply read RGB values of a pixel, and output its gray value, and repeat over the entire image.  There is no need at all to create an array to store all the pixel values.</p>
+
+<p>Name the file containing your assembly program <samp>ex1.asm</samp>.  Run your program in MARS and verify that it is working correctly.  For some reason, cutting-and-pasting the contents of an input file into the Mars "Run I/O" window does not always work as expected; this is likely due to a bug in the Mars implementation.</p>
+
+<p><strong>Small Examples:</strong>  To make it easy to manually enter the input, the file (<samp>ex1in1.ppm</samp>) is small enough for you to type it in.  Do the following:</p>
+
+<p>Change the Mars settings to enable popup dialog boxes for entering input.</p>
+
+<p><img src="popup.png"></p>
+
+<p>Now run your program, and manually enter the contents of the input image in the dialog boxes, one line at a time, starting with "P3", then "2", "3", "255", etc.  You will see the following output in Mars:</p>
+
+<p><img src="output.png"></p>
+
+<p><strong>Larger Examples:</strong>  For the larger examples, it is quite cumbersome to enter them line by line into Mars.  Therefore, you will need to run your program in command-line mode and use input/output redirection.</p>
+
+<p>If you are developing your code on a <b>Mac/Linux machine</b>, you can use the following command on your computer within a terminal window <i>without logging onto classroom.cs.unc.edu</i> (replace /path/to with the actual path to Mars, e.g., /Users/yourid/Desktop/Mars/Mars4_5.jar):
+
+<pre>% java -jar /path/to/Mars4_5.jar nc mc CompactDataAtZero ex1.asm &lt; ex1in1.ppm &gt; ex1result1.pgm</pre>
+
+<p>If you are using a <b>Windows machine (or even Mac/Linux),</b> you can login onto classroom.cs.unc.edu, copy your work there, and then run the following command:</p>
+
+<pre>% java -jar /home/porter/comp411/bin/Mars4_5.jar nc mc CompactDataAtZero ex1.asm &lt; ex1in1.ppm &gt; ex1result1.pgm</pre>
+
+
+<p>(For more information on running MARS in command-line mode, please see <a href="http://courses.missouristate.edu/kenvollmar/mars/help/MarsHelpCommand.html">http://courses.missouristate.edu/kenvollmar/mars/help/MarsHelpCommand.html</a>.)</p>
+
+<p>The expected output for the <samp>ex1in1.ppm</samp> example when run in command-line mode is:</p>
+
+<pre>
+P2
+2
+3
+255
+18
+48
+100
+190
+200
+58
+</pre>
+
+<p>Try the larger examples.  First view the output file using GIMP or IrfanView (on Windows or Mac) or Preview on Mac. The PGM output should look like a grayscale version of the PPM input.  Make sure the PGM output has the same overall brightness as the input; otherwise check PPM_MAX.  If it passes visual inspection, check it against the sample output provided using the <samp>diff</samp> command and the <samp>selfcheck</samp> script.</p>
+
+
+<hr size="2" width="100%" align="center">
+
+<h2>Exercise 2:  Recoloring a part of the picture</h2>
+
+<p>In this exercise, you will be given a color image, along with the coordinates of a rectangular box.  Your task is to keep the pixels within the box as they are, but change the pixels outside the box into gray values.  The net effect is to mask the color in the picture outside the box (turn it gray).</p>
+
+<p>As an example, say a pixel outside the box has RGB values of 10, 20 and 30, respectively.  Then its gray value, according to the formula used in Exercise 1, will be 18.  However, since the output is a color image, this gray pixel will be represented using the RGB value of 18, 18 and 18, respectively (for gray pixels, from pure black to pure white, R=G=B).</p>
+
+<p>First write a program in C and then in assembly.  Remember the output will be a color image (PPM, not PGM), and therefore will have "P3" in its header.  No templates are provided; you may want to follow the general structure/style of your program for Exercise 1.  The program will read four integers from the standard input, one per line as follows:</p>
+    
+<pre>                x1
+                x2
+                y1
+                y2</pre>
+
+
+<p>These numbers represent the coordinates of the box inside which color is to be maintained.  That is, the top-left corner of the box will be <samp>(x1, y1)</samp>, and the bottom right corner will be <samp>(x2, y2)</samp>.  You can assume that <tt>x2 >= x1</tt> and <tt>y2 >= y1</tt>, and that these values will be within the bounds of the actual image (so no error checking needed).  The colored part of the image will include all the columns from <tt>x1</tt> to <tt>x2</tt> (inclusive), and all the rows from <tt>y1</tt> to <tt>y2</tt> (inclusive).  Outside of these bounds, the pixels will be turned into their gray equivalents.  The numbering starts with the top-left corner of the image with <tt>(x,y) = (0,0)</tt>, and ends at the bottom-right corner with <tt>(x,y) = (cols-1, rows-1)</tt>, where <tt>cols</tt> is the number of colums and <tt>rows</tt> is the number of rows in the image.</p>
+
+<p>The input will consist of the four integers as above, followed by the contents of the PPM file but <i>without the "P3" line in the header</i> (to make things easier, because reading a string after an integer requires eating a newline first).  The output should be the contents of the transformed image, in PPM format.  Assume that the PPM_MAX will be 255 for all the input files, and also for your program's output.</p>
+
+<p>As an example, suppose the input is the picture below, along with the box coordinates <i>top-left=</i><samp>(100, 20)</samp> and <i>bottom-right=</i><samp>(250, 130)</samp>:</p>
+
+<p><img src="ex1in4.png"></p>
+
+<p>Then the output will be:</p>
+
+<p><img src="ex2out5.png"></p>
+
+<p>TIP:  Once again, your program does not (in fact, should not) need to store the entire image in an array.  Recoloring simply can be done by reading one pixel at a time, deciding whether it belongs in the box or not (based on its row and column number), and then printing its original RGB value or the modified RGB value (the gray equivalent), respectively.  There is no need at all to create an array to store all the pixel values.</p>
+
+<p>Name your C program <samp>ex2.c</samp> and the assembly <samp>ex2.asm</samp>.</p>
+
+<p>The first sample input (<samp>ex2in1</samp>) is small enough for you type into the terminal or MARS console.  For the larger examples, you will need to run your program in command-line mode and use input/output redirection, as follows.  For the C program:</p>
+
+<pre> % ex2 &lt; ex2in1 &gt; ex2result1.ppm</pre>
+
+<p>And the assembly program:</p>
+
+<pre> % java -jar /home/porter/comp411/bin/Mars4_5.jar nc mc CompactDataAtZero ex2.asm &lt; ex2in1 &gt; ex2result1.ppm</pre>
+
+<p>Please do view all output files using GIMP/IrfanView/Preview.  If it looks good, then you may check it against the sample output provided using the <samp>diff</samp> and the <samp>selfcheck</samp> commands.</p>
+
+<hr size="2" width="100%" align="center">
+
+<h2>Test Inputs, Due Date and Submission Procedure</h2>
+
+<p>Sample inputs and corresponding outputs are provided under <samp>/home/porter/comp411/samples/lab7</samp>.  Make sure the program's output is <strong>identical</strong> to that in the sample output files.
+
+<p>Your assignment must be submitted electronically by <strong>11:59pm on <strike>Friday, March 2, 2018</strike>Sunday, March 4, 2018</strong>.</p>
+
+<p>First copy the files <samp>ex1.asm, ex2.c</samp> and <samp>ex2.asm</samp> to the CS Dept server (<samp>classroom.cs.unc.edu</samp>) under the appropriate folder in your home directory (e.g., <samp>comp411lab/lab7</samp>).  Then, run the self-checking and submit scripts:
+
+<p class="command">
+ % /home/porter/comp411/bin/comp411start<br>
+ % cd ~/comp411lab/lab7<br>
+ % selfchecklab7<br>
+ % submitlab7</p>
+
+<p>Yes, from now on, you don't need to type the full path before the selfchecking and submit scripts, if you invoke the <samp>comp411start</samp> command first.</p>
+
+<p>In case of any problems, please contact the instructor or the TAs.</p>
+
+
+<p>
+<p>
+<hr>
+<address>23 February 2018, Montek Singh, montek@cs.unc.edu </address>
+
+<hr />
+<p class="lastupdated">Last updated: 2018-03-03 13:44:19 -0500
+ [<a href="http://validator.w3.org/check?uri=referer">validate xhtml</a>]</p>
+</body>
+</html>

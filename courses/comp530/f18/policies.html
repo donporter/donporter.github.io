@@ -1,0 +1,778 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html 
+ PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+ "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>COMP 530: Operating Systems</title>
+<link rel="stylesheet" type="text/css" href="style.css" />
+<meta http-equiv="Content-Script-Type" content="text/javascript" />
+<script type="text/javascript" src="/util.js">
+</script>
+</head>
+<body>
+<h1>COMP 530: Operating Systems</h1>
+<div id="topnavbar">
+<ul class="topnavlist">
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Schedule</a></li>
+<li><a href="policies.html">Syllabus</a></li>
+<!--<li><a href="tentativeschedule.html">Tentative schedule</a></li>-->
+<li><a href="labs.html">Labs</a></li>
+<li><a href="hlabs.html">530H Labs</a></li>
+<li><a href="tools.html">Tools</a></li>
+<li><a href="reference.html">Reference</a></li>
+<li><a href="announcements.html">Announcements</a></li>
+<li><a href="mailing.html">Mailing List</a></li>
+</ul>
+</div>
+
+
+<div id="overview">
+
+<br></br>
+<h1>Syllabus and Policies</h1>
+
+<ol>
+<li><a href="#description">Bulletin Description</a></li>
+<li><a href="#general">General Course Info</a></li>
+<li><a href="#instructor">Instructor Info</a></li>
+<li><a href="#tas">Teaching Assistant(s)</a></li>
+<li><a href="#textbooks">Textbooks and Resources</a></li>
+<li><a href="#detailed">Course Description</a></li>
+<li><a href="#audience">Target Audience</a></li>
+<li><a href="#prerequisites">Prerequisites</a></li>
+<li><a href="#objectives">Goals and Key Learning Objectives</a></li>
+<li><a href="#requirements">Course Requirements</a></li>
+       <ol>
+       <li><a href="#recordings">Lecture Recordings</a></li>
+       </ol>
+<li><a href="#dates">Key Dates</a></li>
+<li><a href="#grading">Grading</a></li>
+       <ol>
+       <li><a href="#grading-labs">Labs</a></li>
+       <li><a href="#grading-hlabs">Honors Labs</a></li>
+       <li><a href="#exams">Examinations</a></li>
+       <li><a href="#homework">Homework</a>
+       </ol>
+
+<li><a href="#policies">Course Policies</a></li>
+ <ol>
+ <li> <a href="#lateness">Lateness</a></li>
+ <li><a href="#dishonesty">Collaboration vs. Cheating</a></li>
+ <li> <a href="#cheating">Cheating Yourself</a></li>
+ </ol>
+</li>
+<li><a href="#caveat">Disclaimer</a></li>
+<li><a href="#acks">Acknowledgements</a></li>
+</ol>
+
+<h3><a name="description">Bulletin Description</a></h3>
+
+<p>
+Types of operating systems. Concurrent programming. Management
+of storage, processes, devices. Scheduling, protection. Case study.
+Course includes a programming laboratory.
+</p>
+
+<h3><a name="general">General Course Info</a></h3>
+
+<table>
+<tr>	<td>Term:</td>		<td>Fall 2018</td></tr>
+<tr>	<td>Department:</td>	<td>COMP</td></tr>
+<tr>	<td>Course Number:</td>	<td>530</td></tr>
+<tr>	<td>Section Number:</td><td>001</td></tr>
+<tr></tr>
+<tr>	<td>Time:</td>		<td>TTh, 11:00-12:15</td></tr>
+<tr>	<td>Location:</td>	<td>SN 014</td></tr>
+<tr>	<td>Website:</td>	<td>http://www.cs.unc.edu/~porter/courses/comp530/f18</td></tr>
+</table>
+<br/>
+<br/>
+
+<table>
+<tr>	<td>Term:</td>		<td>Fall 2018</td></tr>
+<tr>	<td>Department:</td>	<td>COMP</td></tr>
+<tr>	<td>Course Number:</td>	<td>530H</td></tr>
+<tr>	<td>Section Number:</td><td>001</td></tr>
+<tr></tr>
+<tr>	<td>Time:</td>		<td>TThF, 11:00-12:15</td></tr>
+<tr>	<td>Location:</td>	<td>SN 014 (TTh), SN 115 (F)</td></tr>
+<tr>	<td>Website:</td>	<td>http://www.cs.unc.edu/~porter/courses/comp530/f18</td></tr>
+</table>
+
+
+<h3><a name="instructor">Instructor Info</a></h3>
+
+<table>
+<tr>	<td>Name:</td>		<td>Dr. Donald Porter</td></tr>
+<tr>	<td>Office:</td>	<td>Sitterson 319</td></tr>
+<tr>	<td>Email:</td>		<td>porter at cs dot unc dot edu</td></tr>
+<tr>	<td>Phone:</td>		<td>919-590-6044</td></tr>
+<tr>	<td>Web:</td>		<td>http://www.cs.unc.edu/~porter</td></tr>
+<tr>	<td>Office Hours:</td>	<td>T 3-5 PM, Th 10-11 AM, or by
+appointment.</td></tr>
+</table>
+
+<h3><a name="tas">Teaching Assistants</a></h3>
+
+<table>
+<tr><th>Name</th><th>Office</th><th>Email</th><th>Office Hours</th></tr>
+<tr><td>Jacob Fisher</td><td>SN 155</td><td>jacobdf at cs dot unc dot edu</td><td>W 3:30-5 PM, F 3-5:30 PM, or by appointment.</tr>
+</table>
+
+<h3><a name="tas">Learning Assistants</a></h3>
+
+<b>TBD</b>
+<table>
+<tr><th>Name</th><th>Office</th><th>Email</th><th>Office Hours</th></tr>
+<tr><td>Ryan Gibson</td><td>SN 155</td><td>ragibson at live dot unc dot edu</td><td>M 4-6 PM, T 1-2PM, Th 4-6PM, or by appointment.</tr>
+<tr><td>Ben Sagmoe</td><td>SN 155</td><td>bsagmoe at live dot unc dot edu</td><td>MW 12:30-2:30 PM, or by appointment.</tr>
+<tr><td>Yicheng Wang</td><td>SN 155</td><td>yicheng at live dot unc dot edu</td><td>MW 10:30 AM -- 12 Noon, or by appointment.</tr>
+<tr><td>Siqing (David) Xu</td><td>SN 155</td><td>xsq4525 at cs dot unc dot edu</td><td>Th 2:30-4 PM, F 1-2:30 PM, or by appointment.</tr>
+</table>
+
+
+
+<h2><a name="textbooks">Textbooks and Resources</a></h2>
+
+<p><b>Required Textbook:</b> We will be using this book for required course readings, as listed on the <a href="syllabus.html">course schedule</a>.
+	       The readings will not necessarily be in order, and I will supplement the book with additional required and optional 
+	       resources as needed.  All required readings will be placed on the course schedule.</p>
+<ul>
+<li>  <p>Remzi Arpaci-Dusseau and Andrea Arpaci-Dusseau<br/>
+      Operating Systems: Three Easy Pieces<br/>
+      Free online here: <a href="http://pages.cs.wisc.edu/~remzi/OSTEP/">http://pages.cs.wisc.edu/~remzi/OSTEP/</a><br/></p>
+</li>
+</ul>
+
+<p> Most of the course materials will be on the course website.  We will also use <a href="mailing.html">Piazza</a> for class discussions, and
+    Sakai only for posting assignment grades.</p>
+
+<p>A number of helpful references for the labs are available on the <a href="reference.html">References page</a>.</p>
+
+<p><b>Optional Textbooks:</b> The following books are useful references for this course and OS kernel programming in general.  
+	       These books are available from amazon,
+	        and several are available for free online via the 
+		UNC library (links below).  
+<!--There is a concurrent user limit for the Safari service; if you have problems
+	       with this, let me know and I will ask for it to be increased. --></p>
+
+<p>Other recommended operating system textbooks and references (in no way are these required purchases for the course):</p>
+<ul>
+<li>  <p>Thomas Anderson  and Michael Dahlin<br/>
+      Operating Systems: Principles and Practice, 2nd Edition<br/>
+      Recursive books (August 21, 2014),<br/>
+      ISBN: 0985673524<br/></p>
+</li>
+<li>
+	<p> Marshall Kirk McKusick, George V. Neville-Neil<br/>
+	The Design and Implementation of the FreeBSD Operating System<br/>
+	Pearson Education, 2004.<br/>
+	ISBN: 0201702452</p>
+</li>
+<li> <p>Uresh Vahalia<br/>
+     Unix Internals: The New Frontiers<br/>
+     Prentice Hall, 1996.<br/></p>
+</li>
+<li>
+	<p>Andrew S. Tanenbaum<br/>
+	Modern Operating Systems<br/>
+	Prentice Hall, 1992.<br/>
+</li>
+</ul>	
+
+<p>If you need help with C or Unix, I recommend these texts:</p>
+<ul>
+<li>  <p>Brian Keringhan and Dennis Ritchie<br/>
+	  <em>The C Programming Language (2nd ed., ANSI version)</em><br/>
+	  Prentice-Hall Software Series, June 1988.<br/>
+	  ISBN: 0131103628
+	</p>
+
+</li>
+<li>
+	<p>Brian Keringhan and Rob Pike<br/>
+	The UNIX Programming Environment<br/>
+	Prentice-Hall Software Series, March 1984.<br/>
+	ISBN: 013937681X <br/>
+</li>
+<li>
+	<p>&#198;leen Frisch<br/>
+	<em><a  href="http://libproxy.lib.unc.edu/login?url=http://proquestcombo.safaribooksonline.com/0-596-00343-9">Essential System Administration, 3rd Edition</a></em> <br/>
+        O'Reilly &amp; Associates, August 2002.<br/>
+	ISBN: 978-0-596-00343-2
+	</p>
+<li>
+	<p>Ellen Siever, Stephen Figgins, Robert Love, and Arnold Robbins</br/>
+	<em><a href="http://libproxy.lib.unc.edu/login?url=http://proquestcombo.safaribooksonline.com/9780596806088">Linux in a Nutshell, 6th Edition</a></em><br/>
+	  O'Reilly &amp; Associates, September 2009.<br/>
+	  ISBN: 978-0-596-15448-6
+	  </p>
+	
+</ul>
+
+<p>If you are interested in more detail on Linux kernel programming, I recommend these references:</p>
+<ul>
+<li>  <p>Daniel P. Bovet &amp; Marco Cesati<br/>
+	  <em><a href="http://libproxy.lib.unc.edu/login?url=http://proquestcombo.safaribooksonline.com/0596005652">Understanding the Linux Kernel (3rd edition)</a></em><br/>
+	  O'Reilly &amp; Associates, Novemeber 2005.<br/>
+	  ISBN: 0596005652
+	  <br/>
+	  <b>Note: Be sure NOT to get the older editions of this book, which covered
+	  Linux 2.2 (1st ed.) and 2.4 (2nd ed.).</b>
+	</p>
+</li>
+<li> <p>Jonathan Corbet; Alessandro Rubini; Greg Kroah-Hartman<br/>
+     <em><a href="https://libproxy.lib.unc.edu/login?url=http://proquest.safaribooksonline.com/0596005903">Linux Device Drivers (3rd edition)</a></em><br/>
+     	  O'Reilly &amp; Associates, February 2005.<br/>
+	  ISBN-13: 978-0-596-00590-0
+	  <br/>
+     <b>This book is has a more accessible introduction to compiling your own kernel and writing your own module than Bovet and Cesati,
+     as it is intended to be a practical guide to writing device drivers.</b>
+     </p>
+  </li>
+<li>    <p>Robert Love<br/>
+	<em>Linux Kernel Development</em> (3nd Edition)<br/>
+	Addison-Wesley Professional, 2010.<br/>
+        ISBN: 0672329468<br/>
+	</p>
+</li>
+<li>  <p>Christian Benvenuti<br/>
+	  <em><a href="https://libproxy.lib.unc.edu/login?url=http://proquest.safaribooksonline.com/0596002556">Understanding Linux Network Internals</a>-->Understanding Linux Network Internals</em><br/>
+	  O'Reilly Media; 1 edition (December 1, 2005)<br/>
+	  ISBN: 0596002556
+	</p>
+</li>
+</ul>
+
+<h3><a name="detailed">Course Description</a></h3>
+
+<p>
+An operating system is an essential part of almost all computer
+systems. In fact, your cell phone, your car, and most consumer
+appliances that contain a processor have an operating system
+inside. Your car probably has at least 10 different
+operating systems lying about.</p>
+
+<p>At a high-level, the principles of operating systems include 
+topics such as how to securely and fairly share resources among multiple applications;
+how to design abstractions for hardware resources that balance 
+ease of programming with expressive power; 
+and 
+techniques for coordinating concurrent access to a resource.
+</p>
+
+<p>More specifically, 
+this course will primarily study general purpose, time-shared
+operating systems. In this context the operating system is the
+software system that provides the interface between users, their
+applications, and the underlying hardware. The purpose of this course
+is to introduce some of the fundamental concepts in the design of a
+time-shared operating system. These include:
+</p>
+
+<ul>
+<li>	Processes and inter-process communication and synchronization</li>
+<li>	CPU scheduling</li>
+<li>	Memory management and virtual memory</li>
+<li>	Secondary storage management</li>
+<li>	File systems</li>
+<li>	Deadlock detection and prevention</li>
+<li>	Security and authentication</li>
+</ul>
+
+<p>
+More philosophically, a computer scientist with an bachelor's degree 
+should not view any part of the computer as "magic," 
+but should either understand how it works or have the tools to figure it out.
+For instance, when one types a command at the console, what is the chain of hardware and software events 
+that lead to the command returning the correct value?  
+</p>
+
+<p> Thus, an important part of the course will be the hands-on
+experience. For that, you will developing assignments on a Linux
+system. Some assignments will require low-level user-level
+programming. </p>
+
+<h3><a name="audience">Target Audience</a></h3>
+
+<p>The course is geared towards advanced undergraduate computer
+science majors and first year graduate students in computer
+science. Operating systems is a classic topic in a computer science
+curriculum as the problems of resource allocation, management of
+concurrency, and file storage have always been present in some form in
+nearly all computing environments. You can't understand how a computer
+operates until you understand what an operating system is, how it
+functions, and how it is organized.
+</p>
+
+<h3><a name="prerequisites">Prerequisites</a></h3>
+
+<p>
+The prerequisites for this class are:
+	<ul>
+	<li>COMP 410 (Data Structures) 
+        </li>
+	<li>COMP 411 (Computer Organization)
+	    </li>
+        </ul>
+
+These courses are necessary background.  If you have not completed COMP 410 and 411 you will be dropped from the class. 
+</p>
+
+<p>To enroll in the Honors section, you must also have a 3.0 GPA (or higher), or be in the Honors Carolina program.</p>
+
+<p>
+If you've taken equivalent courses elsewhere, and they include
+<em>actual programming experience</em> in C/Unix, please speak to me
+first to get an approval to take this class. If you've never taken an
+introductory C/C++ course before, you may not take this class; in some
+cases, having industry experience in the same field is enough.
+</p>
+
+<p><b>C Programming:</b> You should already know the basics of programming and debugging in <b>C programming language</b>.
+This course will be taught in C, and you will complete substantial,
+user-level programming assignments in C.  We expect that a typical student
+will become much more proficient in C over the course of the 
+semester.  However, because this is not a C course, the time spent in 
+class on C will be minimal.
+<br/>
+If you do not know C and would like to take the course, I would recommend 
+reading "The C Programming Language" by Kernighan and Ritchie and working 
+the exercises in the book <b>BEFORE THE FIRST DAY OF CLASS</b>.  
+A dedicated student that is proficient in another language (e.g., Java)
+can probably accomplish this in a week or two.
+</p>
+
+<p>You should already have basic exposure to Unix commands and the command line. You should
+know what commands such as ssh, gcc, make, man, ls, mkdir, vi/emacs, and gdb
+do, or be able to figure this out on your own (via google and friends).  
+In general, we will not teach you how to use Unix (we'd like to
+spend the time teaching you about operating systems instead), although
+we may discuss particularly tricky commands.</li>
+</p>
+
+<p>If you do not fulfill the above requirements, you should very
+strongly consider postponing COMP 530 until you are more prepared.</p>
+
+</ul>
+
+<h2><a name="objectives">Goals and Key Learning Objectives</a></h2>
+
+<p>
+Students will learn how to write concurrent programs, how to
+synchronize concurrently executing processes, and how to communicate
+data between such processes. They will learn how to allocate system
+resources such as memory and processor cycles to processes and how
+such allocation decisions affect system performance. They will also
+learn how system resources can be virtualized and shared between
+processes so as to provide the abstraction that each process is
+executing on a dedicated machine.
+</p>
+
+<h2><a name="#requirements">Course Requirements</a></h2>
+
+<p>
+The course is taught in an interactive lecture style.
+Although there are slides and planned topics to discuss, students
+are expected to answer questions during the lecture and 
+ask questions.
+Attendance is expected, but will not be recorded.
+</p>
+
+<p>To help students review and synthesize course concepts, we will assign
+worksheets, to be completed in a small group outside of class.
+Worksheets
+will be "discussed" between groups using a social media site for the
+course. The groups will change approximately every week and in total
+students will complete approximately 8-10 worksheets.
+</p>
+
+<p>Students are also expected to complete roughly 4 
+programming assignments.
+The programs will be written in the C
+programming language on a departmental Linux server and will each
+emphasize some aspect of operating system design and implementation.
+</p>
+
+<h3><a name="recordings">Lecture Recording</a></h2>
+
+<p>Lectures will be recorded and  be made available to the students 
+in the class. These recordings are intended to 
+help students review the material after attending lectures, 
+and are not a substitute for attending lectures in person.
+Lecture attendance is still expected, to facilitate questions, announcements, 
+and discussion.  If lecture recording substantially harms attendance, it will be discontinued.</p>
+
+<p><b>This is a best-effort service
+and should not replace lecture attendance.</b>  Student questions, chalkboard 
+drawings, and other materials may not record properly.  Moreover, 
+my experience has been that a few lectures are lost each semester for 
+unforeseen technical difficulties (e.g., the recording space fills up mid-lecture, a file gets corrupted). </p> 
+
+<h2><a name="dates">Key Dates</a></h2>
+
+<p>There will be two in-class exams: Thurs 10/4, and Thurs 11/1, held during class time.</p>
+<p>There will be a final exam on Thursday 12/13 at noon.</p>
+
+<p>Please mark your calendars now. <b>If you have a conflict with the midterm, tell the instructor during the first two weeks of class, and we will schedule a makeup for a time before the exam is given to the rest of the class.</b> </p>
+
+<h2><a name="grading">Grading</a></h2>
+
+<p>
+The final grade will be determined as follows:
+The raw scores obtained by all students on each assignment and exam will be
+standardized for that particular assignment or exam either (at my discretion)
+by converting them to percentile scores, or else by applying a linear
+transformation to map the scores to a standard [0, 100] scale.
+A weighted sum of the resulting standardized scores will then be formed
+(with weights as shown below) to obtain a composite score for each student.</p>
+<ul>
+	<li>  Labs                         (37%)   </li>
+	<li>  Participation		   (8%)   </li>
+	<li>  Exam 1                       (15%)   </li>
+	<li>  Exam 2                       (15%)   </li>
+	<li>  Final examination            (25%)   </li>
+</ul>
+<p>
+Finally, the composite scores will be ranked, and I will apply a subjective
+method of my choice to determine the cutoffs for each grade category.
+Absolute performance standards, the distribution of composite scores,
+information derived from late homeworks, and class participation are factors
+likely to contribute to this decision.</p>
+
+<p>Attendance and participation in classes, in particular, will be factors
+that can offset borderline grades.  This includes conversations with the
+instructor and TA over email, contributing on Piazza, and so on.  I
+also often take into account evidence of improvement over the course of a
+semester.  However, I will not entertain end-of-term pleas to get a certain
+grade.</p>
+
+<p>So that you can get an idea of how you are doing as the term progresses,
+I will report rough percentile information when I hand back each assignment.
+Final percentile scores will not be computed until after all grade changes
+and corrections have been taken into account at the end of the term.</p>
+
+<p>The exams are closed book and include a mix of multiple-choice, short answer,
+and programming questions.</p>
+
+<p><b>Re-grading</b>: after each grade is given out, you will have a chance
+to discuss it with the grader and the instructor.  You must first discuss
+your grade with the grader, within the first 48 hours after the grade has
+been handed back.  It's highly recommended that you take some time to review
+your entire grade before discussing it with the grader.  After discussing
+your grade with the grader, if you wish, you may discuss it with the
+instructor during office hours or by appointment. <b>If, after discussion 
+with the grader or instructor,
+you ask for an assignment to be regraded, the entire assignment will be regraded.
+Your grade can be improved or harmed by regrading.</b>
+</p>
+
+<p><b>Extra credit:</b> Some labs may include optional challenge problems, which may be completed 
+for extra credit.  Please indicate if you do these in your lab's challenge.txt file.
+The instructor may also assign bonus work in class at my discretion.
+Any extra credit points accrued by any student will be used as follows.  
+The final course grade will be assigned as a letter grade which excludes all extra
+credit points.  Then I will apply a subjective method to determine how much
+value to assign to extra credit points.  Extra credit points can only be
+used to raise your final course letter grade.  In other words, <b>you are not
+obligated to do any of the extra credit work</b>, and you can still get an A in
+this course.  <br/><b> A note of caution:</b> in the past, some students have spent 
+too much time working challenge problems and gotten behind on core assignments;
+note that the relative value of extra credit is small compared to the main 
+course assignments.
+</p>
+
+<h3><a name="grading-labs">Grading Labs and Teams</a></h3>
+
+<p>Each lab will be worth a given number of points, as listed below.
+You need to get only 50 points to get full credit for the labs.  There
+are 120 points possible (as well as challenge problems), so you need
+not complete all of the labs, or you may complete labs late for a
+discount (see <a href="#lateness">the lateness policy</a> below).
+You may complete additional labs for extra credit.</p>
+
+<p><b>Regular section:</b></p>
+
+<ul>
+	<li>  Lab 0                        (10 points)   </li>
+	<li>  Lab 0H (optional)            (10 points)   </li>	
+	<li>  Lab 1                        (25 points)   </li>
+	<li>  Lab 2                        (25 points)   </li>
+	<li>  Lab 3                        (25 points)   </li>
+	<li>  Lab 4                        (25 points)   </li>
+</ul>
+
+<p><b>Honors section:</b> (120 points possible, 60 required; Note these are different labs <a href="hlabs.html">530H labs</a>)</p>
+
+<ul>
+	<li>  Lab 0H                       (10 points)   </li>
+	<li>  Lab 1H                       (10 points)   </li>
+	<li>  Lab 2H                       (20 points)   </li>
+	<li>  Lab 3H                       (20 points)   </li>
+	<li>  Lab 4H                       (20 points)   </li>
+	<li>  Lab 5H                       (20 points)   </li>
+	<li>  Lab 6H                       (20 points)   </li>
+</ul>
+
+
+
+<p><b>Groups:</b> You may form groups of any size for the assignments.
+All group members must be enrolled in the course, and listed in comments in the handed-in assignment.
+Because larger groups are capable of more impressive projects, the points
+you earn will be divided by the number of members in the group.  For example,
+if you work Lab 0 alone and get full credit, you will earn 10 points.  If you work
+in a group of two members, you will earn 5 points each.  If you work in a group of 
+three, you will earn 3.3 points.  If you work in a group of 100, you will each earn
+.1 points.</p>
+
+<p><b>Deadbeats:</b> All group members are responsible for all 
+code that is handed in.  Group members are responsible for ejecting students
+that are not contributing, or adjusting group composition on future assignments.
+<em>A word to the wise:</em> Think carefully about who you work with - a poor 
+group member can harm your grade beyond repair.  Further, it is my experience that
+when students do not substantially participate in programming homeworks, but rather let their
+partner(s) do the work for them, they tend to perform poorly on exams.</p>
+
+<p>The instructor reserves the right to quiz or
+otherwise question any student about their understanding of work handed in;
+failure to explain the code satisfactorily is grounds for losing all points on the 
+assignment.  If an assignment is found to constitute <a href="#dishonesty">academic dishonesty</a>,
+all group members are considered responsible and will all be reported to Honor Court</a>.
+
+<p><b>Changing Groups:</b> For the regular section, you may change or reform groups on any 
+assignment.  You need not keep the same group from assignment to assignment.  For the Honors section,
+the projects are cumulative, and you may not change groups without instructor consent, and this will
+require explicit guidance on which base code to use for subsequent assignments</p>
+
+<h3><a name="exams">Examinations</a></h3>
+
+<p>These exams will be closed book.</p>
+
+<p><i>Special offer</i>: you can write your own exam questions! Submit a question with your solution to course staff in advance of the exam, and if we like it, it will appear on the exam.</p>
+
+
+<!-- XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX -->
+<h3><a name="homework">Homework</a></h3>
+
+<p>
+The out-of-class work in this course will consist of three types of activities:
+</p>
+<ol>
+<li> <p><b>Reading</b> from the textbook, assigned papers, and
+	Linux source code.  The main purpose of reading is to 
+	provide you with other means to learn the material.
+	Reading in advance of class and giving the basics time to digest
+	also helps one understand more subtle concepts that are 
+	explained in class.
+	You obviously won't be graded on the readings per se, but 
+	reading can improve your exam scores.
+	<br/>
+	Note also that you are resposible for reading all of the
+	posts on the class mailing list (on Piazza this semester).  
+	The list will be an invaluable
+	informational resource for you throughout the class (that's why you
+	must subscribe to it).
+	</p>
+</li>
+
+<li> <p><b>Worksheets</b> handed out in class.  You are expected to 
+     complete these in teams, in order to help you gain experience
+     reasoning about the issues discussed in class.  The worksheets
+     will not be graded, but can affect your participation grade (directly)
+     and working them should improve your exam scores.
+</li>
+
+<li> <p><b>Labs</b> in which you will gain hands-on experience 
+     using operating system features.  Each homework assignment
+     will be graded, and you will be expected to do this alone or with 
+     a team.
+</li>
+</ol>
+<p>
+Reading will take place on an ongoing basis throughout the semester.
+There will be roughly five programming assignments, with each assignment due
+a few weeks after it is issued.  
+If you work with a partner, all members you should understand the code,
+as the exam will also include questions about the labs. </p>
+
+<p> You may work alone or with a partner on all labs.
+    You may change partners between assignments.
+    Larger partnerships will not be permitted. </p>
+
+
+<h2> <a name="#policies">Course Policies</a></h2>
+
+<p>
+The course final is given in compliance with UNC final exam regulations and according to the UNC Final Exam calendar.</p>
+
+
+<h3><a name="lateness">Lateness</a></h3>
+
+<p>Each student has <b>72 late hours</b> to be used at his/her discretion
+on programming assignments
+throughout the semester.  After your late hours are exhausted,
+each additional day late will incur a full letter grade penalty.
+In your lab handin code, you must include a file called slack.txt that lists how many late
+hours you have used.  
+</p>
+
+<p>Late hours are not divided by teams.  For instance, if a team hands in an assignment one hour late, each team member will use 
+one late hour, or take a letter grade penalty. </p>
+
+<p>
+Conflicts with other courses, research deadlines, holidays, etc. are unavoidable.
+Thus, you are expected to budget these to account for your other obligations,
+as well as plan ahead and start early.
+</p>
+
+<p>
+The lowest grade you will receive for lateness is a D.
+If you turn nothing in by the last day of classes for a given lab,
+you will get an F for that lab.
+If you turn in all programming assignments on the last day, late assignments may 
+receive up to 60% of the credit.
+</p>
+
+<p> I would recommend turning in what you have by the deadline for a
+lab, and then submit an updated version late if it will improve your
+grade after the deducted late penalties.  Course staff will generally
+not grade labs until several days to a week after they are turned in.
+</p>
+
+<p>
+Exemptions to the lateness rule will be allowed in three cases:
+</p>
+
+<ol>
+<li> Illness, which has to be documented by a doctor and approved by the university.</li>
+<li> Death in the immediate family.</li>
+<li> Accomodations for students with disabilities, as prescribed by the university.</li>
+</ol>
+
+<p>No extensions will be given for any other reason.</p>
+
+
+<!-- XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX -->
+<h3><a name="dishonesty">Honor Code</a></h3>
+<p>All enrolled students must complete <a href="honesty.pdf">this homework</a>,
+which explores academic integrity.  Course staff will not grade any assignments for a student
+until this form is received.</p>
+
+<p>Students are encouraged to work together on written homeworks (worksheets),
+and to study together.  The policies below apply to programming assignments (labs).
+</p>
+
+<p>
+In the labs you may work as a team.
+If you work alone, you submit your own work.  If
+you work in a team, what you submit may only have been written by team members, and all 
+team members should understand and have contributed to the code handed in.
+Whether or not you work in a team, you <i>may discuss</i> the
+programming assignments with anyone you like in general terms, but you <em>may not</em> share
+
+<i>code</i> with anyone other than your teammates.</p>
+
+<p> The code you and your
+partner submit must be your own work, and only your own work.  
+Failure to document/attribute which students in the class contributed to the assignment is grounds for all students losing points on the lab.
+Using outside sources (the internet, previous courses, help from anyone not enrolled in the course or course staff),
+constitutes academic dishonesty and will be referred to the student attorney general.
+Any evidence
+that source code has been copied, shared, or transmitted <em>in any way</em>
+between non-teammates (this includes using source code written by others in
+previous semesters, or at other universities!) will be
+regarded as evidence of academic dishonesty.  
+</p>
+
+<p><b>Handing in someone else's work is expressly forbidden.</b></p>
+
+<p>
+Some more specific guidelines for the labs:
+</p>
+<ul>
+ <li>You should not discuss actual code, in any form, with people who are not on your team.  You may not discuss code at a white board.  You may not help each other debug your code.</li>
+ <li>You must write down the names of people with whom you discussed the assignment and what you discussed with them. If student A gets an idea from student B, both students must write down that fact and also what the idea was. </li>
+ <li>You must further acknowledge any other contributions (for example, ideas from Web sites or other sources). </li> 
+ <li>Take suitable precautions to protect your written work.  For instance, do not leave printouts lying around, lest you be suspected as an accessory to cheating.</li>
+ <li>You may not look at code from previous years of this course.</li>
+ <li>You may not look at code from similar courses at other universities.</li>
+ <li>You may not look at code from the internet that solves these or similar problems.</li>
+ <li><b>Do not show another person (other than the instructor or TA) your work until after the semester end.</b>  Because we have a very liberal lateness policy, you should not assume that another student has completed an assignment after the deadline.</li>
+</ul>
+
+<p>
+Note that the course staff will use
+tools such as MOSS to detect cheating.  These tools are very good
+at comparing large sets of programing assignments and
+correlating those that have a shared code basis, <i>even</i> if the code has
+been changed significantly!  
+</p>
+
+<p> You are welcome to use existing public libraries in your
+programming assignments (such as public classes for queues, trees,
+etc.), unless otherwise noted. You may also look at operating systems code for public domain
+software such as Linux. Such activities qualify under approved
+collaboration practices, and you are welcome to take advantage of
+them.  Note that you <b>must</b> cite and 
+ acknowledge those sources properly.  Not doing so
+constitutes academic plagiarism, and will not be tolerated.</p>
+
+<p> I am very serious about not tolerating academic dishonesty.
+Unacceptable collaboration, copying or unapproved use of any code, or
+failure to attribute sources used to formulate a homework solution
+will be considered a violation of the UNC Honor Code and will be
+reported to the Student Attorney General.
+</p>
+
+<p>Intellectual dishonesty can end your career, and it is your responsibility to stay on the right side of the line. If you are not sure about something, ask.</p>
+
+<h3 name="cheating">Cheating Yourself</h3>
+
+<p>Let me also appeal to your better nature, and remind you of what you will miss out on if
+       you engage in dishonest behavior.</p>
+
+<p>This is a demanding course, and computer science is a demanding major.  A successful CS student 
+	will learn many skills that are in high demand on the job market.
+	In this course, I hope you will learn to do low-level system programming---a very	
+	valuable skill.</p>
+
+<p>It is my experience that there are some skills that can only be learned 
+      through struggling with a problem, such as debugging a complex system
+      or synchronization design.  If you "take a shortcut" by cheating,
+      you will nominally complete the assignment, but you are cheating yourself
+      of learning how to fix these problems in the future.</p>
+
+<p>By analogy, this class is like signing up with a personal trainer.  If you 
+      tell your trainer you did all your exercises while she had her back turned,
+      are you actually going to be stronger?</p>
+
+<p>When you graduate, I hope you will get a good job.  Your employer and colleagues
+	will expect you to be a master programmer.  If you are not a master programmer, 
+	you will not be if you violate the academic integrity policy,
+	and you will not have a long or rewarding career.
+	</p>
+
+<p>In summary, these academic honesty guidelines are in your long-term interest.</p>
+
+
+
+<h3><a name="caveat">Disclaimer</a></h3>
+<p>The professor reserves to right to make changes to the syllabus, including project due dates and test dates. These changes will be announced as early as possible.
+</p>
+
+
+
+<h3><a name="acks">Acknowledgements</a></h3>
+<p>Portions of this course design, organization, policies, syllabus, web design, etc. came from Gene Stark, Erez Zadok, Michael Bender, Michael Ferdman, and Kevin Jeffay. 
+</p>
+
+
+</div>
+
+<hr />
+<p class="lastupdated">Last updated: 2018-12-06 14:58:24 -0500
+ [<a href="http://validator.w3.org/check?uri=referer">validate xhtml</a>]</p>
+</body>
+</html>

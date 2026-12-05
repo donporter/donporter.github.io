@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html 
+ PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+ "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>COMP 730 Semester Project</title>
+<link rel="stylesheet" type="text/css" href="style.css" />
+</head>
+<body>
+<h1>COMP 730 Semester Project</h1>
+<div id="topnavbar">
+<ul class="topnavlist">
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Schedule</a></li>
+<li><a href="policies.html">Syllabus</a></li>
+<!--<li><a href="tentativeschedule.html">Tentative schedule</a></li>-->
+<li><a href="announcements.html">Announcements</a></li>
+<li><a href="project.html">Project</a></li>
+<li><a href="mailing.html">Mailing List</a></li>
+</ul>
+</div>
+
+
+<h2>Project Overview</h2>
+
+<p>
+For the course project in COMP 730, you may either do the default project, or do a research project.
+</p>
+
+<p>
+Let the instructor know your rough topic interests or thoughts by email no later than midnight on Tuesday, 2/21.
+If your project
+requires access to a system or other hardware that you don't have, be sure to let the instructor know.
+You will then refine the idea into a more concrete proposal, which is due to the professor by Thursday, 3/7 at midnight.
+The final write-up and code are due to Prof. Porter by 5pm on Friday, 4/28.
+</p>
+
+
+<h2>The Default Project</h2>
+
+<p>
+The default project is to complete Labs 1--3 from OS Implementation (COMP 630), (listed <a href="labs.html">here</a>.  If you have already done these exercises, speak to the instructor for an alternate assignment.
+</p>
+
+<p>For this option,  you may work alone or in pairs.</p>
+
+<h2>The Research Option</h2>
+
+<p>
+This option is somewhat open-ended.  An appropriate project might repeat and extend experiments from
+a previous paper, evaluate a new research idea, or apply an old idea to a modern system.
+If you are already involved in systems research, or have a systems-related component of non-systems research, (e.g., for a COMP 991 project)
+you are welcome to submit a well-defined subproblem as your project for this class.
+The end product will be a brief written report of your results and a 15 minute
+in-class presentation (10 minutes of prepared material, 5 minutes for questions and answers).
+</p>
+<p>Projects can be done individually or in groups of any size.
+</p>
+<ul>
+ <li>Send your rough idea (just a few paragraphs) to Prof Porter by Tuesday, 2/21, via email.  You should expect some feedback within a week or so.</li>
+ <li>Project proposals are due by midnight on Thursday, 3/7.  These should be a few pages
+that succinctly describe a hypothesis, what you intend to build to test the hypothesis,
+a rough timeline,
+and a bit of the related work in the area.  Proposals should be emailed to Don Porter.
+</li>
+<li>Project presentations will be in class on Tuesday (4/25) and Thursday (4/27).</li>
+<li>Project writeups are due Friday, 4/28 at 5pm.  Final papers and slides from the class presentations should be emailed to Don Porter.
+</li>
+</ul>
+
+<h3>Project Guidelines</h3>
+
+<p>A good project has a mixture of an interesting idea or question, non-trivial implementation, and good
+quantitative evaluation of the idea or question.  There are no fixed proportions, but a proposal
+that requires little coding should have more experiments, and a coding-intensive project can get by with
+fewer experiments.</p>
+
+<p>Many systems projects make their source code available.  I encourage you to use published code
+where it makes sense and allows you to do more interesting work more quickly.
+<b> Be advised that rerunning the exact experiments from a paper with the exact same source code
+is an insufficient course project.</b>  Please document whether you plan to use
+other's code in your proposal.  Also, if you think unpublished source code would expedite your work
+and would like me to ask an external research group for their code, feel free to ask me.</p>
+
+<p>I encourage you to propose your own ideas.  If you have a rough idea of what you want to do and need guidance
+developing a question or finding related work, please come to office hours.  You may also use one of the ideas below.</p>
+
+
+<h3>Project Idea: Repeating Results</h3>
+<p>A highly valuable service to the scientific community is repeating
+other people's experimental results.  Repeated experiments are often
+publishable in a workshop
+  like <a href="http://www.eecg.toronto.edu/~enright/wddd/2011/index.html">WDDD</a>,
+or even a complete conference for sufficiently remarkable results.
+Also, if experiments you encounter in reading fail to isolate multiple
+variables, it might be interesting to "deconstruct" the
+  experiment---testing each variable in isolation.
+</p>
+
+<h2>Project Management</h2>
+
+
+<p>Unfortunately, most researchers (including graduate students) schedule their time
+ using a shortest-deadline-first heuristic.  The obvious weakness of this is that a large project cannot
+ be completed the night before a deadline.  For this project, I strongly encourage you to
+ set internal deadlines at 2 weeks to a month granularity as part of the proposal.
+ You are accountable only to yourself for meeting the internal deadlines,  but they can help
+ keep the project on track (you are obviously accountable to the instructor for the end result).</p>
+
+<p>
+You should strongly consider using
+ <a href="http://git-scm.com">Git</a>,
+ <a href="http://svnbook.red-bean.com/">Subversion</a>, or
+ <a href="http://cvsbook.red-bean.com/">CVS</a>
+ to perform source code control for your project and the paper
+ you write describing it.  I suggest Git or Subversion.
+ </p>
+
+ <p>I also strongly suggest writing your course project report using
+  <a
+  href="http://www.amazon.com/exec/obidos/tg/detail/-/0201529831/104-3940833-1361514?v=glance">LaTeX</a>.
+  It is the de-facto tool in which most CS research papers are written.
+  While it has a bit of start up cost, it is a tool you will likely need
+  while collaborating with other researchers.</p>
+
+
+<h2>Grading</h2>
+
+<p>Any group that meets the basic criteria will get at least a B (or P): something reasonable working,
+reasonable experiments and analysis, and a good in-class presentation.  The difference between an A (H) and a B (P)
+is largely in the quality of the work: more features working, deeper analysis of the performance of the system,
+and a better in-class presentation.</p>
+<p>Part of the feedback you can expect from the proposal are rough guidelines about what would make an A (H) project and
+what would make a B (P) project.  Note that I cannot pre-grade a project at a fine granularity.</p>
+
+<h3>If things do not go according to plan</h3>
+
+<p>
+Research is a lot like digging for gold: sometimes you find gold and sometimes you just have a hole in the ground.
+A negative result can easily get an A (H) if it is accompanied by good analysis of why something didn't work.
+For instance, if you can't reproduce a result from 10 years ago on modern hardware, it would be a fine result to
+show what performance characteristics of the hardware have changed accompanied by detailed measurements.
+In general, make it clear that the limitation is fundamental, not simply a bound on what you could accomplish the night before the project is due.
+</p>
+
+
+<hr />
+<p class="lastupdated">Last updated: 2025-03-23 16:19:53 -0400
+ [<a href="http://validator.w3.org/check?uri=referer">validate xhtml</a>]</p>
+</body>
+</html>

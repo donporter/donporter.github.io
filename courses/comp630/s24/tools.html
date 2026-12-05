@@ -1,0 +1,456 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html 
+ PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+ "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>COMP 630: Tools</title>
+<link rel="stylesheet" type="text/css" href="style.css" />
+</head>
+<body>
+<h1>COMP 630: Tools</h1>
+<div id="topnavbar">
+<ul class="topnavlist">
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Schedule</a></li>
+<li><a href="policies.html">Syllabus</a></li>
+<!--<li><a href="tentativeschedule.html">Tentative schedule</a></li>-->
+<li><a href="labs.html">Labs</a></li>
+<li><a href="tools.html">Tools</a></li>
+<li><a href="reference.html">Reference</a></li>
+<li><a href="announcements.html">Announcements</a></li>
+<li><a href="mailing.html">Mailing List</a></li>
+</ul>
+</div>
+
+
+<p>
+Familiarity with your environment is crucial for productive
+development and debugging.  This page gives a brief overview of the
+JOS environment and useful GDB and QEMU commands.  Don't take our word
+for it, though.  Read the GDB and QEMU manuals.  These are powerful
+tools that are worth knowing how to use.
+</p>
+
+<div class="toc">
+  <table>
+    <tr>
+      <th>Debugging tips:</th>
+      <td>
+        <a href="#debug-kernel">Kernel</a>
+        <a href="#debug-user">User environments</a>
+      </td>
+    </tr>
+    <tr>
+      <th>Reference:</th>
+      <td>
+        <a href="#make">JOS makefile</a>
+        <a href="#obj">JOS obj/</a>
+        <a href="#gdb">GDB</a>
+        <a href="#qemu">QEMU Emulator</a>
+      </td>
+    </tr>
+  </table>
+</div>
+
+<p>
+All of the tools that you need to execute and complete the labs are
+installed in your course virtual machine.
+</p>
+
+<p>
+If you wish to compile and run the tools on your own machine, the
+information that you need is as follows. Note that we cannot guarantee
+that these tools will run on your computer, and we cannot support these
+tools on your own computer. However, the tools <i>should</i> run on
+recent versions of Linux. The tools should also run under Windows with
+the help of <a href="http://www.cygwin.com">Cygwin</a>.  Install cygwin,
+and be sure to install the <samp>flex</samp> and <samp>bison</samp>
+
+packages (they are under the development header).</p>
+
+<h2>Compiler Toolchain</h2>
+
+
+<p>Most modern Linux distributions and BSDs have an ELF toolchain compatible with
+the JOS labs. That is, the system-standard <code>gcc</code>,
+<code>as</code>, <code>ld</code> and <code>objdump</code> should just work. The lab
+Makefile should automatically detect this. If
+the makefile fails to detect your build tools,
+you can specify their location  by adding the following line to
+<code>conf/env.mk</code>:</p>
+
+<pre><code>GCCPREFIX=</code></pre>
+
+<h2><a name="gdb"/>Recent GDB</h2>
+
+<p>Older versions of gdb do not correctly handle the transition
+to long mode during JOS boot, yielding a "Packet too long" error.
+This has been fixed in the version that ships with Ubuntu 22.04 (gdb 12.1), possibly
+older versions.  If you see this error, upgrade your development environment
+to a newer gdb.
+
+<h2><a name="qemu"/>QEMU Emulator</h2>
+<p><a href="http://www.nongnu.org/qemu/">QEMU</a> is a modern and fast
+PC emulator. </p>
+
+<p>Unfortunately, QEMU's debugging facilities, while powerful, are
+somewhat immature, so we highly recommend you use the MIT patched version
+of QEMU instead of the stock version that may come with your
+distribution.  The version installed on <code>walter.cs.unc.edu</code> is already patched.</p>
+
+<p>If you want to install the patched version of qemu on your laptop, you may either use these included debian packages (for Ubuntu 22.04):</p>
+
+<ul class="shortcuts">
+<li><a href="../qemu_6.2+dfsg-2ubuntu6.16_amd64.deb">qemu_6.2+dfsg-2ubuntu6.16_amd64.deb</a></li>
+<li><a href="../qemu-block-extra_6.2+dfsg-2ubuntu6.16_amd64.deb">qemu-block-extra_6.2+dfsg-2ubuntu6.16_amd64.deb</a></li>
+<li><a href="../qemu-system-arm_6.2+dfsg-2ubuntu6.16_amd64.deb">qemu-system-arm_6.2+dfsg-2ubuntu6.16_amd64.deb</a></li>
+<li><a href="../qemu-system-common_6.2+dfsg-2ubuntu6.16_amd64.deb">qemu-system-common_6.2+dfsg-2ubuntu6.16_amd64.deb</a></li>
+<li><a href="../qemu-system-data_6.2+dfsg-2ubuntu6.16_all.deb">qemu-system-data_6.2+dfsg-2ubuntu6.16_all.deb</a></li>
+<li><a href="../qemu-system-gui_6.2+dfsg-2ubuntu6.16_amd64.deb">qemu-system-gui_6.2+dfsg-2ubuntu6.16_amd64.deb</a></li>
+<li><a href="../qemu-system-x86_6.2+dfsg-2ubuntu6.16_amd64.deb">qemu-system-x86_6.2+dfsg-2ubuntu6.16_amd64.deb</a></li>
+<li><a href="../qemu-utils_6.2+dfsg-2ubuntu6.16_amd64.deb">qemu-utils_6.2+dfsg-2ubuntu6.16_amd64.deb</a></li>
+</ul>
+
+<p>To build your own patched version of QEMU, you may download the source from <a href="https://github.com/donporter/qemu">https://github.com/donporter/qemu</a> and build it.</p>
+
+<h2>Debugging tips</h2>
+
+<h3 id="debug-kernel">Kernel</h3>
+
+<p>GDB is your friend.  Use the <a
+href="#make-qemu-gdb"><kbd>qemu-gdb</kbd></a> target (or its <a
+href="#make-qemu-gdb-nox"><code>qemu-gdb-nox</code></a> variant) to make
+QEMU wait for GDB to attach.  See the <a href="#gdb">GDB</a> reference
+below for some commands that are useful when debugging kernels.</p>
+
+<p>If you're getting unexpected interrupts, exceptions, or triple
+faults, you can ask QEMU to generate a detailed log of interrupts
+using the <a href="#qemu--d">-d</a> argument.</p>
+
+<p>To debug virtual memory issues, try the QEMU monitor commands <a
+href="#qemu-info-mem"><kbd>info mem</kbd></a> (for a high-level
+overview) or <a href="#qemu-info-pg"><kbd>info pg</kbd></a> (for lots
+of detail).  Note that these commands only display the <i>current</i>
+page table.</p>
+
+<p>(Lab 4+) To debug multiple CPUs, use GDB's thread-related commands
+like <a href="#gdb-thread"><kbd>thread</kbd></a> and <a
+href="#gdb-info-threads"><kbd>info threads</kbd></a>.</p>
+
+<h3 id="debug-user">User environments (lab 3+)</h3>
+
+<p>GDB also lets you debug user environments, but there are a few
+things you need to watch out for, since GDB doesn't know that there's
+a distinction between multiple user environments, or between user and
+kernel.</p>
+
+<p>You can start JOS with a specific user environment using <a
+href="#make-run"><kbd>make run-<i>name</i></kbd></a> (or you can edit
+<code>kern/init.c</code> directly).  To make QEMU wait for GDB to attach,
+use the <a href="#make-run-x"><kbd>run-<i>name</i>-gdb</kbd></a>
+variant.</p>
+
+<p>You can symbolically debug user code, just like you can kernel
+code, but you have to tell GDB which <a href="#obj-elf">symbol
+table</a> to use with the <a
+href="#gdb-symbol-file"><kbd>symbol-file</kbd></a> command, since it
+can only use one symbol table at a time.  The provided
+<code>.gdbinit</code> loads the kernel symbol table,
+<code>obj/kern/kernel</code>.  The symbol table for a user environment is
+in its ELF binary, so you can load it using <kbd>symbol-file
+obj/user/<i>name</i></kbd>.  <i>Don't</i> load symbols from any
+<code>.o</code> files, as those haven't been relocated by the linker
+(libraries are statically linked into JOS user binaries, so those
+symbols are already included in each user binary).  Make sure you get
+the <i>right</i> user binary; library functions will be linked at
+different EIPs in different binaries and GDB won't know any
+better!</p>
+
+<p>(Lab 4+) Since GDB is attached to the virtual machine as a whole,
+it sees clock interrupts as just another control transfer.  This makes
+it basically impossible to step through user code because a clock
+interrupt is virtually guaranteed the moment you let the VM run again.
+The <a href="#gdb-si"><kbd>stepi</kbd></a> command works because it
+suppresses interrupts, but it only steps one assembly instruction.  <a
+href="#gdb-b">Breakpoints</a> generally work, but watch out because
+you can hit the same EIP in a different environment (indeed, a
+different binary altogether!).</p>
+
+<h2>Reference</h2>
+
+<h3 id="make">JOS makefile</h3>
+
+The JOS GNUmakefile includes a number of phony targets for running JOS
+in various ways.  All of these targets configure QEMU to listen for
+GDB connections (the <code>*-gdb</code> targets also wait for this
+connection).  To start once QEMU is running, simply run <kbd>gdb</kbd>
+from your lab directory.  We provide a <code>.gdbinit</code> file that
+automatically points GDB at QEMU, loads the kernel symbol file, and
+switches between 16-bit and 32-bit mode.  Exiting GDB will shut down
+QEMU.
+
+<dl>
+  <dt id="make-qemu"><kbd>make qemu</kbd></dt>
+  <dd>Build everything and start QEMU with the VGA console in a new
+  window and the serial console in your terminal.  To exit, either
+  close the VGA window or press <code>Ctrl-c</code> or <code>Ctrl-a x</code>
+  in your terminal.</dd>
+
+  <dt id="make-qemu-nox"><kbd>make qemu-nox</kbd></dt>
+  <dd>Like <code>make qemu</code>, but run with only the serial console.
+  To exit, press <code>Ctrl-a x</code>.  This is particularly useful over
+  SSH connections to Athena dialups because the VGA window consumes a
+  lot of bandwidth.</dd>
+
+  <dt id="make-qemu-gdb"><kbd>make qemu-gdb</kbd></dt>
+  <dd>Like <code>make qemu</code>, but rather than passively accepting GDB
+  connections at any time, this pauses at the first machine
+  instruction and waits for a GDB connection.</dd>
+
+  <dt id="make-qemu-gdb-nox"><kbd>make qemu-nox-gdb</kbd></dt>
+  <dd>A combination of the <code>qemu-nox</code> and <code>qemu-gdb</code>
+  targets.</dd>
+
+  <dt id="make-run"><kbd>make run-<i>name</i></kbd></dt>
+  <dd>(Lab 3+) Run user program <i>name</i>.  For example, <code>make
+  run-hello</code> runs <code>user/hello.c</code>.</dd>
+
+  <dt id="make-run-x"><kbd>make run-<i>name</i>-nox</kbd>,
+      <kbd>run-<i>name</i>-gdb</kbd>,
+      <kbd>run-<i>name</i>-gdb-nox</kbd>, </dt>
+  <dd>(Lab 3+) Variants of <code>run-<i>name</i></code> that correspond to
+  the variants of the <code>qemu</code> target.</dd>
+</dl>
+
+The makefile also accepts a few useful variables:
+
+<dl>
+  <dt id="make-v"><kbd>make V=1 ...</kbd></dt>
+  <dd>Verbose mode.  Print out every command being executed, including
+  arguments.</dd>
+
+  <dt id="make-v-grade"><kbd>make V=1 grade</kbd></dt>
+  <dd>Stop after any failed grade test and leave the QEMU output in
+  <code>jos.out</code> for inspection.</dd>
+
+  <dt id="make-qemuextra"><kbd>make QEMUEXTRA='<i>args</i>' ...</kbd></dt>
+  <dd>Specify additional arguments to pass to QEMU.</dd>
+</dl>
+
+<h3 id="obj">JOS obj/</h3>
+
+<p>When building JOS, the makefile also produces some additional
+output files that may prove useful while debugging:</p>
+
+<dl>
+  <dt id="obj-asm"><code>obj/boot/boot.asm</code>,
+  <code>obj/kern/kernel.asm</code>, <code>obj/user/hello.asm</code>, etc.</dt>
+  <dd>Assembly code listings for the bootloader, kernel, and user
+  programs.</dd>
+
+  <dt id="obj-sym"><code>obj/kern/kernel.sym</code>,
+  <code>obj/user/hello.sym</code>, etc.</dt>
+  <dd>Symbol tables for the kernel and user programs.</dd>
+
+  <dt id="obj-elf"><code>obj/boot/boot.out</code>, <code>obj/kern/kernel</code>,
+  <code>obj/user/hello</code>, etc</dt>
+  <dd>Linked ELF images of the kernel and user programs.  These
+  contain symbol information that can be used by GDB.</dd>
+</dl>
+
+<h3 id="gdb">GDB</h3>
+
+<p>See the <a
+href="http://sourceware.org/gdb/current/onlinedocs/gdb/">GDB
+manual</a> for a full guide to GDB commands.  Here are some
+particularly useful commands for COMP 630, some of which don't typically
+come up outside of OS development.</p>
+
+<dl>
+  <dt id="gdb-ctrl-c"><kbd>Ctrl-c</kbd></dt>
+  <dd>Halt the machine and break in to GDB at the current
+  instruction.  If QEMU has multiple virtual CPUs, this halts all of
+  them.</dd>
+
+  <dt id="gdb-c"><kbd>c</kbd> (or <kbd>continue</kbd>)</dt>
+  <dd>Continue execution until the next breakpoint or <code>Ctrl-c</code>.</dd>
+
+  <dt id="gdb-si"><kbd>si</kbd> (or <kbd>stepi</kbd>)</dt>
+  <dd>Execute one machine instruction.</dd>
+
+  <dt id="gdb-b"><kbd>b function</kbd> or <kbd>b file:line</kbd> (or
+  <kbd>breakpoint</kbd>)</dt>
+  <dd>Set a breakpoint at the given function or line.</dd>
+
+  <dt id="gdb-bstar"><kbd>b *<i>addr</i></kbd> (or <kbd>breakpoint</kbd>)</dt>
+  <dd>Set a breakpoint at the EIP <i>addr</i>.</dd>
+
+  <dt id="gdb-pretty"><kbd>set print pretty</kbd></dt>
+  <dd>Enable pretty-printing of arrays and structs.</dd>
+
+  <dt id="gdb-info-registers"><kbd>info registers</kbd></dt>
+  <dd>Print the general purpose registers, <code>eip</code>,
+  <code>eflags</code>, and the segment selectors.  For a much more
+  thorough dump of the machine register state, see QEMU's own <code>info
+  registers</code> command.</dd>
+
+  <dt id="gdb-x-x"><kbd>x/<i>N</i>x <i>addr</i></kbd></dt>
+  <dd>Display a hex dump of <i>N</i> words starting at virtual address
+  <i>addr</i>.  If <i>N</i> is omitted, it defaults to 1.  <i>addr</i>
+  can be any expression.</dd>
+
+  <dt id="gdb-x-i"><kbd>x/<i>N</i>i <i>addr</i></kbd></dt>
+  <dd>Display the <i>N</i> assembly instructions starting at
+  <i>addr</i>.  Using <code>$eip</code> as <i>addr</i> will display the
+  instructions at the current instruction pointer.</dd>
+
+  <dt id="gdb-symbol-file"><kbd>symbol-file <i>file</i></kbd></dt>
+  <dd>(Lab 3+) Switch to symbol file <i>file</i>.  When GDB attaches
+  to QEMU, it has no notion of the process boundaries within the
+  virtual machine, so we have to tell it which symbols to use.  By
+  default, we configure GDB to use the kernel symbol file,
+  <code>obj/kern/kernel</code>.  If the machine is running user code, say
+  <code>hello.c</code>, you can switch to the hello symbol file using
+  <code>symbol-file obj/user/hello</code>.</dd>
+</dl>
+
+<p>QEMU represents each virtual CPU as a thread in GDB, so you can use
+all of GDB's thread-related commands to view or manipulate QEMU's
+virtual CPUs.</p>
+
+<dl>
+  <dt id="gdb-thread"><kbd>thread <i>n</i></kbd></dt>
+  <dd>GDB focuses on one thread (i.e., CPU) at a time.  This command
+  switches that focus to thread <i>n</i>, numbered from zero.</dd>
+
+  <dt id="gdb-info-threads"><kbd>info threads</kbd></dt>
+  <dd>List all threads (i.e., CPUs), including their state (active or
+  halted) and what function they're in.</dd>
+</dl>
+
+<h3 id="qemu">QEMU</h3>
+
+<p>QEMU includes a built-in monitor that can inspect and modify the
+machine state in useful ways.  To enter the monitor, press <kbd>Ctrl-a
+c</kbd> in the terminal running QEMU.  Press <kbd>Ctrl-a c</kbd> again
+to switch back to the serial console.</p>
+
+<p>For a complete reference to the monitor commands, see the <a
+href="http://wiki.qemu.org/download/qemu-doc.html#pcsys_005fmonitor">QEMU
+manual</a>.  Here are some particularly useful commands:</p>
+
+<dl>
+  <dt id="qemu-xp"><kbd>xp/<i>N</i>x <i>paddr</i></kbd></dt>
+  <dd>Display a hex dump of <i>N</i> words starting at <i>physical</i>
+  address <i>paddr</i>.  If <i>N</i> is omitted, it defaults to 1.
+  This is the physical memory analogue of GDB's <code>x</code>
+  command.</dd>
+
+  <dt id="qemu-info-registers"><kbd>info registers</kbd></dt>
+  <dd>Display a full dump of the machine's internal register state.
+  In particular, this includes the machine's <i>hidden</i> segment
+  state for the segment selectors and the local, global, and interrupt
+  descriptor tables, plus the task register.  This hidden state is the
+  information the virtual CPU read from the GDT/LDT when the segment
+  selector was loaded.  Here's the CS when running in the JOS kernel
+  in lab 1 and the meaning of each field:
+
+  <pre><code>CS =0008 10000000 ffffffff 10cf9a00 DPL=0 CS32 [-R-]</code></pre>
+  <dl>
+    <dt><code>CS =0008</code></dt>
+    <dd>The visible part of the code selector.  We're using segment
+    0x8.  This also tells us we're referring to the global descriptor
+    table (0x8&amp;4=0), and our CPL (current privilege level) is
+    0x8&amp;3=0.</dd>
+    <dt><code>10000000</code></dt>
+    <dd>The base of this segment.  Linear address = logical address +
+    0x10000000.</dd>
+    <dt><code>ffffffff</code></dt>
+    <dd>The limit of this segment.  Linear addresses above 0xffffffff
+    will result in segment violation exceptions.</dd>
+    <dt><code>10cf9a00</code></dt>
+    <dd>The raw flags of this segment, which QEMU helpfully decodes
+    for us in the next few fields.</dd>
+    <dt><code>DPL=0</code></dt>
+    <dd>The privilege level of this segment.  Only code running with
+    privilege level 0 can load this segment.</dd>
+    <dt><code>CS32</code></dt>
+    <dd>This is a 32-bit code segment.  Other values include
+    <code>DS</code> for data segments (not to be confused with the DS
+    register), and <code>LDT</code> for local descriptor tables.</dd>
+    <dt><code>[-R-]</code></dt>
+    <dd>This segment is read-only.</dd>
+  </dl>
+  </dd>
+
+  <dt id="qemu-info-mem"><kbd>info mem</kbd></dt>
+  <dd>(Lab 2+) Display mapped virtual memory and permissions.  For
+  example,
+
+  <pre><code>ef7c0000-ef800000 00040000 urw
+efbf8000-efc00000 00008000 -rw</code></pre>
+
+  tells us that the 0x00040000 bytes of memory from 0xef7c0000 to
+  0xef800000 are mapped read/write and user-accessible, while the
+  memory from 0xefbf8000 to 0xefc00000 is mapped read/write, but only
+  kernel-accessible.
+  </dd>
+
+  <dt id="qemu-info-pg"><kbd>info pg</kbd></dt>
+  <dd>(Lab 2+) Display the current page table structure.  The output
+  is similar to <code>info mem</code>, but distinguishes page directory
+  entries and page table entries and gives the permissions for each
+  separately.  Repeated PTE's and entire page tables are folded up
+  into a single line.  For example,
+
+  <pre><code>VPN range     Entry         Flags        Physical page
+[00000-003ff]  PDE[000]     -------UWP
+  [00200-00233]  PTE[200-233] -------U-P 00380 0037e 0037d 0037c 0037b 0037a ..
+[00800-00bff]  PDE[002]     ----A--UWP
+  [00800-00801]  PTE[000-001] ----A--U-P 0034b 00349
+  [00802-00802]  PTE[002]     -------U-P 00348
+</code></pre>
+
+  This shows two page directory entries, spanning virtual addresses
+  0x00000000 to 0x003fffff and 0x00800000 to 0x00bfffff, respectively.
+  Both PDE's are present, writable, and user and the second PDE is also
+  accessed.  The second of these page tables maps three pages, spanning
+  virtual addresses 0x00800000 through 0x00802fff, of which the first
+  two are present, user, and accessed and the third is only present and
+  user.  The first of these PTE's maps physical page 0x34b.
+  </dd>
+</dl>
+
+QEMU also takes some useful command line arguments, which can be
+passed into the JOS makefile using the <a href="#make-qemuextra"
+>QEMUEXTRA</a> variable.
+
+<dl>
+  <dt id="qemu--d"><kbd>make QEMUEXTRA='-d int' ...</kbd></dt>
+  <dd>Log all interrupts, along with a full register dump, to
+  <code>qemu.log</code>.  You can ignore the first two log entries, "SMM:
+  enter" and "SMM: after RMS", as these are generated before entering
+  the boot loader.  After this, log entries look like
+  <pre><code>     4: v=30 e=0000 i=1 cpl=3 IP=001b:00800e2e pc=00800e2e SP=0023:eebfdf28 EAX=00000005
+EAX=00000005 EBX=00001002 ECX=00200000 EDX=00000000
+ESI=00000805 EDI=00200000 EBP=eebfdf60 ESP=eebfdf28
+...</code></pre>
+  The first line describes the interrupt.  The <code>4:</code> is just a
+  log record counter.  <code>v</code> gives the vector number in hex.
+  <code>e</code> gives the error code.  <code>i=1</code> indicates that this
+  was produced by an <code>int</code> instruction (versus a hardware
+  interrupt).  The rest of the line should be self-explanatory.  See
+  <a href="#qemu-info-registers">info registers</a> for a description
+  of the register dump that follows.
+  </dd>
+  <dd>Note: If you're running a pre-0.15 version of QEMU, the log will
+  be written to <code>/tmp</code> instead of the current directory.</dd>
+</dl>
+
+
+<hr />
+<p class="lastupdated">Last updated: 2025-05-13 10:27:32 -0500
+ [<a href="http://validator.w3.org/check?uri=referer">validate xhtml</a>]</p>
+</body>
+</html>

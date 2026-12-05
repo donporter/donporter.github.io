@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"
+  xmlns:content="http://purl.org/rss/1.0/modules/content/"
+  xmlns:dc="http://purl.org/dc/elements/1.1/"
+  xmlns:trackback="http://madskills.com/public/xml/rss/module/trackback/"
+  xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
+  <channel>
+    <title>CSE506 Announcements</title>
+    <link>http://www.cs.stonybrook.edu/~porter/cse506/f14</link>
+    <description>Announcements feed for the CSE 506 Operating Systems course</description>
+    <item>
+      <title>Lab 1 deadline extended to 9/10.  Lab 2 due date will not be changed.</title>
+      <link>http://www.cs.stonybrook.edu/~porter/cse506/f14/announcements.html</link>
+      <pubDate>Sat, 06 Sep 2025 00:00:00 -0400</pubDate>
+      <dc:date>2025-09-06T00:00:00-04:00</dc:date>
+    </item>
+    <item>
+      <title>A few notes on course enrollment</title>
+      <link>http://www.cs.stonybrook.edu/~porter/cse506/f14/announcements.html</link>
+      <description>As many students have noticed, 506 is currently wait-listed for MS students.  I want to draw your attention to a few points.  1) Professor Ferdman will be offering 506 in the Spring, and the department will probably continue offering this course every semester.  2) There is frequently substantial turn-over in the first few weeks of the course.  Please let me know if you want to enroll but cannot.  3) Last year, everyone who was still interested in enrolling by the second week of classes was offered a spot in the course.</description>
+      <pubDate>Fri, 22 Aug 2025 00:00:00 -0400</pubDate>
+      <dc:date>2025-08-22T00:00:00-04:00</dc:date>
+    </item>
+    <item>
+      <title>Initial syllabus and tentative schedule posted</title>
+      <link>http://www.cs.stonybrook.edu/~porter/cse506/f14/announcements.html</link>
+      <pubDate>Fri, 22 Aug 2025 00:00:00 -0400</pubDate>
+      <dc:date>2025-08-22T00:00:00-04:00</dc:date>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,487 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html 
+ PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+ "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>COMP 530: Lab 3: Synchronization</title>
+<link rel="stylesheet" type="text/css" href="style.css" />
+<meta http-equiv="Content-Script-Type" content="text/javascript" />
+<script type="text/javascript" src="/util.js">
+</script>
+</head>
+<body>
+<h1>COMP 530: Lab 3: Synchronization</h1>
+<div id="topnavbar">
+<ul class="topnavlist">
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Schedule</a></li>
+<li><a href="policies.html">Syllabus</a></li>
+<!--<li><a href="tentativeschedule.html">Tentative schedule</a></li>-->
+<li><a href="labs.html">Labs</a></li>
+<li><a href="tools.html">Tools</a></li>
+<li><a href="reference.html">Reference</a></li>
+<li><a href="announcements.html">Announcements</a></li>
+<li><a href="mailing.html">Mailing List</a></li>
+</ul>
+</div>
+
+<script type="text/javascript" src="labs.js"></script>
+
+
+<p>
+<b>Due 11:59 PM, Saturday, Dec 3, 2017</b>
+</p>
+
+<h2>Introduction</h2>
+
+<p>
+
+In this lab you will develop a multi-threaded simulation of the Internet's 
+Domain Name System (DNS),
+which maps host names onto human readable addresses.
+</p>
+
+<p>We are not going to build a true DNS server, but, for simplicity, are instead writing a 
+simulator of the typical requests a DNS server would see (and one that is 
+unique to our system).</p>
+
+<p>The course staff have provided you with a simple, sequential implementation (with one small piece to add).
+The sequential implementation will need synchronization to work properly with 
+multiple threads.
+Your job will be to create several parallel verions of the code, with increasing sophistication.
+</p>
+
+<p>As before, this assignment does not involve writing that many lines of code (you will
+probably copy/paste the base code several times).  The changes
+you make will probably be in the tens of lines.
+The hard part is figuring out the few lines of delicate code to write, 
+and being sure your synchronization code is correct.
+We strongly recommend starting early and writing many test cases.</p>
+
+
+
+<h2>DNS Background</h2>
+
+<p>
+DNS maps human-readable host names onto IP addresses.  For instance,
+it maps the name <tt>www.cs.unc.edu</tt> to the IP address <tt>152.2.131.244</tt>.
+</p>
+
+<p>
+Each computer on the internet is configured to use one or more DNS servers
+for name resolution.  On a Linux system, the server used often stored in <tt>/etc/resolv.conf</tt>.
+Note that the servers are listed by IP address, otherwise the system
+would have an infinite recursion!</p>
+
+<p>
+By convention, DNS servers typically run on port 53.</p>
+
+<p>
+In resolving hostnames, resolution is actually done <em>backwards</em>.
+For example, in resolving <tt>www.cs.unc.edu</tt>,
+a server will start by figuring out which server is responsible for
+the <tt>.edu</tt> domain, then query this server to find out the authoritative
+DNS server for <tt>unc.edu</tt>, then query that server to find the authoritative
+DNS server for <tt>cs.unc.edu</tt>, which then responds with the address
+of the server named <tt>www</tt>.
+In general, servers cache previously resolved addresses, so that a subsequent request 
+for the same host name can be serviced more quickly.  
+</p>
+
+<p>If you are curious to learn more about DNS, the <a href="http://en.wikipedia.org/wiki/Domain_Name_System">Wikipedia article</a> is a good place to start.</p>
+
+<h2>Tries</h2>
+
+<p>In our DNS simulation, we will use a trie to store the mappings of host names
+to IP addresses.  A trie is a space-optimized search tree.  The key difference between
+a trie and a typically search tree is that part of the search key is encoded
+by the position in the tree.
+</p>
+
+<p>Consider the illustration to the right:
+<img src="trie.jpg" height="400" width="500" style="float:right" alt="Trie Illustration" />
+The root simply contains a list of top-level domains (.com, .edu, ...).  
+Each node has a list of children.  This is a simple example, so under .com,
+there is only a 'k' character, which then has children 'as' and 'faceboo', 
+which encode 'ask.com' and 'facebook.com'.  Similarly, the '.edu' sub-tree
+encodes 'unc.edu' and 'usc.edu'.
+</p>
+
+<p>The key space-saving property of a trie is that common substrings 
+can be coalesced into a single interior node.
+Technically, we are building a "reverse" trie, since most 
+tries that store a string would compare from left-to-right, not
+right-to-left, as we are doing.
+Finally, note that a DNS server doesn't necessarily have to use a trie,
+many DNS servers use Red-black trees or other trees for various reasons.
+</p>
+
+<p>
+We have provide you with some initial source code to start from,
+<a href="lab3">here</a>.
+We have provided you with a simple interface in <tt>trie.h</tt>
+and a sequential implementation in <tt>sequential-trie.c</tt>.
+<b>Do not use this implementation with more than one thread---it will
+break because it does not use any synchronization!</b></p>
+
+<p>As before, if you are curious to learn more about tries, 
+the <a href="http://en.wikipedia.org/wiki/Trie">Wikipedia article</a> is a good place to start.</p>
+
+<h2>Thread Programming Guidelines</h2>
+
+<p> Before you begin the assignment, (re-)read <a
+href="papers/programming-with-threads.pdf">Coding Standards for
+Programming with Threads</a>. You are required to follow these
+standards for this project. Because it is impossible to determine the
+correctness of a multithreaded programming via testing, grading on
+this project will primarily be based on reading your code not by
+running tests. Your code must be clear and concise. If your code is
+not easy to understand, then your grade will be poor, even if the
+program seems to work. In the real world, unclear multi-threaded code
+is extremely dangerous -- even if it "works" when you write it, how
+will the programmer who comes after you debug it, maintain it, or add
+new features? Feel free to sit down with the TA or instructor during
+office hours for code inspections before you turn in your project.
+</p>
+
+<p> Programming multithreaded programs requires extra care and more
+discipline than programming conventional programs. The reason is that
+debugging multithreaded programs remains an art rather than a science,
+despite more than 30 years of research. Generally, avoiding errors is
+likely to be more effective than debugging them. Over the years a
+culture has developed with the following guidelines in programming
+with threads. Adhering to these guidelines will ease the process of
+producing correct programs: </p>
+
+<ol>
+<li>All threads  share  heap data. This requires you to use proper synchronization primitives whenever two threads modify or read the shared data. Sometimes, it is obvious how to do so:
+<pre>
+          char a[1000]
+          void Modify(int m, int n)
+          {
+                a[m + n] = a[m] + a[n];         &nbsp;            &nbsp; // ignore bound checks
+          }
+</pre>
+     If two thread will be executing this function, there is no guarantee that both will perceive consistent values of the members of the array a. Therefore, such a statment has to be protected by a mutex that ensures the proper execution as follows:
+<pre>
+          char a[1000]
+          void Modify(int m, int n)
+          {
+                Lock(p);
+                a[m + n] = a[m] + a[n];         &nbsp;            &nbsp; // ignore bound checks
+                Unlock(p);
+          }
+</pre>
+     where p is a synchronization variable. </li>
+
+<li>Beware of the hidden data structures! While your own variables on
+the heap must be protected, it is also necessary to ensure that data
+structures belonging to the libraries and runtime system also be
+protected. These data structures are allocated on the heap, but you do
+not see them. Access to library functions can create situations where
+two threads may corrupt the data structures because proper
+synchronization is lacking. For example, two threads calling the
+memory allocator simultaneously through the malloc() library call
+might create problems if the data structures of malloc() are not
+designed for concurrent access. In that case, data structures used to
+track the free space might be corrupted. The solution is to use a
+thread-safe version of libc.  
+<br/> 
+Linking with the <tt>-pthread</tt> 
+flag (included in your Makefile) is sufficient for libc using gcc.
+Other compilers may require the <kbd>-D_POSIX_PTHREAD_SEMANTICS</kbd>
+flag to select thread-safe versions.
+<br/>
+Finally, not all libraries support thread-safe functions.  If you include
+extra libraries in your code, it is up to you to figure out whether they are thread safe,
+or if calls must be protected by a lock.</li>
+
+<li> <b>Simplicity of the code is also an important factor in ensuring
+correct operation.</b> Complex pointer manipulations may lead to
+errors and a runaway pointer may start corrupt the stacks of various
+threads, and therefore manifesting its presence through a set of
+incomprehensible bugs. Contrived logic, and multiple recursions may
+cause the stacks to overflow. Modern computer languages such as Java
+eliminate pointers altogether, and perform the memory allocation and
+deallocation by automatic memory management and garbage collection
+techniques. They simplify the process of writing programs in general,
+and multithreaded programs in particular. Still, without understanding
+of all the pitfalls that come with programming multithreaded
+applications, even the most sophistica ted programmer using the most
+sophisticated language may fall prey to some truly strange bugs. </li>
+</ol>
+
+<h2>Getting started with the code</h2>
+
+<p>We have provided you with a sequential (single-threaded only)
+implementation of a reverse trie, and a testing framework.
+Take a few minutes to read and understand the source files:</p>
+<table style="text-align:left;">
+<tr><td><tt>main.c</tt></td>
+    <td>Testing framework, options and start-up code.  You shouldn't need to modify this file.</td></tr>
+<tr><td><tt>trie.h</tt></td>
+    <td>Function definitions for your trie(s).</td></tr>
+<tr><td><tt>sequential-trie.c</tt></td>
+    <td>A single-threaded trie implementation.  You may copy from this file as a starting point in the exercies below, or write your own trie.</td></tr>
+</table>
+
+<p>Note that typing <kbd>make</kbd> generates four different executables.
+Currently, only <kbd>dns-sequential</kbd> will work, and only with one thread.
+It will probably warn you that it is not dropping nodes yet.
+You will create concurrent variations of the trie, which all share the code in <tt>main.c</tt>,
+and interface definition in <tt>trie.h</tt>.
+First, we will start by filling in one missing function in the sequential trie, just to get your 
+hands dirty with the code.
+</p>
+
+<p>Hint: you can enable a lot of debug printing by uncommenting <code>DEBUG=1</code> in main.c.  Note that this is not a good idea beyond initial testing
+because printf includes synchronization, which can inadvertently hide bugs.
+That said, this style of macro-enabled debug messages can help you understand
+what is happening, and easily compile out the messages once you believe
+the code is working.</p>
+
+<div class="required">
+<p><span class="header">Exercise 1.</span> (10 points)
+  Complete <code>drop_one_node()</code> and <code>check_max_nodes()</code> in <tt>sequential-trie.c</tt>.
+  This function checks whether the tree has more than a configurable threshold of nodes,
+  100 by default.  If the tree has grown too big, nodes should be dropped until the count
+  goes back to 100 or less.  For this exercise, you can use any policy you like to 
+  determine which nodes to drop.  You will also need to make <code>check_max_nodes</code>
+  actually call <code>drop_one_node</code>.
+  <br/>
+  A real, master DNS server would not simply drop entries like this.  A caching server
+  might, though.
+  <br/>
+  Be sure to test your code.  We recommend adding a helper routine that asserts that
+  the number of reachable nodes in the trie equals the expected count.
+</p></div>
+
+<div class="challenge">
+<p><span class="header">Challenge!</span> (5 points)
+	 Implement least-recently-used policy for when the trie gets too big.
+</p></div>
+
+<p>
+Once you have the sequential version of the code working, you are ready to start implementing multi-threaded 
+versions of the code.</p>
+
+<div class="required">
+<p><span class="header">Exercise 2.</span> (15 points)
+  Implement a thread-safe trie in <tt>mutex-trie.c</tt>, using coarse-grained locking.
+  In other words, for this exercise, it is sufficient to have one lock for the entire trie.
+  To complete this exercise, we recommend using pthread mutex functions,
+  including <code>pthread_mutex_init</code>, <code>pthread_mutex_lock</code>, 
+  and <code>pthread_mutex_unlock</code>.
+  <br/>
+  Be sure to test your code by running with <kbd>dns-mutex -c XXX</kbd> 
+  (where XXX is an integer greater than 1), in order to check that the code works properly.
+  Because multi-threaded code interleaves memory operations non-deterministically, it may work
+  once and fail a second time---so test very thoroughly and add a lot of assertions to your code.
+</p></div>
+
+<h3> Testing on a multi-core machine</h3>
+
+<p>Classroom is a 16 core machine.  Be sure to test your code regularly on classroom,
+as some bugs may only manifest with multiple CPUs.</p>
+
+<h3>The Delete Thread</h3>
+
+<p>In exercise 1, we had you implement support for shrinking the trie if it gets too big.
+We want to now add a thread that monitors the trie and starts evicting nodes
+if the tree grows too large.
+</p>
+
+<p>We provided boilerplate code that creates a thread to run the delete code. 
+      You can run the delete thread with <tt>./dns-mutex -t</tt>.
+      This will create a thread that executes in the function <code>delete_thread()</code>,
+      which basically just calls <code>check_max_nodes</code> until the <code>finished</code>
+      flag is set.
+</p>
+
+<p>Although you could simply have a thread run in an infinite <code>while</code>
+loop, we can do better.  In particular, we would like you to use condition variables
+(e.g., <code>pthread_cond_wait()</code> and <code>pthread_cond_signal</code>),
+as well as the existing mutex synchronization, to allow the delete thread to sleep
+until there is work to do, and then to wake up once there is.</p>
+
+<p>You will need to ensure that the subsequent trie implementations also support this behavior correctly.
+It is not necessary for this to work with <tt>sequential-trie.c</tt></b>.
+</p>
+
+<div class="required">
+<p><span class="header">Exercise 3.</span> (30 points)
+	 Add delete thread support to the mutex trie, using a condition variable
+	 to allow the delete thread to wait until it needs work.
+  <br/>	
+  You need to also write at least two additional unit tests (e.g., under <code>self_tests()</code> or another test function), 
+  that ensure that the node count is being properly maintained.  Be sure not to break sequential trie,
+  and be sure this continues to work as you complete the next exercises.
+</p></div>
+
+
+<h3>Finer-Grained Locking</h3>
+
+<p>One way to improve concurrency is to allow multiple readers to execute concurrently, or a single writer.
+For this exercise, you will add reader/writer locking to the code.</p>
+
+<div class="required">
+<p><span class="header">Exercise 4.</span> (15 points)
+  Implement a trie which allows concurrent readers, but mutually excludes writers
+   in <tt>rw-trie.c</tt>, using coarse-grained locking.
+  In other words, for this exercise, it is still sufficient to have one lock for the entire trie.
+  To complete this exercise, we recommend using pthread mutex functions,
+  including <code>pthread_rwlock_init</code>, <code>pthread_rwlock_rdlock</code>, etc.
+  <br/>
+  Be sure to test your code by running with <kbd>dns-rw -c XXX</kbd> 
+  (where XXX is an integer greater than 1), in order to check that the code works properly.
+  Because multi-threaded code interleaves memory operations non-deterministically, it may work
+  once and fail a second time---so test very thoroughly and add a lot of assertions to your code.
+</p></div>
+
+<p>Finally, you can improve concurrency by supporting a single lock per node, allowing
+threads to execute concurrently in different parts of the trie.
+</p>
+
+
+<div class="required">
+<p><span class="header">Exercise 5.</span> (40 points)
+	 Implement a trie that uses fine-grained locking in <tt>fine-trie.c</tt>.
+	 In other words, every node in the trie should have its own lock (a mutex is fine).
+	 <br/>
+	 What makes fine-grained locking tricky is ensuring that you cannot deadlock while acquiring locks, and that a thread doesn't hold unnecessary locks.  Be sure to document your locking protocol in your README.
+  <br/>	
+  Be sure to include support for the delete thread in this trie as well (extend exercise 3 to the fine-grained trie).
+</p></div>
+
+
+<div class="challenge">
+<p><span class="header">Challenge!</span> (up to 5 points, depending on solution quality)
+	 The provided print function is a bit terse, and the user has to work to decode
+	 the tree structure.  Create a print function that clearly shows the levels of the tree
+	 and better conveys the visual intuition of how the tree is organized.
+</p></div>
+
+
+
+<div class="challenge">
+<p><span class="header">Challenge!</span> (up to 10 points, depending on how elegant and correct your solution is)
+	 Each level of the trie is organized as a singly-linked list, sorted by key.
+	 Within a level, we could search faster using a skiplist.  Read <a href="papers/skiplists.pdf">this article</a> (or search the web)
+	 to learn more about skip lists.
+	 <br/>
+	 To complete this challenge, implement a skiplist to replace the current <tt>next</tt> pointer in each trie node.
+	 <br/>
+	 Be careful to use the thread-safe pseudo-random number generator.
+</p></div>
+
+<div class="challenge">
+<p><span class="header">Challenge!</span> (up to 40 points, depending on how elegant and correct your solution is)
+	 <b>Important.</b> This challenge is extremely hard, so do not start this before your lab is otherwise complete.
+	 Getting all 40 points will require substantial documentation demonstrating the correctness of your implementation.
+	 <br/>
+	 <a href="http://www.rdrop.com/~paulmck/RCU/">Read-copy update</a> is an alternative to reader/writer locking
+	 that can be more efficient for read-mostly data structures.
+	 The key idea is that readers follow a carefully designed path through the data structure <b>without holding any locks</b>,
+	 and writers are careful about how they update the data structure.  Writers still use a lock to mutually exclude each other.
+	 Read enough from the link above, or other sources, to learn how RCU works.
+	 <br/>
+	 Task: Create a trie variant (<tt>rcu-trie.c</tt>) which uses RCU instead of a reader-writer lock.  You may use 
+	 a 3rd party RCU implementation for the helper functions (e.g., <code>rcu_read_lock</code>, or write your own.  You should write the rcu-trie yourself.
+	 We highly recommend keeping this in a separate source file from your main assignment.
+	 <br/>
+	 Note: RCU requires memory barriers in some cases, even for readers, so be sure you understand where these need to be placed.
+</p></div>
+
+<h3>Hand-In Procedure</h3>
+
+<p>
+For 
+all  programming
+assignments  you  will  "turn  in"  your  program  for  grading  by  placing  it  in  a  special 
+directory   on   a   Department   of   Computer   Science   Linux   machine   and   sending   mail   to   the 
+TA alias
+(comp530ta-f16 at cs dot unc dot edu). To ensure that we
+can grade your assignments in an efficient and timely fashion, 
+please follow the following guidelines 
+precisely. Failure to do so will potentially result in your assignment receiving a 
+failing score for this assignment. 
+</p>
+
+<p>
+As before, create a directory named 
+<kbd>lab3</kbd>
+(inside  your 
+<kbd>~/comp530/submissions</kbd> directory).  Note  that  Linux  file  names  are  case  sensitive  and 
+hence case matters!</p>
+<p>
+When  you  have  completed  your  assignment  you  should  put  your  program  and  any  other  necessary 
+parts (header files, etc.) in the specified subdirectory and send mail to the 
+TA (comp530ta-f16 at cs dot unc dot edu),
+indicating that the program is ready for grading. 
+Be sure to include "COMP 530" in the subject line.
+In this email, indicate if you worked alone or with a partner (and both team members' names and CS login names, as many of you have emails different from your CS login);
+be sure to cc your partner on this email.
+If you used any late hours, please also indicate both how many late hours you used
+on this assignment, and in total, so that we can agree.</p>
+
+<p>After you send this email, do not change any of your files for this assignment 
+after  sending  this  mail (unless you are re-turning in late, as prescribed by the lateness policy).!
+If  the  timestamps  on  the  files  change  you  wi
+ll  be  penalized  for  turning  in  a 
+late assignment. If your program has a timestamp after the due date it will be considered 
+late. If you wish to keep fiddling with your program after you submit it, you should make a copy of 
+your program and work 
+on the copy and should not modify the original.
+</p>
+
+<p>
+All  programs  will  be  tested  on 
+<tt>classroom.cs.unc.edu</tt>.  All  programs,  unless  otherwise  specified, 
+should  be  written  to  execute  in  the  current  working  directory.  Your  correctness  grade  will  be  based 
+solely  on  your  program's  performance  on 
+<tt>classroom.cs.unc.edu</tt>.  Make  sure  your  programs  work  on 
+<tt>classroom</tt>!
+</p>
+
+<p>Functional correctness will be based on your implementation's ability to 
+handle a wide range of allocation and free patterns,
+not leaking memory,
+as well as how thorough your test cases are.
+</p>
+
+<p>
+Your code should compile without any errors using the provided Makefile.
+The boilerplate code does include some warnings for unused variables;
+these are hints and should be used by the time you are done.
+</p>
+
+<p>
+The program should be neatly formatted (i.e., easy to read) and well-documented. In general, 75% of 
+your  grade  for  a  program  will  be  for  correctness,  25%  for  "programming  style"  (appropriate  use  of 
+language  features [constants,  loops,  conditionals,  etc.],  including  variable/procedure/class  names), 
+and  documentation  (descriptions  of  functions,  general  comments [problem  description,  solution 
+approach], use of invariants, pre-and post conditions where appropriate).
+</p>
+
+<p>
+Make sure you put your name(s) in a header comment in every file you submit. Make sure you also put 
+an Honor pledge in every file you submit.</p>
+
+
+
+<p>
+<b>This completes the lab.</b>
+</p>
+
+<h3>Acknowledgements</h3>
+
+<p>Portions of the thread programming guidelines are adopted undergraduate OS course guidelines
+created by Mike Dahlin and Lorenzo Alvisi.</p>
+
+
+<hr />
+<p class="lastupdated">Last updated: 2016-11-29 22:46:35 -0500
+ [<a href="http://validator.w3.org/check?uri=referer">validate xhtml</a>]</p>
+</body>
+</html>

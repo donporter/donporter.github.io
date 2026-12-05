@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html 
+ PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+ "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>COMP 411: Lab 4: Arrays and Pointers in C</title>
+<link rel="stylesheet" type="text/css" href="style.css" />
+<meta http-equiv="Content-Script-Type" content="text/javascript" />
+<script type="text/javascript" src="/util.js">
+</script>
+</head>
+<body>
+<h1>COMP 411: Lab 4: Arrays and Pointers in C</h1>
+<div id="topnavbar">
+<ul class="topnavlist">
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Schedule</a></li>
+<li><a href="policies.html">Syllabus</a></li>
+<!--<li><a href="tentativeschedule.html">Tentative schedule</a></li>-->
+<li><a href="labs.html">Labs</a></li>
+<li><a href="reference.html">Reference</a></li>
+<li><a href="announcements.html">Announcements</a></li>
+<li><a href="mailing.html">Mailing List</a></li>
+</ul>
+</div>
+
+<script type="text/javascript" src="labs.js"></script>
+
+<p>
+<b>Due on Wednesday, February 7, 2018, 11:59 PM</b><br/>
+
+<hr size="2" width="100%" align="center">
+
+<p>In this lab, we will focus on bubble sort of character strings.  You are to implement two different versions of the bubble sort algorithm.  Please read the descriptions of each carefully, and implement each using the starter files provided.</p>
+
+<h3>Relevant readings:</h3>
+<ul>
+    <li>Perry and Miller:  Chapters 6, 19, 24, 25 and 26.</li>
+    <li>C string library functions:  <a href="http://www.cplusplus.com/reference/cstring/" target=_blank>http://www.cplusplus.com/reference/cstring/</a>.</li>
+</ul>
+</p>
+
+<p><strong>Declaring strings in C:</strong>  Unlike other high-level languages that explicitly provide support for strings (e.g., the <tt>String</tt> class in Java), there is no built-in type for strings in C.  Instead, strings are handled as arrays of characters.  Here are some ways of declaring strings in C:</p>
+
+<pre><b>
+        char String1[10];               // an uninitialized string of up to 10 characters
+
+        char String2[10] = "Hello";     // a string with space for 10 characters, initialized to "Hello"
+
+        char String3[10] = { 'H', 'e', 'l', 'l', 'o', '\0'}
+                                        // same as previous one, but note the '\0' terminator
+
+        char String4[]   = { 'H', 'e', 'l', 'l', 'o', '\0'}
+                                        // a strong with space for 6 characters; compiler counts for you
+</b></pre>
+
+<p><strong>String length and termination:</strong> Unlike Java, the length of the string is not stored within the data structure.  The entire data structure is simply the array of characters, and information about its size is typically not encoded by the compiler into the executable.  Thus, at runtime, the actual length of each string is typically unknown.  Instead a different approach is used.</p>
+
+<p>Each string is terminated using a special character called the "NULL" character, which is ASCII 0, and can be represented as <tt>'\0'.</tt>  Hence, in the examples above, <tt>String3</tt> and <tt>String4</tt> were initialized as character arrays, and the string terminator <tt>'\0'</tt> had to be explicitly used to terminate the strings.  There is a standard C string library (<tt>string.h</tt>) that provides many useful string processing functions, all of which <em>expect NULL-terminated strings</em>.  You access those functions by using the <tt>#include&lt;string.h&gt;</tt> directive at the top of the main program file.</p>
+
+<p>The NULL character is automatically appended by the compiler when the following declaration is used:</p>
+
+<pre><b>
+        char String2[10] = "Hello";     // a string with space for 10 characters, initialized to "Hello"
+</b></pre>
+
+<p>With this type of declaration, the use of double quotes (<tt>"Hello"</tt>) explicitly indicates that a string is intended and, therefore, the compiler automatically appends a NULL character, making it equivalent to the character array:  <tt>{ 'H', 'e', 'l', 'l', 'o', '\0'}</tt></p>
+
+<p>If you forget to terminate the string, none of the C string functions will work properly.  For instance, if <tt>String3</tt> were not terminated using <tt>'\0'</tt>, a subsequent call to <tt>printf(String3)</tt> could very well produce output like:  <tt>HellojB%$@#($M</tt>.  Even worse, <tt>printf()</tt> might go out of the bounds of space available to your program while looking for the string terminator, most likely causing a "segmentation fault" error.</p>
+
+<p>When declaring strings, be careful to count the space that will be needed by the terminator when allocating space for the string variable.  Thus, the string <tt>"Hello"</tt> needs 6 characters, not 5.  Likewise, <tt>String1</tt> above can store at most 9 real characters, plus its terminator.  Similarly, <tt>String2</tt> can have at most 9 real characters plus the terminator, even though it is initialized to a shorter string.  Thus, <tt>String2</tt>'s initial contents could very well be  <tt>{ 'H', 'e', 'l', 'l', 'o', '\0', '#', '@', '%', '$'}</tt>, where the last four characters are junk; these trailing characters are ignored by all C library functions because the string terminates at the <tt>'\0'</tt>.</p>
+
+<p>All C library routines for reading and writing strings --- <tt>scanf()</tt>, <tt>printf()</tt>, <tt>strcpy</tt>, etc. --- always append the terminator at the end of any new string created or updated.  However, if you are manually creating a new string and copying individual characters into it, it is your responsibility to append a terminator at the end.  For example:</p>
+
+<pre><b>
+        char String2[10] = "Hello";     // a string with space for 10 characters, initialized to "Hello"
+        ...
+        ...
+        String2[2] = '\0';              // puts a string terminator after the 'e'
+</b></pre>
+
+<p>The above code fragment turns <tt>String2</tt> into <tt>{ 'H', 'e', '\0', 'l', 'o', '\0', '#', '@', '%', '$'}</tt>, which is effectively the string <tt>"He"</tt>.</p>
+
+
+
+<hr> 
+<h2>Exercise 1</h2>
+
+<p> For the first version, you will implement the primary data structure as a 2-dimensional array <samp>Strings[NUM][LEN]</samp>, where <samp>NUM</samp> is the number of strings, and <samp>LEN</samp> is the maximum length allowed for the string:  the first index <samp>i</samp> gives you the <samp>i</samp>-th string, and the second index <samp>j</samp> gives you the <samp>j</samp>-th character within that string.</p>
+
+<p>Using the starter file <a href="lab4/ex1.c">ex1.c</a>, implement bubble sort of strings.  Your code must strictly follow these specifications:</p>
+
+<ul>
+<li> Use <samp>fgets()</samp> to read each string from the input, one string per line.  Use <samp>LEN</samp> as an argument to <samp>fgets()</samp> to ensure that an input line that is too
+     long does not exceed the bounds imposed by the string's length.  Note that the newline and <samp>NULL</samp> characters will be included in <samp>LEN</samp>, so the maximum number of printable characters in the string will actually be <samp>LEN-2</samp>.
+<li> The comparison of two strings must be done by checking them one character at a time, without using any C string library functions.  That is, write your own loop to do this.
+<li> The swap of two strings must be done by copying them (using a temp variable of your choice) one character at a time, without using any C string library functions.  That is, write your own loop to do this.
+<li> You are allowed to use C library functions for printing strings, e.g., <samp>fputs()</samp>, <samp>puts()</samp>, <samp>printf()</samp>, etc.
+<li> You are allowed to use the C library function <samp>strlen()</samp> to calculate the length of a string.
+</ul>
+
+Compile and run your program on inputs of your choice, and also make sure it runs correctly on the sample inputs provided.  Refer to the sample inputs and outputs provided on exactly how to format your I/O.
+
+
+<p> 
+<hr> 
+<h2>Exercise 2</h2>
+
+Repeat the above exercise (copy <samp>ex1.c</samp> to <samp>ex2.c</samp>), but this time use C string library functions to simplify the code of the bubble sort.
+
+<ul>
+<li> Add "<samp>#include &ltstring.h&gt</samp>" near the top of the C file to tell the compiler that you will be using the C string library functions.
+<li> Use the C function <samp>strcmp()</samp> to perform the comparison of two strings.  Study this function carefully (see readings above).  You may choose to use a similar function called <samp>strncmp()</samp> instead of <samp>strcmp()</samp> because the former also allows you to specify the maximum number of characters to check (e.g., for extra safety, or if only a first few characters are significant, etc.).
+<li> Use the C function <samp>strcpy()</samp> to perform the copy of one string to another, in order to perform the swap of two strings (see readings above).  Thus, you may use a temporary string variable and three calls to <samp>strcpy()</samp> to swap two strings.  There is also a variant <samp>strncpy()</samp> which copies only a specified maximum number of characters.
+</ul>
+
+Name the file containing your code <samp>ex2.c</samp>.  Compile and run your program on inputs of your choice, and also make sure it runs correctly on the sample inputs provided.
+
+
+
+<hr size="2" width="100%" align="center">
+
+<h2>Test Inputs, Due Date and Submission Procedure</h2>
+
+<p><i>Reminder:</i> Before beginning work, it is generally a good idea to run the following command so your terminal environment is set up properly:</p>
+
+<pre>% /home/porter/comp411/bin/comp411start</pre>
+
+<p>Sample inputs and corresponding outputs are provided under <samp>/home/porter/comp411/samples/lab4</samp>.  You should try running your program on the sample input files provided, and make sure the program's output is <strong>identical</strong> to that in the sample output files.
+
+
+
+<p>Your assignment must be submitted electronically by <strong>11:59pm on <del>Wednesday, February 7.</strong></p>
+
+<p>You will submit your work on Exercises 1-2, specifically, the files <samp>ex1.c</samp> and <samp>ex2.c</samp>.</p>
+
+<p><strong>How to submit:</strong> Navigate to the folder where these files are stored (<samp>~/comp411lab/lab4</samp>), and run the following command for running a self-checking script (which does not submit the files):</p>
+
+<pre> % cd ~/comp411lab/lab4
+ % /home/porter/comp411/bin/selfchecklab4
+</pre>
+
+<p>If the self-check did not report any errors, you can submit your work as follows:</p>
+<pre>
+ % cd ~/comp411lab/lab4
+ % /home/porter/comp411/bin/submitlab4</pre>
+
+<p>When you invoke the submit script, it submits your files, and once again performs a quick check on your source files (including compiling, running and comparing the output of your program with the expected output, for all sample input/output files), and provides a quick summary of any errors.  Your work is submitted regardless of whether errors were found or not, but you are free to fix any errors and submit again before the due date.</p>
+
+
+<p>In case of any problems, please contact the instructor or the TAs.</p>
+
+
+<hr size="2" width="100%" align="center">
+
+<address> Revised: 25 September 2005, f.mokhtarian@surrey.ac.uk </address>
+<address> Revised: 1 February 2017 and 21 September 2017, Montek Singh, montek@cs.unc.edu </address>
+<hr />
+<p class="lastupdated">Last updated: 2018-02-17 11:48:56 -0500
+ [<a href="http://validator.w3.org/check?uri=referer">validate xhtml</a>]</p>
+</body>
+</html>

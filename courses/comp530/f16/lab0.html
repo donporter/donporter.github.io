@@ -1,0 +1,341 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html 
+ PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+ "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>COMP 530: Lab 0: C Refresher</title>
+<link rel="stylesheet" type="text/css" href="style.css" />
+<meta http-equiv="Content-Script-Type" content="text/javascript" />
+<script type="text/javascript" src="/util.js">
+</script>
+</head>
+<body>
+<h1>COMP 530: Lab 0: C Refresher</h1>
+<div id="topnavbar">
+<ul class="topnavlist">
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Schedule</a></li>
+<li><a href="policies.html">Syllabus</a></li>
+<!--<li><a href="tentativeschedule.html">Tentative schedule</a></li>-->
+<li><a href="labs.html">Labs</a></li>
+<li><a href="tools.html">Tools</a></li>
+<li><a href="reference.html">Reference</a></li>
+<li><a href="announcements.html">Announcements</a></li>
+<li><a href="mailing.html">Mailing List</a></li>
+</ul>
+</div>
+
+<script type="text/javascript" src="labs.js"></script>
+
+<p>
+<b>Due 11:59 PM, Friday, September 2, 2016</b>
+</p>
+
+<h2>Introduction</h2>
+<p>
+This lab will be a quick refresher on C programming on Linux,
+and will serve as a warm-up for more intensive programming assignments this semester.
+You will need to complete these assignments on a department Linux machine.
+</p>
+
+<h3>Working in pairs</h3>
+
+<p>You may complete this assignment alone or with one teammate.
+You may start working alone, and decide to join with a teammate later.
+Once you start working with a teammate, please do not switch 
+teammates midway through the assignment; you may switch teammates
+on the next Lab.
+</p>
+
+<h2>Pointer Refresher</h3>
+<p>
+One of the hardest parts of moving from programming in a higher-level
+language, like Java, to C is dealing with pointers.  We will
+start with a few ungraded, but highly recommended, 
+exercise to refresh your understanding of pointers.
+</p>
+
+<div class="required">
+<p><span class="header">Exercise 1.</span>
+
+	Read about programming with pointers in C.  The best reference
+	for the C language is <i>The C Programming Language</i>
+	by Brian Kernighan and Dennis Ritchie (known as 'K&amp;R').  
+	We recommend that students
+	purchase this book (here is an
+	<a href="http://www.amazon.com/C-Programming-Language-2nd/dp/0131103628/sr=8-1/qid=1157812738/ref=pd_bbs_1/104-1502762-1803102?ie=UTF8&amp;s=books">
+	Amazon Link</a>).
+	There is a copy on reserve in the library.
+	</p>
+	<p>
+	Read 5.1 (Pointers and Addresses) through 5.5 (Character Pointers
+	and Functions) in K&amp;R.  Then download the code for
+	<a href="pointers.c">pointers.c</a>, run it, and make sure you
+	understand where all of the printed values come from.  In particular,
+	make sure you understand where the pointer addresses in lines 1 and
+	6 come from, how all the values in lines 2 through 4 get there, and
+	why the values printed in line 5 are seemingly corrupted.
+	</p>
+
+	<p> There are other references on pointers in C, though not
+	as strongly recommended.
+	<a href="ref/pointers.pdf">A tutorial by Ted Jensen</a> 
+	that cites K&amp;R heavily is available in the course readings.
+	</p>
+
+	<p>We also recommend reading the <a
+	href="https://blogs.oracle.com/ksplice/entry/the_ksplice_pointer_challenge">Ksplice
+	pointer challenge</a> as a way to test that you understand how
+	pointer arithmetic and arrays work in C.  </p>
+
+	<p>
+	<i>Warning:</i>
+	Unless you are already thoroughly versed in C,
+	do not skip or even skim this reading exercise.
+	If you do not really understand pointers in C,
+	you will suffer untold pain and misery in subsequent labs,
+	and then eventually come to understand them the hard way.
+	Trust us; you don't want to find out what "the hard way" is.
+	</p>
+</div>
+
+<h2>Input Processing</h2>
+
+<p>
+The main part of the assignment will be to write a C program 
+that reads in a stream
+of characters from standard input (i.e., the keyboard) 
+and writes them as 80 character lines to standard output (i.e., 
+the "screen") with the following changes:
+</p>
+
+<ul>
+<li>Every 
+enter/
+return (newline)
+character
+in the input stream 
+is replaced by a space, and </li>
+<li>Every set of two consecutive percent signs ('%') should be converted to a single asterisk ('*')</li>
+</ul>
+
+<p>For this program, a "line of input" is defined as any sequence of zero or more printable and "whitespace"
+characters (tabs, spaces, and newline characters). Each "80 character line" to be written to standard output 
+is  defined  as  80  non-newline
+characters  plus  a 
+newline  character. 
+(Thus,  each  “80-character  line  of output” you generate technically will consist of 81 characters.)
+</p>
+
+<p>
+Your program should process lines of input until the end-of-file (EOF)
+is reached, at which point the program should terminate. Note that when reading input, 
+the enter/return (newline) character is counted  as  an  input  character.  That  is,  when  reading  from 
+stdin, 
+every
+character  that  is  read is counted---including 
+newlines, white-space characters, etc.
+Thus, an input string of 10 printable characters plus a 
+enter/return
+(newline) 
+character 
+is an 11-character line of input (even though you only see 10 characters 
+on the console). 
+</p>
+
+<p>Depending on the library function you use to read the input characters,
+you may need some variant of <tt>EOF</tt> to test for the end of the file.
+The libc <tt>read()</tt> function is actually simplest: returning 
+zero when the end of file is reached</p>.
+
+<p>Your program should output 
+only
+80 character lines (with a 
+newline
+after each line). For example, if your 
+program has read in a line of input and is waiting for more data in order to make an 80-character line for 
+output, and end-of-file is reached on standard input, then the program should terminate without printing 
+out 
+the  partial  output  line.  In  addition,  your  program  should  not  output  any  user  prompts,  debugging 
+information,  status  messages, 
+etc.  The  only  output  your  program  should  generate  is  zero  or  more  80-character lines.
+</p>
+
+<p>Note  that  if  you  execute  your  program  interactively  (
+i.e.,  you  type  in  characters  from  the  keyboard  directly  into 
+your  program),  your  output  may  be  interleaved  on  the  console  (your  terminal  window)  with  the  input.  Do  not 
+concern yourself with this! This is perfectly fine. Just concentrate on ensuring that your program only outputs zero 
+or more 80-character lines. </p>
+
+<p>For  the  second  requirement,  pairs  of  percent signs
+ should  be  replaced  as  they  are  seen
+in  the  input  stream
+. 
+Thus,  the  string  "abc%%%def"  contains  only  one  pair  of percents  and  should  be  converted  to  the  string 
+"abc*%def". The string "abc%%%%def"
+ contains two pairs of percents and should be converted to the string 
+"abc**def".
+</p>
+
+<p>The  purpose  of  this  assignment  is  to 
+review
+the  basics  of  the  C  programming  language  and  the  use  of 
+UNIX/Linux  program  development  tools.  As  stated  here,  the  problem  has  nothing  to  do  with  operating systems.
+ A  later  assignment  will  build  upon  this  assignment  and  turn  it  into  an  operating  systems 
+problem.</p>
+
+
+<div class="required">
+<p><span class="header">Exercise 2. (8 points)</span>
+
+Complete the input processing exercise as described above.  
+</p>
+<p><b>Hint:</b> You can generate an end-of-file (EOF) in an
+interactive shell with Control+d.</p>
+</div>
+
+<h3>Hand-In Procedure</h3>
+
+<p>
+For 
+all  programming
+assignments  you  will  "turn  in"  your  program  for  grading  by  placing  it  in  a  special 
+directory   on   a   Department   of   Computer   Science   Linux   machine   and   sending   mail   to   the 
+TA alias
+(comp530ta-f16 at cs dot unc dot edu). To ensure that we
+can grade your assignments in an efficient and timely fashion, 
+please follow the following guidelines 
+precisely. Failure to do so will potentially result in your assignment receiving a 
+failing score for this assignment. 
+</p>
+
+<p>
+Log  on  to  a  CS  Department  Linux  machine.  (Any  CS  machine  will  work,  however  the  machines 
+<tt>classroom.cs.unc.edu</tt>
+(primary) and 
+<tt>snapper.cs.unc.edu</tt>
+(secondary) have been specifically dedicated 
+for use by undergraduates.)
+</p>
+
+<p>
+In  your 
+Linux
+home  directory,  create  the  directory  structure with the following command:
+<pre>mkdir -p comp530/submissions</pre>  (That  is,  create 
+the  directory 
+<kbd>comp530</kbd>
+in  your  home  directory  and  inside  this  directory,  create  the  directory 
+<kbd>submissions</kbd>.)
+</p>
+
+<p>
+To  allow  the  instructors  to  access  the  directory  while  restricting  access to your solution by other students,  execute  the 
+following commands:
+<pre>
+fs sa ~/comp530/submissions system:anyuser none 
+fs sa ~/comp530/submissions porter read 
+fs sa ~/comp530/submissions sytang read 
+fs sa ~/comp530/submissions rohan read 
+</pre>
+All  subsequent  subdirectories  you  create  should  inherit  these  permissions,  however,  to  be  safe  you 
+should explicitly check that this is the case. If you enter the command: 
+<pre>
+fs la ~/comp530/submissions/x
+</pre>
+(where 
+x is the name of any subdirectory you might create) you should see something like below, assuming your userid is <kbd>massalin</kbd>:
+<pre>
+Access list for /home/massalin/comp530/submissions/x is
+Normal rights:
+   system:administrators rlidwka
+   massalin rlidwka
+   porter rl
+   sytang rl
+   rohan rl
+</pre>
+ If  you  see  a  line  for  any  other  user  or  a  line  of  the  form 
+<kbd>system:anyuser  rl</kbd>  then  something  is  wrong  and  you  should  contact  either  the 
+TA
+or  the 
+instructor immediately. 
+</p>
+
+<p>
+<b>Important note</b>: You must execute the commands  above
+before
+proceeding to the next step!</p>
+
+<p>
+For  each  assignment  you  will  create  a  subdirectory  with  a  name  specified  in  the  assignment.  You 
+must  name  your  subdirectory  and  your  program 
+exactly
+as  specified  in  the  assignment.  For  this 
+assignment you should name your final program "warmup.c" and store
+it in a directory named <kbd>lab0</kbd>
+(inside  your 
+<kbd>~/comp530/submissions</kbd> directory).  Note  that  Linux  file  names  are  case  sensitive  and 
+hence case matters!
+</p>
+
+<p>
+When  you  have  completed  your  assignment  you  should  put  your  program  and  any  other  necessary 
+parts (header files, etc.) in the specified subdirectory and send mail to the 
+TA (comp530ta-f16 at cs dot unc dot edu),
+indicating that the program is ready for grading. 
+Be sure to include "COMP 530" in the subject line.
+In this email, indicate if you worked alone or with a partner (and both team members' names and CS login names, as many of you have emails different from your CS login);
+be sure to cc your partner on this email.
+If you used any late hours, please also indicate both how many late hours you used
+on this assignment, and in total, so that we can agree.</p>
+
+<p>After you send this email, do not change any of your files for this assignment 
+after  sending  this  mail (unless you are re-turning in late, as prescribed by the lateness policy).!
+If  the  timestamps  on  the  files  change  you  wi
+ll  be  penalized  for  turning  in  a 
+late assignment. If your program has a timestamp after the due date it will be considered 
+late. If you wish to keep fiddling with your program after you submit it, you should make a copy of 
+your program and work 
+on the copy and should not modify the original.
+</p>
+
+<p>
+All  programs  will  be  tested  on 
+<tt>classroom.cs.unc.edu</tt>.  All  programs,  unless  otherwise  specified, 
+should  be  written  to  execute  in  the  current  working  directory.  Your  correctness  grade  will  be  based 
+solely  on  your  program's  performance  on 
+<tt>classroom.cs.unc.edu</tt>.  Make  sure  your  programs  work  on 
+<tt>classroom</tt>!
+</p>
+
+<p>
+Generally,  unless  the  homework  assignment  specifies  otherwise, 
+you  should  compile  your  program 
+without using any special command line arguments ("flags") or compiler options. </p>
+
+<p>
+The program should be neatly formatted (i.e., easy to read) and well-documented. In general, 75% of 
+your  grade  for  a  program  will  be  for  correctness,  25%  for  "programming  style"  (appropriate  use  of 
+language  features [constants,  loops,  conditionals,  etc.],  including  variable/procedure/class  names), 
+and  documentation  (descriptions  of  functions,  general  comments [problem  description,  solution 
+approach], use of invariants, pre-and post conditions where appropriate).
+<b>For  this  first  assignment,  correctness  and  programming  style/documentation  will  each  count  for  50%  of  your 
+grade. </b>
+</p>
+
+<p>
+Make sure you put your name(s) in a header comment in every file you submit. Make sure you also put 
+an Honor pledge in every file you submit.</p>
+
+
+
+<p>
+<b>This completes the lab.</b>
+</p>
+
+<hr />
+<p class="lastupdated">Last updated: 2016-11-21 21:42:42 -0500
+ [<a href="http://validator.w3.org/check?uri=referer">validate xhtml</a>]</p>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html lang="en">
+<head>
+<link rel="stylesheet" href="home.css" type="text/css"/>
+<title>Syncchar</title>
+</head>
+
+<body>
+
+<h1 style="letter-spacing: .1em;">Syncchar</h1>
+
+<p>
+Transactional memory is a promising abstraction for concurrent
+programming because it is simpler and therefore less error-prone than
+locking.  A key challenge for applications using transactional memory
+is performance tuning.  </p>
+
+<p>
+
+Understanding and tuning transactional performance requires
+different skills and intuitions from tuning lock-based concurrent
+code because the factors that influence performance are different.
+Tuning the performance of lock-based programs generally
+involves identifying highly contended locks and breaking them
+down into smaller locks, or restructuring the data to avoid
+synchronization (e.g., per-thread data structures and read-copy
+update). Tuning transactions, on the other hand, requires a
+reduction in conflicting memory operations (concurrent transactions
+writing the same data). Although there are some known
+techniques for avoiding memory conflicts, the process can be
+difficult and counterintuitive.
+</p>
+<p>
+This research project aims to help developers performance tune
+transactional memory applications by developing a performance model of
+transactional memory and using it in a tuning tool
+called <b>Syncchar</b>.  Syncchar is implemented as a module for the
+Simics full system simulator.
+</p>
+
+<h2>Code Release</h2>
+
+<p> The source code for Syncchar is available <a href=https://github.com/ut-osa/syncchar>here</a>, via anonymous git or tar.bz2 download. </p>
+
+<!-- pubs -->
+<a name="pubs"></a>
+<h2>Publications</h2>
+<ul>
+	<li>
+	<a href="../pubs/ispass10-final.pdf">
+	Understanding Transactional Memory Performance</a><br/>
+	Donald E. Porter and Emmett Witchel. <br/>
+In the Proceedings of the
+2010 IEEE International Symposium on Performance Analysis of Systems
+and Software (<a href="http://ispass.org/ispass2010">ISPASS '10</a>),
+White Plains, NY, March 2010.
+	</li>
+<br>
+	<li>
+	<a href="../pubs/hotos07.pdf">
+	Is the Optimism in Optimistic Concurrency Warranted?</a><br/>
+	Donald E. Porter, Owen S. Hofmann, and Emmett Witchel. <br/>
+In Proceedings of the 11th Workshop on Hot Topics in Operating Systems (<a href="http://www.usenix.org/events/hotos07">HotOS '07</a>) San
+Diego, CA, May 2007.
+
+	</li>
+
+</ul>
+
+<!---
+
+<h2>Frequently Asked Questions</h2>
+<p/>
+
+
+<p>
+<b>Can system transactions be implemented in other operating systems?</b><br/>
+
+Yes.  While our prototype implementation is on Linux, our techniques
+are sufficiently general that they could be adopted by other operating
+systems.
+</p>
+-->
+
+<!-- people -->
+<a name="people"></a>
+<h2>People</h2>
+<ul class="stufflist">
+	<li>Owen S. Hofmann</li>
+	<li>Donald
+	E. Porter</li>
+	<li><a href="http://www.cs.utexas.edu/~witchel">Emmett Witchel</a></li>
+</ul>
+
+</body>
+</html>

@@ -1,0 +1,558 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html 
+ PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+ "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>CSE 306: Lab 1: System calls</title>
+<link rel="stylesheet" type="text/css" href="style.css" />
+<meta http-equiv="Content-Script-Type" content="text/javascript" />
+<script type="text/javascript" src="/util.js">
+</script>
+</head>
+<body>
+<h1>CSE 306: Lab 1: System calls</h1>
+<div id="topnavbar">
+<ul class="topnavlist">
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Schedule</a></li>
+<li><a href="policies.html">Syllabus</a></li>
+<!--<li><a href="tentativeschedule.html">Tentative schedule</a></li>-->
+<li><a href="labs.html">Labs</a></li>
+<li><a href="tools.html">Tools</a></li>
+<li><a href="reference.html">Reference</a></li>
+<li><a href="announcements.html">Announcements</a></li>
+<li><a href="mailing.html">Mailing List</a></li>
+</ul>
+</div>
+
+<script type="text/javascript" src="labs.js"></script>
+
+<p>
+<b>Due 11:59 PM, Friday, February 26, 2016</b>
+</p>
+
+<h2>Introduction</h2>
+<p>
+This lab will introduce you to how system calls work,
+as well as xv6 internals.  The main 
+assignment will be to add a system call to xv6, which fills a buffer
+with an ascii art drawing of Wolfie.
+</p>
+
+<h3>Software Setup</h3>
+<p>
+The files you will need for this and subsequent lab assignments in this
+course are distributed using the <a href="http://git-scm.com/">Git</a>
+version control system.
+</p>
+
+<p>
+Git is a powerful, but tricky, version control system.
+We highly recommend taking time to understand git so that you will be comfortable using it during the 
+labs.
+We recommend the following resources to learn more about git:
+</p>
+<ol>
+<li> <a href="http://www.sbf5.com/~cduan/technical/git/">Understanding git conceptually</a>
+This is a MUST READ if you want to work on git smoothly. (You may 
+skip the last part: Rebasing, for now)</li>
+<li> <a href="http://try.github.com/levels/1/challenges/1">Quick 15-20 mins online exercise to get to know git.</a></li>
+<li> <a href="http://www.kernel.org/pub/software/scm/git/docs/user-manual.html">Git
+user's manual</a></li>
+<li> If you are already familiar with other version control
+systems, you may find this
+<a href="http://eagain.net/articles/git-for-computer-scientists/">CS-oriented
+overview of Git</a> useful.</li>
+<li> For reference, bookmark the <a href="http://www.cheat-sheets.org/saved-copy/git-cheat-sheet.pdf">Git Cheat Sheet</a>, which 
+     includes a summary of useful git commands.</li>
+</ol>
+
+
+<h3>VM Setup</h3>
+
+<p>
+Each student (enrolled and on the waiting list) 
+will be given a virtual machine on the OS teaching cluster 
+with the basic required software installed.  
+You will have root access to this machine, and be able to install additional 
+tools (editors, debuggers, etc) as you see fit.
+</p>
+
+<p>
+You are also welcome to install the needed software on your own laptop.
+The course staff is not available to help you debug your personal
+laptop configuration.
+The <a href="tools.html">tools page</a>
+has directions on how to set up and use <tt>gcc</tt> and other course software on your own machine.
+</p>
+
+<p>Each student currently enrolled or on the waiting list will be
+assigned a VM and an initial password.  Newly enrolled students will 
+be assigned a VM within a few days of enrolling.</p>
+
+<p>
+To get started with your VM, you must do some system setup.  
+You must initially setup your VM via the vSphere client; after setup is complete
+you can use ssh to access your VM. </p>
+
+<p>There are some helpful notes on using vSphere <a href="https://www.cs.stonybrook.edu/about-us/csintranet/faqs/VMrdp">here</a>. <b>NOTE: DO NOT INSTALL A NEW OS</b> (CentOS or otherwise)---only use these notes for tips on using vSphere.</p>
+
+<ol>
+<li> Use a remote desktop client to connect to connect to ts1.cs.stonybrook.edu:22.
+Use <kbd>CS\userid</kbd> to log in, using the same username and password you use for department email.
+</li>
+
+<li>Alternatively, you can use the instructions on this page to connect to vSphere: <a href="https://www.cs.stonybrook.edu/about-us/csintranet/faqs/Remote-Desktop-Web-Access">https://www.cs.stonybrook.edu/about-us/csintranet/faqs/Remote-Desktop-Web-Access</a>.</li>
+
+
+<li> From the remote desktop, start the vSphere client.  Select either, eg. <kbd>esx10sc.cs.stonybrook.edu</kbd> or  <kbd>esx11sc.cs.stonybrook.edu</kbd> and again use your CS department credentials.  Ignore the SSL warning.  You will probably only be able to log into one of these servers, which contains your VM. </p></li>
+
+<li><p>Once you have logged in, click on "Inventory", then select your VM from the list. The naming convention is cse306-NETID (where NETID is your net id).  Right click on it, and select "Open Console."  Click the green "Play" button to start the VM.  You can log in with the provided account and initial password.  <b>Immediately change your password!</b>  You can change your password using the <kbd>passwd</kbd> command on the console.</p></li>
+
+<li><p> Use the <kbd>ifconfig</kbd> command to identify the IP address of your VM.  You will use this to connect directly to the VM in the future.</p></li>
+
+<li><p> After booting, the VM will be available via an ssh client on port 130 (use the -p option to specify a port, or add an entry to your .ssh/config file.).  You will use the cse306 account and your newly changed password to log in over ssh.</p></li>
+
+<p> <b>Warning:</b> It is highly advisable that you take a checkpoint of your VM at this point, especially if you intend to modify packages on the VM.  This allows you to rollback the VM to a working state without CS department administrator help (which is not available on the weekends or late at night) if something goes horribly wrong.  The button to take a checkpoint in vSphere is next to the button you used to power on the VM.</p>
+
+<p> Additional notes on checkpointing your VM are posted <a href="https://www.cs.stonybrook.edu/about-us/csintranet/faqs/snapshotvml">here</a>.</p>
+
+<p> <b>Good citizenship.</b>  You have administrator access to this VM and can install anything you like.  That said, to keep load down, DO NOT INSTALL A GRAPHICAL DESKTOP on the VM.  You may tunnel the X protocol (ssh -X) to your local machine and display your editor in a window.</p>
+
+</ol>
+
+<h3>Getting started with git</h3>
+
+<p>
+Each student will be
+assigned a private git repository initially
+populated with the lab 1 skeleton code.  You will use this repository to turn in your code (see below).
+To download the files into your development environment, you need to <i>clone</i> the
+course repository, by running the commands below.  Substitute your CS netid for USER below.
+</p>
+
+<pre>
+kermit% <kbd>mkdir ~/cse306</kbd>
+kermit% <kbd>cd ~/cse306</kbd>
+kermit% <kbd>chmod 0700 .</kbd> # (sets appropriate permissions)
+kermit% <kbd>git clone ssh://USER@scm.cs.stonybrook.edu:130/scm/cse306git-s16/hw-USER xv6</kbd>
+
+Initialized empty Git repository in ......./cse306/xv6/.git/
+got f6ec6e08634de9b9c4d73ab5af92da16cc610f44
+walk f6ec6e08634de9b9c4d73ab5af92da16cc610f44
+got a8d9dd484df67d928a51127ce4c6d9f6d01c5a6a
+...
+got c9dab101498914dbdce377b89a6eb0f6a421d018
+Checking out files: 100% (44/44), done.
+kermit% <kbd>cd xv6</kbd>
+kermit% 
+</pre>
+
+<p>
+Notice that each student will have his or her own git repository hosted on scm; your
+CS user ID should substituted in the URL above (no CS\), and you will also use your CS department account to log into scm.
+</p>
+
+<p>
+For students that do not have a private git repository yet,
+you may use the read-only git repository on the course webpage, using the alternate command below:
+</p>
+<pre>
+kermit% <kbd>git clone http://www.cs.stonybrook.edu/~porter/courses/cse306/s16/xv6.git xv6</kbd>
+</pre>
+
+<p>
+Git allows you to keep track of the changes you make to the code.
+For example, if you are finished with one of the exercises, and want
+to checkpoint your progress, you can <i>commit</i> your changes
+by running:
+</p>
+<pre>
+kermit% <kbd>git commit -am 'my solution for lab1 exercise9'</kbd>
+Created commit 60d2135: my solution for lab1 exercise9
+ 1 files changed, 1 insertions(+), 0 deletions(-)
+kermit% 
+
+</pre>
+
+<p>
+You can keep track of your changes by using the <kbd>git diff</kbd> command.
+Running <kbd>git diff</kbd> will display the changes to your code since your
+last commit, and <kbd>git diff origin/master</kbd> will display the changes
+relative to the initial code supplied for this lab.
+Here, <tt>origin/master</tt> is the name of the git branch with the
+initial code you downloaded from our server for this assignment.
+</p>
+
+<p>We have set up the appropriate compilers and simulators for you on
+the CS lab machines.
+</p>
+
+<h3>Hand-In Procedure</h3>
+
+<p>Labs will be handed in using the <kbd>make handin-lab1</kbd> command.
+This creates a tag in git and pushes the tag and changes to the source repository.
+You must commit all changes you want included in the handin.
+</p>
+
+<p>
+When you are ready to hand in your lab, create a file <tt>slack.txt</tt> noting
+how many late hours you have used both for this assignment and in total.
+(This is to help us agree on the number that you have used.)
+This file should contain a single line formatted as follows (where n is the number of late hours):
+</p>
+<pre>late hours taken: n</pre>
+<p>Then run <kbd>make handin-lab1</kbd>.
+<i>If you submit multiple times, we will take the latest
+submission and count late hours accordingly.</i></p>
+
+<p>In this and all other labs, you may complete challenge problems for extra credit.
+If you do this, please create a file called challenge.txt, which includes 
+a short (e.g., one or two paragraph) description of what you did
+to solve your chosen challenge problem and how to test it.
+If you implement more than one challenge problem,
+you must describe each one.
+</p>
+
+<p>
+For answering questions in the labs, you will also have a file called <tt>answers.txt</tt>,
+in which you will write answers to the assigned questions.
+</p>
+
+<h3>Migrating to your private repository</h3>
+
+<p>If you initially cloned the read-only (http) repository, 
+you must update your git configuration.  
+First, do a <kbd>git pull</kbd> to pull any changes from the read-only source.
+Once you have a private repository for handing in the labs, you should issue this 
+command to add the handin repository (substituting your user ID appropriately):
+</p>
+
+<pre>
+git remote add handin ssh://USER@scm.cs.stonybrook.edu:130/scm/cse306git-s16/hw-USER
+</pre>
+
+<p>
+You can double check the 
+<kbd>.git/config</kbd> file to verify the update was successul.
+Initially, the config will look something like this:</p>
+
+<pre>
+[core]
+	repositoryformatversion = 0
+	filemode = true
+	bare = false
+	logallrefupdates = true
+[remote "origin"]
+	fetch = +refs/heads/*:refs/remotes/origin/*
+	url = http://www.cs.stonybrook.edu/~porter/courses/cse306/s16/xv6.git
+[branch "master"]
+	remote = origin
+	merge = refs/heads/master
+</pre>
+
+<p>There should now be a new remote entry like this:</p>
+
+<pre>
+[core]
+	repositoryformatversion = 0
+	filemode = true
+	bare = false
+	logallrefupdates = true
+[remote "origin"]
+	fetch = +refs/heads/*:refs/remotes/origin/*
+	url = http://www.cs.stonybrook.edu/~porter/courses/cse306/s16/xv6.git
+[branch "master"]
+	remote = origin
+	merge = refs/heads/master
+[remote "handin"]
+	fetch = +refs/heads/*:refs/remotes/handin/*
+	url = ssh://USER@scm.cs.stonybrook.edu:130/scm/cse306git-s16/hw-USER
+</pre>
+
+<!--
+<p>
+
+The URL for the course Git repository is
+<a href="http://www.cs.stonybrook.edu/~porter/courses/cse306/s16/xv6.git">http://www.cs.stonybrook.edu/~porter/courses/cse306/s16/xv6.git</a>.
+To download the files into your development environment, you need to <i>clone</i> the
+course repository, by running the commands below.
+</p>
+
+<pre>
+kermit% <kbd>mkdir ~/cse306</kbd>
+
+kermit% <kbd>cd ~/cse306</kbd>
+kermit% <kbd>chmod 0700 .</kbd> # (sets appropriate permissions)
+kermit% <kbd>git clone http://www.cs.stonybrook.edu/~porter/courses/cse306/s16/xv6.git</kbd>
+
+Initialized empty Git repository in ......./cse306/lab/.git/
+got f6ec6e08634de9b9c4d73ab5af92da16cc610f44
+walk f6ec6e08634de9b9c4d73ab5af92da16cc610f44
+got a8d9dd484df67d928a51127ce4c6d9f6d01c5a6a
+...
+got c9dab101498914dbdce377b89a6eb0f6a421d018
+Checking out files: 100% (44/44), done.
+kermit% <kbd>cd lab</kbd>
+kermit% 
+</pre>
+
+<p>
+
+Git allows you to keep track of the changes you make to the code.
+For example, if you are finished with one of the exercises, and want
+to checkpoint your progress, you can <i>commit</i> your changes
+by running:
+</p>
+<pre>
+kermit% <kbd>git commit -am 'my solution for lab1 exercise9'</kbd>
+Created commit 60d2135: my solution for lab1 exercise9
+ 1 files changed, 1 insertions(+), 0 deletions(-)
+kermit% 
+
+</pre>
+
+<p>
+You can keep track of your changes by using the <kbd>git diff</kbd> command.
+Running <kbd>git diff</kbd> will display the changes to your code since your
+last commit, and <kbd>git diff origin/master</kbd> will display the changes
+relative to the initial code supplied for this lab.
+Here, <tt>origin/master</tt> is the name of the git branch with the
+initial code you downloaded from our server for this assignment.
+
+</p>
+
+<p>We have set up the appropriate compilers and simulators for you on
+the CS lab machines.
+</p>
+
+<h3>Hand-In Procedure</h3>
+
+<p>
+
+When you are ready to hand in your lab, create a file <tt>slack.txt</tt> noting
+how many late hours you have used both for this assignment and in total.
+(This is to help us agree on the number that you have used.)
+</p>
+
+<p>In this and all other labs, you may complete challenge problems for extra credit.
+If you do this, please add a short (e.g., one or two paragraph) description of what you did
+to solve your chosen challenge problem in slack.txt.</p>
+
+<b>Turnin instruction TBD...</b>
+
+Then run <kbd>make turnin</kbd> in the <tt>lab</tt>
+directory. This will make a tar file for you, and run the CS
+<tt>turnin</tt> program, automatically submitting your work to be
+graded.
+<i>If you submit multiple times, we will take the latest
+submission and count late hours accordingly.</i>
+If you are submitting late, <tt>turnin</tt> will fail,
+and you will need to email <tt>lab1-handin.tar.gz</tt> to the TA.
+</p>
+
+<p>
+You do not need to turn in answers
+to any of the questions in the text of the lab.
+(Do answer them for yourself though!  They will help with the rest of the lab.)
+</p>
+
+<p>
+We will be grading your solutions with a grading program.
+You can run <kbd>make grade</kbd>
+
+to test your solutions with the grading program.
+</p>
+
+-->
+
+<h3>Set your umask</h3>
+
+<p>If you are working in a group, you also need to log in to scm and adjust your umask.
+The default settings on scm (0022) will cause files in your repository to be created without group write permission.
+You need to change your umask to (0002) so that files on scm are writable by your partner.</p>
+
+<p>Add an entry to the <tt>.bashrc</tt> file in your home directory so that it looks like this:</p>
+
+<pre>
+# .bashrc
+
+# Source global definitions
+if [ -f /etc/bashrc ]; then
+        . /etc/bashrc
+fi
+
+# User specific aliases and functions
+umask 0002
+</pre>
+
+
+
+<h2>Part 1: Getting started with xv6</h2>
+
+<p>NB: This portion of the homework courtesy of MIT's 6.828.</p>
+
+Build xv6 on your VM:
+<pre>
+$ cd xv6
+$ make
+...
+gcc -O -nostdinc -I. -c bootmain.c
+gcc -nostdinc -I. -c bootasm.S
+ld -m    elf_i386 -N -e start -Ttext 0x7C00 -o bootblock.o bootasm.o bootmain.o
+objdump -S bootblock.o > bootblock.asm
+objcopy -S -O binary -j .text bootblock.o bootblock
+...
+$ 
+</pre>
+
+<h2>Finding and breaking at an address</h2>
+
+Find the address of <code>_start</code>, the entry point of the kernel:
+<pre>
+$ nm kernel | grep _start
+8010b50c D _binary_entryother_start
+8010b4e0 D _binary_initcode_start
+0010000c T _start
+</pre>
+In this case, the address is <code>0010000c</code>.
+
+<p>
+Run the kernel inside QEMU GDB, setting a breakpoint
+at <code>_start</code> (i.e., the address
+you just found).
+</p>
+
+<pre>
+$ make qemu-gdb
+...
+$ gdb
+GNU gdb 6.8-debian
+Copyright (C) 2008 Free Software Foundation, Inc.
+License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>
+This is free software: you are free to change and redistribute it.
+There is NO WARRANTY, to the extent permitted by law.  Type "show copying"
+and "show warranty" for details.
+This GDB was configured as "x86_64-linux-gnu".
++ target remote localhost:26000
+The target architecture is assumed to be i8086
+[f000:fff0]    0xffff0:	ljmp   $0xf000,$0xe05b
+0x0000fff0 in ?? ()
++ symbol-file kernel
+(gdb) br * 0x0010000c
+Breakpoint 1 at 0x10000c
+(gdb) c
+Continuing.
+The target architecture is assumed to be i386
+=> 0x10000c:	mov    %cr4,%eax
+
+Breakpoint 1, 0x0010000c in ?? ()
+(gdb)
+</pre>
+
+The details of what you see are likely to differ from the above output.
+
+<h2>Exercise: What is on the stack?</h2>
+
+<p>You do not need to hand this in, but it is a helpful exercise to 
+work through with your team.</p>
+
+Look at the registers and the stack contents:
+
+<pre>
+(gdb) info reg
+...
+(gdb) x/24x $esp
+...
+(gdb)
+</pre>
+
+<p>Write a short (3-5 word) comment next to each non-zero value on the stack
+explaining what is.  Which part of the stack printout is actually the stack?
+(Hint: not all of it.)
+
+<p>You might find it convenient to consult the files bootasm.S, bootmain.c,
+and bootblock.asm (which contains the output of the compiler/assembler).
+The <a href="reference.html">reference page</a> has pointers to x86 assembly
+documentation, if you are wondering about the semantics of a particular
+instruction.  Here are some questions to help you along:
+
+<ul>
+
+<li>Start by setting a break-point at 0x7c00, the start of the boot
+  block (bootasm.S). Single step
+  through the instructions (type si to the gdb prompt). Where in bootasm.S is
+  the stack pointer initialized?
+
+<li>Single step through the call to <tt>bootmain</tt>; what is on the stack now?
+
+<li>What do the first <it>assembly</it> instructions of bootmain do to the
+stack? Look for bootmain in bootblock.asm.
+
+<li>Look in bootmain in bootblock.asm for the call that changes <tt>eip</tt> to
+  </tt>0x10000c</tt>.  What does that call do to the stack?
+  
+</ul>
+
+<h2>Part 2: Adding a system call</h2>
+
+<p>Your task is to add a system call to xv6.  It will help to start by reading
+syscall.c (the kernel side of the system call table), user.h (the user-level header
+for the system calls), and usys.S (the user-level system
+call definitions).  You may add additional files to xv6 to implement this call.</p>
+
+<div class="required">
+<p><span class="header">Exercise 1.</span> (5 points.)
+ Create a system call <tt>int sys_wolfie(void *buf, uint size)</tt>,
+which copies an <a href="http://en.wikipedia.org/wiki/ASCII_art">ASCII art</a> 
+image of Wolfie to a user-supplied buffer,
+provided that the buffer is large enough.  
+ You are welcome to use an ASCII art generator, or draw your own by hand.
+
+<br/>If the buffer is too small,
+or not valid, return a negative value.  If the call succeeds, return the number of bytes
+copied.</p>
+</div>
+
+
+<p>You may find it helpful to review how other system calls are implemented
+and compiled into the kernel, such as <tt>read</tt>.</p>
+
+<div class="required">
+<p><span class="header">Exercise 2.</span> (3 points.)
+<p>You will also write a user-level application, called <tt>wolfietest.c</tt>
+that gets the Wolfie image from the kernel, and prints it to the console.</p>
+</div>
+
+
+
+<div class="challenge">
+<p><span class="header">Challenge!</span> (1 bonus point)
+	 The team with the coolest-looking Wolfie will get 1 bonus point, as
+	 subjectively judged by the course staff.
+</p>
+</div>
+
+<div class="challenge">
+<p><span class="header">Challenge!</span> (2 bonus points)
+	 The team that implements its system call and utility in the fewest lines of <b>readable, clean code</b>
+	 will get 2 bonus points.  This count excludes blank lines and comments (comments are always welcome).
+	 Code that is confusing and difficult to read, as subjectively judged by the course staff,
+	 will be disqualified.
+</p>
+</div>
+
+
+<p>
+<b>This completes the lab.</b>
+Type <kbd>make handin-lab1</kbd> in the <tt>xv6</tt> directory.
+After successful submission, you should receive a confirmation email (although you may need to try twice to get the email).
+If submission fails, double check that you have committed all of your changes, followed the instructions to add the handin repository, and read any error messages carefully before emailing the TAs for help.
+</p>
+
+<hr />
+<p class="lastupdated">Last updated: 2016-02-20 11:37:43 -0500
+ [<a href="http://validator.w3.org/check?uri=referer">validate xhtml</a>]</p>
+</body>
+</html>

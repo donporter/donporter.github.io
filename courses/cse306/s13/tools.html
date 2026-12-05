@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html 
+ PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+ "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>CSE 306: Tools</title>
+<link rel="stylesheet" type="text/css" href="style.css" />
+<meta http-equiv="Content-Script-Type" content="text/javascript" />
+<script type="text/javascript" src="/util.js">
+</script>
+</head>
+<body>
+<h1>CSE 306: Tools</h1>
+<div id="topnavbar">
+<ul class="topnavlist">
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Schedule</a></li>
+<li><a href="policies.html">Syllabus</a></li>
+<!--<li><a href="tentativeschedule.html">Tentative schedule</a></li>-->
+<li><a href="labs.html">Labs</a></li>
+<li><a href="tools.html">Tools</a></li>
+<li><a href="reference.html">Reference</a></li>
+<li><a href="announcements.html">Announcements</a></li>
+<li><a href="mailing.html">Mailing List</a></li>
+</ul>
+</div>
+
+
+<p>
+Familiarity with your environment is crucial for productive
+development and debugging.  This page gives a brief overview of the
+JOS environment and useful GDB and QEMU commands.  Don't take our word
+for it, though.  Read the GDB and QEMU manuals.  These are powerful
+tools that are worth knowing how to use.
+</p>
+
+<div class="toc">
+  <table>
+      <th>Reference:</th>
+      <td>
+        <a href="#gdb">GDB</a>
+      </td>
+    </tr>
+  </table>
+</div>
+
+<p>
+All of the tools that you need to execute and complete the labs are 
+installed in your course virtual machine. <b>Details TBA.</b>
+</p>
+
+<p>
+If you wish to compile and run the tools on your own machine, t
+any standard Linux development environment should work.
+Note that we cannot guarantee
+that these tools will run on your computer, and we cannot support these
+tools on your own computer. 
+</p>
+
+
+<h2>Reference</h2>
+
+
+<h3 id="gdb">GDB</h3>
+
+<p>See the <a
+href="http://sourceware.org/gdb/current/onlinedocs/gdb/">GDB
+manual</a> for a full guide to GDB commands.  Here are some
+particularly useful commands for 306, some of which don't typically
+come up outside of OS development.</p>
+
+<dl>
+  <dt id="gdb-ctrl-c"><kbd>Ctrl-c</kbd></dt>
+  <dd>Halt the machine and break in to GDB at the current
+  instruction.  If QEMU has multiple virtual CPUs, this halts all of
+  them.</dd>
+
+  <dt id="gdb-c"><kbd>c</kbd> (or <kbd>continue</kbd>)</dt>
+  <dd>Continue execution until the next breakpoint or <tt>Ctrl-c</tt>.</dd>
+
+  <dt id="gdb-si"><kbd>si</kbd> (or <kbd>stepi</kbd>)</dt>
+  <dd>Execute one machine instruction.</dd>
+
+  <dt id="gdb-b"><kbd>b function</kbd> or <kbd>b file:line</kbd> (or
+  <kbd>breakpoint</kbd>)</dt>
+  <dd>Set a breakpoint at the given function or line.</dd>
+
+  <dt id="gdb-bstar"><kbd>b *<i>addr</i></kbd> (or <kbd>breakpoint</kbd>)</dt>
+  <dd>Set a breakpoint at the EIP <i>addr</i>.</dd>
+
+  <dt id="gdb-pretty"><kbd>set print pretty</kbd></dt>
+  <dd>Enable pretty-printing of arrays and structs.</dd>
+
+  <dt id="gdb-info-registers"><kbd>info registers</kbd></dt>
+  <dd>Print the general purpose registers, <tt>eip</tt>,
+  <tt>eflags</tt>, and the segment selectors.  For a much more
+  thorough dump of the machine register state, see QEMU's own <tt>info
+  registers</tt> command.</dd>
+
+  <dt id="gdb-x-x"><kbd>x/<i>N</i>x <i>addr</i></kbd></dt>
+  <dd>Display a hex dump of <i>N</i> words starting at virtual address
+  <i>addr</i>.  If <i>N</i> is omitted, it defaults to 1.  <i>addr</i>
+  can be any expression.</dd>
+
+  <dt id="gdb-x-i"><kbd>x/<i>N</i>i <i>addr</i></kbd></dt>
+  <dd>Display the <i>N</i> assembly instructions starting at
+  <i>addr</i>.  Using <tt>$eip</tt> as <i>addr</i> will display the
+  instructions at the current instruction pointer.</dd>
+
+  <dt id="gdb-symbol-file"><kbd>symbol-file <i>file</i></kbd></dt>
+  <dd>Switch to symbol file <i>file</i>.  When GDB attaches
+  to QEMU, it has no notion of the process boundaries within the
+  virtual machine, so we have to tell it which symbols to use.  By
+  default, we configure GDB to use the kernel symbol file,
+  <tt>obj/kern/kernel</tt>.  If the machine is running user code, say
+  <tt>hello.c</tt>, you can switch to the hello symbol file using
+  <tt>symbol-file obj/user/hello</tt>.</dd>
+</dl>
+
+
+
+<hr />
+<p class="lastupdated">Last updated: Fri Feb 15 14:40:58 -0500 2013
+ [<a href="http://validator.w3.org/check?uri=referer">validate xhtml</a>]</p>
+</body>
+</html>

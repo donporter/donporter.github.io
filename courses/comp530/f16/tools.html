@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html 
+ PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+ "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>COMP 530: Tools</title>
+<link rel="stylesheet" type="text/css" href="style.css" />
+<meta http-equiv="Content-Script-Type" content="text/javascript" />
+<script type="text/javascript" src="/util.js">
+</script>
+</head>
+<body>
+<h1>COMP 530: Tools</h1>
+<div id="topnavbar">
+<ul class="topnavlist">
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Schedule</a></li>
+<li><a href="policies.html">Syllabus</a></li>
+<!--<li><a href="tentativeschedule.html">Tentative schedule</a></li>-->
+<li><a href="labs.html">Labs</a></li>
+<li><a href="tools.html">Tools</a></li>
+<li><a href="reference.html">Reference</a></li>
+<li><a href="announcements.html">Announcements</a></li>
+<li><a href="mailing.html">Mailing List</a></li>
+</ul>
+</div>
+
+
+<p>
+Familiarity with your environment is crucial for productive
+development and debugging.  This page gives a brief overview of 
+useful GDB commands.  We still recommend reading 
+the GDB manual, as this is a powerful
+tool worth knowing how to use.
+</p>
+
+<p>
+All of the tools that you need to execute and complete the labs should be installed
+on department Linux machines. 
+</p>
+
+<p>
+If you wish to compile and run the tools on your own machine, t
+any standard Linux development environment should work.
+Note that we cannot guarantee
+that these tools will run on your computer, and we cannot support these
+tools on your own computer. 
+</p>
+
+<h3 id="gdb">GDB</h3>
+
+<p>See the <a
+href="http://sourceware.org/gdb/current/onlinedocs/gdb/">GDB
+manual</a> for a full guide to GDB commands.  Here are some
+particularly useful commands for 530, some of which don't typically
+come up outside of OS development.</p>
+
+<dl>
+  <dt id="gdb-ctrl-c"><kbd>Ctrl-c</kbd></dt>
+  <dd>Halt the machine and break in to GDB at the current
+  instruction. </dd>
+
+  <dt id="gdb-c"><kbd>c</kbd> (or <kbd>continue</kbd>)</dt>
+  <dd>Continue execution until the next breakpoint or <tt>Ctrl-c</tt>.</dd>
+
+  <dt id="gdb-si"><kbd>si</kbd> (or <kbd>stepi</kbd>)</dt>
+  <dd>Execute one machine instruction.</dd>
+
+  <dt id="gdb-b"><kbd>b function</kbd> or <kbd>b file:line</kbd> (or
+  <kbd>breakpoint</kbd>)</dt>
+  <dd>Set a breakpoint at the given function or line.</dd>
+
+  <dt id="gdb-bstar"><kbd>b *<i>addr</i></kbd> (or <kbd>breakpoint</kbd>)</dt>
+  <dd>Set a breakpoint at the EIP <i>addr</i>.</dd>
+
+  <dt id="gdb-pretty"><kbd>set print pretty</kbd></dt>
+  <dd>Enable pretty-printing of arrays and structs.</dd>
+
+  <dt id="gdb-info-registers"><kbd>info registers</kbd></dt>
+  <dd>Print the general purpose registers, <tt>eip</tt>,
+  <tt>eflags</tt>, and the segment selectors.  <!-- For a much more
+  thorough dump of the machine register state, see QEMU's own <tt>info
+  registers</tt> command. --></dd>
+
+  <dt id="gdb-x-x"><kbd>x/<i>N</i>x <i>addr</i></kbd></dt>
+  <dd>Display a hex dump of <i>N</i> words starting at virtual address
+  <i>addr</i>.  If <i>N</i> is omitted, it defaults to 1.  <i>addr</i>
+  can be any expression.</dd>
+
+  <dt id="gdb-x-i"><kbd>x/<i>N</i>i <i>addr</i></kbd></dt>
+  <dd>Display the <i>N</i> assembly instructions starting at
+  <i>addr</i>.  Using <tt>$eip</tt> as <i>addr</i> will display the
+  instructions at the current instruction pointer.</dd>
+
+  <dt id="gdb-symbol-file"><kbd>symbol-file <i>file</i></kbd></dt>
+  <dd>Switch to symbol file <i>file</i>.  <!--When GDB attaches
+  to QEMU, it has no notion of the process boundaries within the
+  virtual machine, so we have to tell it which symbols to use.  By
+  default, we configure GDB to use the kernel symbol file,
+  <tt>obj/kern/kernel</tt>.  --> For user-level code, GDB is often smart enough
+  to find the correct symbols, but this command can be handy when symbols do not 
+  resolve properly.  If the machine is running user code, say
+  <tt>hello.c</tt>, you can switch to the hello symbol file using
+  <tt>symbol-file obj/user/hello</tt>.</dd>
+</dl>
+
+<!--
+<h3 id="qemu">QEMU</h3>
+
+<p>QEMU includes a built-in monitor that can inspect and modify the
+machine state in useful ways.  To enter the monitor, press <kbd>Ctrl-a
+c</kbd> in the terminal running QEMU.  Press <kbd>Ctrl-a c</kbd> again
+to switch back to the serial console.</p>
+
+<p>For a complete reference to the monitor commands, see the <a
+href="http://wiki.qemu.org/download/qemu-doc.html#pcsys_005fmonitor">QEMU
+manual</a>.  Here are some particularly useful commands:</p>
+
+<dl>
+  <dt id="qemu-xp"><kbd>xp/<i>N</i>x <i>paddr</i></kbd></dt>
+  <dd>Display a hex dump of <i>N</i> words starting at <i>physical</i>
+  address <i>paddr</i>.  If <i>N</i> is omitted, it defaults to 1.
+  This is the physical memory analogue of GDB's <tt>x</tt>
+  command.</dd>
+
+  <dt id="qemu-info-registers"><kbd>info registers</kbd></dt>
+  <dd>Display a full dump of the machine's internal register state.
+  In particular, this includes the machine's <i>hidden</i> segment
+  state for the segment selectors and the local, global, and interrupt
+  descriptor tables, plus the task register.  This hidden state is the
+  information the virtual CPU read from the GDT/LDT when the segment
+  selector was loaded.  Here's the CS when running in the xv6 kernel
+  in lab 1 and the meaning of each field:
+
+  <pre>CS =0008 10000000 ffffffff 10cf9a00 DPL=0 CS32 [-R-]</pre>
+  <dl>
+    <dt><tt>CS =0008</tt></dt>
+    <dd>The visible part of the code selector.  We're using segment
+    0x8.  This also tells us we're referring to the global descriptor
+    table (0x8&amp;4=0), and our CPL (current privilege level) is
+    0x8&amp;3=0.</dd>
+    <dt><tt>10000000</tt></dt>
+    <dd>The base of this segment.  Linear address = logical address +
+    0x10000000.</dd>
+    <dt><tt>ffffffff</tt></dt>
+    <dd>The limit of this segment.  Linear addresses above 0xffffffff
+    will result in segment violation exceptions.</dd>
+    <dt><tt>10cf9a00</tt></dt>
+    <dd>The raw flags of this segment, which QEMU helpfully decodes
+    for us in the next few fields.</dd>
+    <dt><tt>DPL=0</tt></dt>
+    <dd>The privilege level of this segment.  Only code running with
+    privilege level 0 can load this segment.</dd>
+    <dt><tt>CS32</tt></dt>
+    <dd>This is a 32-bit code segment.  Other values include
+    <tt>DS</tt> for data segments (not to be confused with the DS
+    register), and <tt>LDT</tt> for local descriptor tables.</dd>
+    <dt><tt>[-R-]</tt></dt>
+    <dd>This segment is read-only.</dd>
+  </dl>
+  </dd>
+
+  <dt id="qemu-info-mem"><kbd>info mem</kbd></dt>
+  <dd>(Lab 2+) Display mapped virtual memory and permissions.  For
+  example,
+
+  <pre>ef7c0000-ef800000 00040000 urw
+efbf8000-efc00000 00008000 -rw</pre>
+
+  tells us that the 0x00040000 bytes of memory from 0xef7c0000 to
+  0xef800000 are mapped read/write and user-accessible, while the
+  memory from 0xefbf8000 to 0xefc00000 is mapped read/write, but only
+  kernel-accessible.
+  </dd>
+
+  <dt id="qemu-info-pg"><kbd>info pg</kbd></dt>
+  <dd>(Lab 2+) Display the current page table structure.  The output
+  is similar to <tt>info mem</tt>, but distinguishes page directory
+  entries and page table entries and gives the permissions for each
+  separately.  Repeated PTE's and entire page tables are folded up
+  into a single line.  For example,
+
+  <pre>VPN range     Entry         Flags        Physical page
+[00000-003ff]  PDE[000]     -------UWP
+  [00200-00233]  PTE[200-233] -------U-P 00380 0037e 0037d 0037c 0037b 0037a ..
+[00800-00bff]  PDE[002]     ----A--UWP
+  [00800-00801]  PTE[000-001] ----A--U-P 0034b 00349
+  [00802-00802]  PTE[002]     -------U-P 00348
+</pre>
+
+  This shows two page directory entries, spanning virtual addresses
+  0x00000000 to 0x003fffff and 0x00800000 to 0x00bfffff, respectively.
+  Both PDE's are present, writable, and user and the second PDE is also
+  accessed.  The second of these page tables maps three pages, spanning
+  virtual addresses 0x00800000 through 0x00802fff, of which the first
+  two are present, user, and accessed and the third is only present and
+  user.  The first of these PTE's maps physical page 0x34b.
+  </dd>
+</dl>
+
+QEMU also takes some useful command line arguments, which can be
+passed into the xv6 makefile using the <a href="#make-qemuextra"
+>QEMUEXTRA</a> variable.
+
+<dl>
+  <dt id="qemu--d"><kbd>make QEMUEXTRA='-d int' ...</kbd></dt>
+  <dd>Log all interrupts, along with a full register dump, to
+  <tt>qemu.log</tt>.  You can ignore the first two log entries, "SMM:
+  enter" and "SMM: after RMS", as these are generated before entering
+  the boot loader.  After this, log entries look like
+  <pre>     4: v=30 e=0000 i=1 cpl=3 IP=001b:00800e2e pc=00800e2e SP=0023:eebfdf28 EAX=00000005
+EAX=00000005 EBX=00001002 ECX=00200000 EDX=00000000
+ESI=00000805 EDI=00200000 EBP=eebfdf60 ESP=eebfdf28
+...</pre>
+  The first line describes the interrupt.  The <tt>4:</tt> is just a
+  log record counter.  <tt>v</tt> gives the vector number in hex.
+  <tt>e</tt> gives the error code.  <tt>i=1</tt> indicates that this
+  was produced by an <code>int</code> instruction (versus a hardware
+  interrupt).  The rest of the line should be self-explanatory.  See
+  <a href="#qemu-info-registers">info registers</a> for a description
+  of the register dump that follows.
+  </dd>
+  <dd>Note: If you're running a pre-0.15 version of QEMU, the log will
+  be written to <tt>/tmp</tt> instead of the current directory.</dd>
+</dl>
+
+-->
+
+<hr />
+<p class="lastupdated">Last updated: 2016-11-21 21:42:42 -0500
+ [<a href="http://validator.w3.org/check?uri=referer">validate xhtml</a>]</p>
+</body>
+</html>

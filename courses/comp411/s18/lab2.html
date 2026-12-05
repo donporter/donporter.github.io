@@ -1,0 +1,368 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html 
+ PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+ "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>COMP 411: Lab 2: Basic Arithmetic, input/output, conditionals, and loops</title>
+<link rel="stylesheet" type="text/css" href="style.css" />
+<meta http-equiv="Content-Script-Type" content="text/javascript" />
+<script type="text/javascript" src="/util.js">
+</script>
+</head>
+<body>
+<h1>COMP 411: Lab 2: Basic Arithmetic, input/output, conditionals, and loops</h1>
+<div id="topnavbar">
+<ul class="topnavlist">
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Schedule</a></li>
+<li><a href="policies.html">Syllabus</a></li>
+<!--<li><a href="tentativeschedule.html">Tentative schedule</a></li>-->
+<li><a href="labs.html">Labs</a></li>
+<li><a href="reference.html">Reference</a></li>
+<li><a href="announcements.html">Announcements</a></li>
+<li><a href="mailing.html">Mailing List</a></li>
+</ul>
+</div>
+
+<script type="text/javascript" src="labs.js"></script>
+
+<p>
+<b>Due 11:59 PM, Friday, January 26, 2018</b>
+</p>
+
+
+<h2>Exercise 0</h2>
+
+<p>Prior to beginning this tutorial, carefully review the description of the following input/output functions:  
+<ul>
+<li><samp>getchar()</samp></li>
+<li><samp>putchar()</samp></li>
+<li><samp>gets()</samp> and <samp>fgets()</samp>:  Note that <samp>gets()</samp> is no longer available/recommended in newer C compilers.  The reason is that <samp>gets()</samp> does not provide a way to limit the number of characters read into a string, and hence it is often the culprit in buffer overflow errors that are frequently exploited by malware.  Instead, you will use <samp>fgets()</samp>, which requires the programmer to specify the maximum length of the string to be read.</li>
+<li><samp>puts()</samp> and <samp>fputs()</samp></li>
+<li><samp>scanf()</samp></li>
+<li><samp>printf()</samp></li>
+</ul>
+</p>
+
+<p>Relevant readings are:
+	<ul>
+	<li>Perry and Miller:  Chapters 4, 6, 8 and 18.</li>
+	<li>A very good online reference:  <a href="http://www.cplusplus.com/reference/cstdio/" target=_blank>http://www.cplusplus.com/reference/cstdio/</a>.  Click on the relevant functions in the left pane under <i>functions</i>.</li>
+	</ul>
+	</p>
+
+<p>You should also use the <samp>man</samp> command to read the online manual pages for each of these functions (use the spacebar to scroll to the next page, 'b' to the previous page, up/down arrows to scroll a line, and 'q' to quit).
+
+<pre>% man scanf</pre>
+
+<p> Make sure you understand the format strings used by <samp>scanf()</samp> and <samp>printf()</samp> to specify the format of the input/output, especially reading/writing characters, strings, integers, and floats.  Make sure you understand how the width (i.e., number of characters used) is specified in a format string, and also how left- vs. right-justification is specified.</p>
+
+<p>A good summary of the formatting specifiers for <samp>scanf()</samp> and <samp>printf()</samp> is available here:  <a href="http://www.cplusplus.com/reference/cstdio/scanf/" target=_blank>http://www.cplusplus.com/reference/cstdio/scanf/</a> and <a href="http://www.cplusplus.com/reference/cstdio/printf/" target=_blank>http://www.cplusplus.com/reference/cstdio/printf/</a>.
+</p>
+<p> In the exercises below, you will only need the <samp>scanf</samp> and <samp>printf</samp> functions, but you will use the others listed above in future assignments.</p>
+
+<p><i>Important Tip:</i> When printing using <samp>printf</samp>, you need to specify within the format string all the white spaces you would like printed.  For example, <samp>printf("%d &nbsp;%f\n\n", 1, 2.1);</samp> prints the integer 1 and float 2.1 separated by two spaces, followed by two newlines.  However, when reading the same, you will use <samp>scanf("%d%f", &amp;i, &amp;f);</samp>, <i>without specifying any white spaces</i> between the integer and the float being read.  This is because the <samp>scanf</samp> function, when reading numbers, skips over all white space before the start of the number, exactly as would be expected of such a routine.  So, it would correctly read <samp>i</samp> and <samp>f</samp> regardless of whether they were separated by one space, two spaces, three tabs, five newlines, etc.  However, if you were to write <samp>scanf("%d &nbsp;%f\n\n", &amp;i, &amp;f);</samp>, then the function will <i>expect</i> (at least) two spaces between the numbers, and two newlines afterward.</p>
+
+<p>So, in summary, avoid spaces in the format string for <samp>scanf</samp>, but provide exact spacing/newlines in the format string for <samp>printf</samp>.</p>
+
+<hr size="2" width="100%" align="center">
+
+<h2>Note</h2>
+
+<p> For the exercises below, create a folder <samp>lab2</samp> inside the <samp>comp411lab</samp> folder that you already have under your home directory.  For the exercises below, you will code your C programs in the files <samp>ex1.c</samp>, <samp>ex2.c</samp>, <samp>ex3.c</samp>, <samp>ex4.c</samp> and <samp>ex5.c</samp>, respectively.  Sample input and output files are provided in the folder <samp>/home/porter/comp411/samples/lab2</samp>.</p>
+
+<p> 
+<hr> 
+<h2>Exercise 1</h2>
+
+<p> Write a program that does the following:  It prompts the user with <samp>"Please enter a number from 1 to 5:\n"</samp> (note the newline after the colon), reads the user's response, and then prints <samp>"1 Hello World"</samp> (with a newline at the end), <samp>"2 Hello World"</samp>, <samp>"3 Hello World"</samp>, etc. as many times as indicated by the user's response, and terminates.  If the user enters a number that is outside of the 1..5 range, the program should print the error message <samp>"Number is not in the range from 1 to 5"</samp> (with a newline at the end), and terminate.</p>
+
+<p> The file with your C program should be called <samp>ex1.c</samp>, and the compiled version called <samp>ex1</samp>.  Compile the C program using the C compiler (<samp>cc</samp> or <samp>gcc</samp>), and test it with a few different inputs.  You can find sample test input and output files as described above.  Below is one execution scenario (program <samp><font color=blue>output is blue</font></samp> and <samp><font color="#CC0000">input is red</font></samp>):
+
+
+<pre style="color: blue;">Please enter a number from 1 to 5:
+<span style="color: red;">3</span>
+1 Hello World
+2 Hello World
+3 Hello World</pre
+
+
+
+<hr size="2" width="100%" align="center">
+
+<h2>Exercise 2</h2>
+
+<p>
+Write a program that requests five single-precision floating-point numbers (<samp>floats</samp>), and prints
+their sum, minimum, maximum, and product with 4 decimal places.  Specifically, the program should prompt the user with this message <samp>"Enter five floating-point numbers:\n"</samp> (note the newline after the colon).  It should print the sum, minimum, maximum, and product formatted <i>exactly as shown (to 4 decimals)</i>:
+
+<pre style="color:blue;">Enter five floating-point numbers:
+<span style="color:red;"">1.45 -2e2 -2e-2 14 -10.0</span>
+Sum is -194.5700
+Min is -200.0000
+Max is 14.0000
+Product is -812.0000</pre>
+
+
+<p> Name the file with the C program <samp>ex2.c</samp>.  Compile it, save the executable as <samp>ex2</samp>, and test it on the sample input and output files provided.
+
+<hr size="2" width="100%" align="center">
+
+<h2>Exercise 3</h2>
+
+<p>Write a program that requests six integers (<samp>"Enter six integers:\n"</samp>) (note newline after colon), reads all of them, then prints all of them in the following format:  (i) first print a header line as shown in the example below; then (ii) two integers per line, with each integer right-justified in a field of 10 characters, separated by two blank spaces.  Each of the integers supplied could be in either decimal, octal or hexadecimal format, and your program should read it correctly.  For output, each integer should be printed in decimal format.
+
+<p> For example, if the numbers input are 1, 010, 0x20, 25, 1000, -200, then the output should be exactly as follows:
+
+<pre style="color:blue;">Enter six integers:
+<span style="color:red;">1 010 0x20 25 1000 -200</span>
+1234567890bb1234567890
+         1           8
+        32          25
+      1000        -200
+</pre>
+
+<p> Name the file with the C program <samp>ex3.c</samp>.  Compile it to <samp>ex3</samp> and test it on the sample input and output files provided.</p>
+
+<p><i>Tip 1:</i> Carefully study the format specifiers (<samp>%i</samp>, <samp>%d</samp>, <samp>%u</samp>, <samp>%o</samp>, <samp>%x</samp>)
+for <samp>scanf()</samp> from the reference provided above (<a href="http://www.cplusplus.com/reference/cstdio/scanf/" target=_blank>http://www.cplusplus.com/reference/cstdio/scanf/</a>).</p>
+
+<p><i>Tip 2:</i> Carefully study the width specifier for <samp>printf()</samp> from the reference provided above (<a href="http://www.cplusplus.com/reference/cstdio/printf/" target=_blank>http://www.cplusplus.com/reference/cstdio/printf/</a>).  There is an example on that page showing how to print a number into a field of 10 characters, preceded by blanks.</p>
+
+<hr size="2" width="100%" align="center">
+
+<h2>Exercise 4</h2>
+
+<p>
+Now redo Exercise 3 so that all integers in the input are strictly interpreted as decimal numbers, even if they start with a leading '0'.  (The input will not contain any hex numbers starting with '0x'.) <i>Tip:</i> Carefully choose the format specifier (<samp>%i</samp>, <samp>%d</samp>, <samp>%u</samp>, <samp>%o</samp>, <samp>%x</samp>) for <samp>scanf()</samp>.</p>
+
+<p> For example, if the numbers input are 1, 010, 00020, 25, 1000, -200, then the output should be exactly as follows:
+
+<pre style="color: blue;">Enter six integers:
+<span style="color: red;">1 010 00020 25 1000 -200</span>
+1234567890bb1234567890
+         1          10
+        20          25
+      1000        -200
+</pre>
+
+<p> Name the file with the C program <samp>ex4.c</samp>.  Compile it to <samp>ex4</samp> and test it on the sample input and output files provided.
+
+<hr size="2" width="100%" align="center">
+
+<h2>Exercise 5</h2>
+
+<p>
+Write a program that repeatedly reads a non-negative integer in <b>decimal</b> format, and determines if it is prime or non-prime.  Specifically, the program should do the following:
+
+<p>
+<ul>
+<li> Prompts the user to enter a number with <samp>"Number ?\n"</samp> (note space before and newline after the "?")</li>
+<li> Assume the input will not be negative.</li>
+<li> Assume the user will only enter a number small enough to be in the range of a normal <samp>int</samp>, or enter 0 to stop the program.  The number entered will always be in decimal format, so '010' should be interpreted as ten not eight. <i>Tip:</i> Check the format specifier for <samp>scanf()</samp>.</li>
+<li> If the number entered is a prime number, the program prints "<em>num</em> is a prime", else prints "<em>num</em> is non-prime, divisible by xx", where "xx" is the smallest divisor of that number.  In either case, the output should be terminated by a newline.  The number 1 is a special case, and is considered non-prime.</li>
+<li> The program repeats, prompting for the next input, until the user enters a 0, in which case the program prints "Done", followed by a newline, and terminates.</li>
+</ul>
+
+<p> Note that the C language provides <tt><b>/</b></tt> and <tt><b>%</b></tt> operators for integer divide and modulus operations.
+
+<p> For example, the following is one execution scenario:
+
+<pre style="color: blue;">Number ?
+<span style="color: red">5</span>
+5 is a prime
+Number ?
+<span style="color: red">1</span>
+1 is non-prime (special case)
+Number ?
+<span style="color: red">2</span>
+2 is a prime
+Number ?
+<span style="color: red">27</span>
+27 is non-prime, divisible by 3
+Number ?
+<span style="color: red">0</span>
+Done</pre>
+
+<p> First test your program by running it through the execution scenario above, and make sure it produces exactly the same output.  Name the file with the C program <samp>ex5.c</samp>.  Compile it to <samp>ex5</samp> and test it on the sample input and output files provided.
+
+<hr size="2" width="100%" align="center">
+
+<h2>Exercise 6</h2>
+
+<p>
+Write a program that repeatedly reads a positive integer in decimal format, and determines if it is a <strong>power of two</strong> or not.  In other words, is there an integer <em>n</em> such that <em>2<sup>n</sup></em> equals the integer?  If so, the program should print the value of n.  If not, it should print the two values of n that are just above and below the input value.
+</p>  <p>Specifically, the program should do the following:</p>
+
+<p>
+<ul>
+<li>Prompts the user to enter a number with <samp>"Number ?\n"</samp></li>
+<li>Assume the user will only enter a positive number small enough to fit within an <samp>int</samp>, or enter 0 to stop the program.  The number entered will always be in decimal format, so '010' should be interpreted as ten not eight.  You need not handle negative input values.</li>
+<li>If the number entered is a power of two, the program prints "<em>num</em> is a power of two (%d)", else prints "<em>num</em> is not a power of two, between %d and %d".  In either case, the output should be terminated by a newline.</li>
+<li>The program repeats, prompting for the next input, until the user enters a 0, in which case the program prints "Done", followed by a newline, and terminates.</li>
+</ul>
+
+<p> For example, the following is one execution scenario:
+
+<pre style="color: blue;">Number ?
+<span style="color: red;">1</span>
+1 is a power of two (0)
+Number ?
+<span style="color: red;">2</span>
+2 is a power of two (1)
+Number ?
+<span style="color: red;">3</span>
+3 is not a power of two, between 1 and 2
+Number ?
+<span style="color: red;">20</span>
+20 is not a power of two, between 4 and 5
+Number ?
+<span style="color: red;">32</span>
+32 is a power of two (5)
+Number ?
+<span style="color: red;">0</span>
+Done</pre>
+
+<p> First test your program by running it through the execution scenario above, and make sure it produces exactly the same output.  Name the file with the C program <samp>ex6.c</samp>.  Compile it to <samp>ex6</samp> and test it on the sample input and output file provided (<samp>ex6in1</samp>).
+
+<hr size="2" width="100%" align="center">
+
+<h2>Testing</h2>
+
+<p>Before starting work, execute the following command to start a command interpreter ("shell") called <samp>bash</samp>, and initialize some settings to values that are convenient for our class.  (You should type the following command each time you log in, for all the labs this semester, just to ensure a predictable environment for you to work in.  Moreover, for subsequent labs, the environment settings may be updated, so it is best to run this command each time you log in.)</p>
+
+<pre>/home/porter/comp411/bin/comp411start</pre>
+
+
+<h4>Sample Inputs and Outputs</h4>
+
+<p>Sample inputs and corresponding outputs are provided under <samp>/home/porter/comp411/samples/lab2</samp>.  You should try running your program on the sample input files provided, and make sure the program's output is <strong>identical</strong> to that in the sample output files.
+
+<p>First, copy all the sample input and output files to your <samp>lab2</samp> folder:
+
+<pre> % cd ~/comp411lab/lab2
+ % cp /home/porter/comp411/samples/lab2/* .
+</pre>
+
+<p>(Note the dot at the end of the <samp>cp</samp> command above.)</p>
+
+<p>To see what these files contain, you can use any of these methods:</p>
+<ul>
+	<li>Use the <samp>cat</samp> command to display the entire files contents on the terminal:
+		<pre>% cat ex1in1</pre></li>
+	<li>Use the <samp>less</samp> command to display it page-by-page if the file is too long and scrolls off the screen.
+	  Press the spacebar to scroll down to next page, 'b' to scroll up a page, up and down arrow
+		keys to scroll by line, and 'q' to quit.
+		<pre>% less ex1in1</pre></li>
+	<li>Use the <samp>pico</samp> editor to open the file, just as you open your C files:
+		<pre>% pico ex1in1</pre></li>
+</ul>
+
+<h4>Compiling your source code</h4>
+
+<p>Use the following commands to compile your C programs (e.g., <samp>ex1.c</samp>) and create the executables (e.g., <samp>ex1</samp>):</p>
+
+<pre> % gcc ex1.c -o ex1
+ % gcc ex2.c -o ex2</pre>
+
+<p>... and so on.</p>
+
+<h4>Running your executable</h4>
+
+<p>First, try to run your executable (<samp>% ./ex1</samp>), and provide it input from the terminal and observe the output.  If everything looks good, you can use the following commands to run with our sample inputs.  These commands send the output of your program directly to the terminal.</p>
+
+<pre> % ./ex1 &lt; ex1in1
+ % ./ex1 &lt; ex1in2</pre>
+
+<p>... and so on.
+
+<p>Now, we will capture the program output into files so we can carefully examine them and compare against the sample outputs provided:</p>
+
+<pre>% ./ex1 &lt; ex1in1 &gt; ex1result1 
+ % ./ex1 &lt; ex1in2 &gt; ex1result2</pre>
+
+<p>... and so on.  Repeat for each sample input file, and repeat for each exercise.</p>
+
+<h4>Check the output</h4>
+
+<p>You can examine your program output captured in the <samp>*result*</samp> files by using <samp>cat</samp>, <samp>less</samp> or <samp>pico</samp>, as explained above:</p>
+<li> <pre>% cat ex1result1</pre></li>
+<li> <pre>% less ex1result1</pre></li>
+<li><pre>% pico ex1result1</pre></li>
+
+<p>Compare your output with the sample output files provided (<samp>ex1out1</samp>, etc.) to be sure they match exactly.</p>
+
+
+<h4>Using <samp>diff</samp></h4>
+
+<p><samp>diff</samp> is a very powerful utility for comparing the contents of files, and can be used with several different options:
+<ul>
+<li><samp>diff <i>file1 file2</i></samp><br>
+This version prints groups of lines in which the two files differ.  It first prints the group from the first file, then the group from the second file.  If there are no differences, it prints nothing.</li>
+<li><samp>diff -y <i>file1 file2</i></samp><br>
+Use this version if you prefer to see the two files side-by-side, with the line that differ highlighted.  Note:  The entire contents of both files are displayed.</li>
+<li><samp>diff --suppress-common-lines -y <i>file1 file2</i></samp><br>
+Use this version if you prefer side-by-side display, but only want to see the lines that differ.  If there are no differences, it prints nothing.</li>
+<li><samp>diff -qs <i>file1 file2</i></samp><br>
+This version only reports if the files are different or identical.  It does not report the actual differences.</li>
+</ul>
+</p>
+
+<p>Use the <samp>diff</samp> command to determine any differences between your program's output (which you redirected into the file <samp>ex1result1</samp>) and the correct output provided to you (in the file <samp>ex1out1</samp>).  Watch out for extra spaces at end of lines, etc.!</p>
+
+<p>For example:</p>
+
+<pre>% diff -qs ex1result1 ex1out1</pre>
+
+<p>... and so on.  Repeat for each sample input file, and repeat for each exercise.</p>
+
+<p>Before submitting your work, be sure that <i>each of your compiled programs</i> runs correctly on <i>all of the sample inputs provided</i> exactly, i.e., <samp>diff</samp> reports no differences at all. You may receive zero credit if your program's output does not exactly match the sample outputs provided.</p>
+
+<p>If <samp>diff</samp> produces errors, please manually inspect your output and the provided output to see what is different.  You can use <samp>cat</samp> or <samp>pico</samp> to see the contents of the files.</p>
+
+<h4>Using <samp>hexdump</samp></h4>
+
+<p>If the differences are due to white space errors only, it is sometimes hard to find the extra spaces, especially if they are at the end of a line.  For that purpose, use <samp>hexdump -c <i>filename</i></samp> to dump the contents of the file onto the terminal; it will show the ASCII codes of each character, and make it easy to see trailing white space at the end of lines:</p>
+
+<pre>% hexdump -c ex1result1</pre>
+<pre>% hexdump -c ex1out1</pre>
+
+<h4>Final check before submitting</h4>
+
+<p>You can also check your entire Lab 2 (without actually submitting it) by running the self-check script (see below).</p>
+
+
+<hr size="2" width="100%" align="center">
+
+<h2>Due Date and Submission Procedure</h2>
+
+<p><strong>Due Date: 11:59pm on Friday, January 26</strong>.  You will submit your work on Exercises 1-6.  Specifically, the files <samp>ex1.c</samp>, <samp>ex2.c</samp>, <samp>ex3.c</samp>, <samp>ex4.c</samp>, <samp>ex5.c</samp> and <samp>ex6.c</samp> will be collected.</p>
+
+<p><strong>How to submit:</strong> Navigate to the folder where these files are stored (<samp>~/comp411lab/lab2</samp>), and run the following command for running a self-checking script (which does not submit the files):
+
+<pre>
+ % cd ~/comp411lab/lab2
+ % /home/porter/comp411/bin/selfchecklab2
+</pre>
+
+<p>If the self-check did not report any errors, you can submit your work as follows:</p>
+<pre>
+ % cd ~/comp411lab/lab2
+ % /home/porter/comp411/bin/submitlab2</pre>
+
+<p>When you invoke the submit script, it submits your files, and once again performs a quick check on your source files (including compiling, running and comparing the output of your program with the expected output, for all sample input/output files), and provides a quick summary of any errors.  Your work is submitted regardless of whether errors were found or not, but you are free to fix any errors and submit again before the due date.</p>
+
+
+<p>In case of any problems, please contact the instructor or the TAs.</p>
+
+<hr size="2" width="100%" align="center">
+
+<address> Written: 6 September 2017, Montek Singh, montek@cs.unc.edu </address>
+<address> Revised: 18 January 2018, Don Porter, porter@cs.unc.edu </address>
+
+<hr />
+<p class="lastupdated">Last updated: 2018-02-17 11:48:56 -0500
+ [<a href="http://validator.w3.org/check?uri=referer">validate xhtml</a>]</p>
+</body>
+</html>

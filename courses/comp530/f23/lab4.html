@@ -1,0 +1,681 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html 
+ PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+ "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>COMP 530: Lab 4: Synchronization</title>
+<link rel="stylesheet" type="text/css" href="style.css" />
+</head>
+<body>
+<h1>COMP 530: Lab 4: Synchronization</h1>
+<div id="topnavbar">
+<ul class="topnavlist">
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Schedule</a></li>
+<li><a href="policies.html">Syllabus</a></li>
+<!--<li><a href="tentativeschedule.html">Tentative schedule</a></li>-->
+<li><a href="labs.html">Labs</a></li>
+<li><a href="tools.html">Tools</a></li>
+<li><a href="reference.html">Reference</a></li>
+<li><a href="announcements.html">Announcements</a></li>
+<li><a href="mailing.html">Mailing List</a></li>
+</ul>
+</div>
+
+<script type="text/javascript" src="labs.js"></script>
+
+
+<p>
+<b>Due 11:59 PM, Wednesday, Dec 6, 2023</b>
+</p>
+
+<h2>Introduction</h2>
+
+<p>
+
+In this lab you will develop a multi-threaded simulation of
+a Least Recently Used (LRU) cache of keys.
+</p>
+
+<p>The course staff have provided you with a simple, sequential implementation of the code.
+The sequential implementation will need synchronization to work properly with
+multiple threads.
+Your job will be to create several parallel verions of the code, with increasing sophistication.
+</p>
+
+<p>As before, this assignment does not involve writing that many lines of code (you will
+probably copy/paste the base code several times).  The changes
+you make will probably be in the tens of lines.
+The hard part is figuring out the few lines of delicate code to write,
+and being sure your synchronization code is correct.
+We strongly recommend starting early and writing many test cases.</p>
+
+
+
+<h2>LRU Model</h2>
+
+<p>
+In this assignment, we will assume that our cache needs to track
+the reference count of a set of keys (here, integers from 0..<code>MAX_KEY</code>).
+When a key is referenced, by calling <code>reference(key)</code>,
+the key should be found in the cache, and either added and the reference count set to 1, or the
+reference count incremented by one (if already present).
+This cache is organized as a simple, singly-linked list.
+</p>
+
+<p>Periodically, a thread will need to <code>clean</code> the
+cache (similar to the clock algorithm we saw in class).
+The cleaner thread iterates through the list and decrements
+the reference count by 1.  For any node that reaches a reference
+count of zero, the node should be removed from the list and freed.
+</p>
+
+<h3>Picking your group</h3>
+
+<p>
+You may do the lab alone, or in a group.  You can complete this lab with a different team than the previous lab, if you prefer.
+If you work in a group, please submit one assignment to Gradescope, and list all group members in the code comments.
+</p>
+
+
+<h3>Getting the starter code </h3>
+
+<p>You will need to click on <a href="https://classroom.github.com/a/K8y1PnI2">this link</a>
+to create a private repository for your
+code.</p>
+
+<p>Once you have a repository, you will need to clone your private repository (see the URL under the green "Clone or Download" button, after selecting "Use SSH".  For instance, if your private repo is called lab4-team-don:</p>
+
+<pre><code>git clone git@github.com:comp530-f23/lab4-team-don.git</code></pre>
+
+<p>
+We provided you with a single-threaded, sequential version of the code in <code>sequential-lru.c</code>.
+This C file implements the functions defined in <code>lru.h</code>:
+</p>
+
+<table class="labfig"  style="margin: auto;">
+<tr>	<td>	<code>int init(int numthreads)</code></td>
+
+	<td>	Initialize any global variables or synchronization primitives (Hint: See <code>pthread_mutex_init()</code> and <code>pthread_cond_init()</code>.  May not need to do anything.  Returns 0 on success, -errno on failure.</td></tr>
+<tr>	<td><code>int reference(int key)</code></td>
+	<td>	Search the list, and, if found, increment the key's reference count by one.  If not found, add to the list.  Returns 1 on success, 0 on failure.</td></tr>
+
+<tr>	<td><code>void clean (int check_water_mark)</code></td>
+	<td>	Iterate through the list, and decrement the reference count.  If the reference count drops to zero, delete the element.  If <code>check_water_mark</code> is set, block until there are more than <code>LOW_WATER_MARK</code> elements in the list.</td></tr>
+
+<tr>	<td><code>void shutdown_threads(void)</code></td>
+	<td>	Wake up any blocked threads.  May not need to do anything in each variant.</td></tr>
+
+<tr>	<td>	<code>void print(void)</code></td>
+	<td>	Print the contents of the list, primarily for debugging and testing.</td></tr>
+</table>
+
+<p>We provide you with a test harness in <code>main.c</code>.  You will complete LRU implementations in <code>mutex-lru.c</code> and <code>fine-lru.c</code>.  You may copy any code from <code>sequential-lru.c</code> into these files that you find useful, but it will require modification.</code>
+</p>
+
+<p>Note that typing <kbd>make</kbd> generates three different executables.
+Currently, only <kbd>sequential-lru</kbd> will work, and only with one thread.
+</p>
+
+<p>The code comes with the ability to turn debugging prints on and off at compile time.  You can edit <code>lru.h</code> to uncomment the line below, and you will get debug output printing after
+ the initial selftests, and at the end of a period of time (specified on the command line):</p>
+<pre><code>//#define DEBUG 1</code></pre>
+
+<p> Note that heavy use of <code>printf</code> is not a good idea beyond initial testing
+because printf includes synchronization, which can inadvertently hide bugs.
+That said, this style of macro-enabled debug messages can help you understand
+what is happening, and easily compile out the messages once you believe
+the code is working.</p>
+
+
+<p>To build the code, and a very, very simple test case, type <code>make</code>.
+You can test the starter code as follows:</p>
+
+<pre><code>
+porter@kermit:~/lab4$ ./sequential-lru
+=== Starting list print ===
+=== Total count is 64 ===
+Key 0, Ref Count 1
+Key 1, Ref Count 1
+Key 2, Ref Count 1
+Key 3, Ref Count 1
+Key 4, Ref Count 1
+Key 5, Ref Count 1
+Key 6, Ref Count 1
+Key 7, Ref Count 1
+Key 8, Ref Count 1
+Key 9, Ref Count 1
+Key 10, Ref Count 1
+Key 11, Ref Count 1
+Key 12, Ref Count 1
+Key 13, Ref Count 1
+Key 14, Ref Count 1
+Key 15, Ref Count 1
+Key 16, Ref Count 1
+Key 17, Ref Count 1
+Key 18, Ref Count 1
+Key 19, Ref Count 1
+Key 20, Ref Count 1
+Key 21, Ref Count 1
+Key 22, Ref Count 1
+Key 23, Ref Count 1
+Key 24, Ref Count 1
+Key 25, Ref Count 1
+Key 26, Ref Count 1
+Key 27, Ref Count 1
+Key 28, Ref Count 1
+Key 29, Ref Count 1
+Key 30, Ref Count 1
+Key 31, Ref Count 1
+Key 32, Ref Count 1
+Key 33, Ref Count 1
+Key 34, Ref Count 1
+Key 35, Ref Count 1
+Key 36, Ref Count 1
+Key 37, Ref Count 1
+Key 38, Ref Count 1
+Key 39, Ref Count 1
+Key 40, Ref Count 1
+Key 41, Ref Count 1
+Key 42, Ref Count 1
+Key 43, Ref Count 1
+Key 44, Ref Count 1
+Key 45, Ref Count 1
+Key 46, Ref Count 1
+Key 47, Ref Count 1
+Key 48, Ref Count 1
+Key 49, Ref Count 1
+Key 50, Ref Count 1
+Key 51, Ref Count 1
+Key 52, Ref Count 1
+Key 53, Ref Count 1
+Key 54, Ref Count 1
+Key 55, Ref Count 1
+Key 56, Ref Count 1
+Key 57, Ref Count 1
+Key 58, Ref Count 1
+Key 59, Ref Count 1
+Key 60, Ref Count 1
+Key 61, Ref Count 1
+Key 62, Ref Count 1
+Key 63, Ref Count 1
+=== Ending list print ===
+=== Starting list print ===
+=== Total count is 64 ===
+Key 0, Ref Count 2
+Key 1, Ref Count 1
+Key 2, Ref Count 2
+Key 3, Ref Count 1
+Key 4, Ref Count 2
+Key 5, Ref Count 1
+Key 6, Ref Count 2
+Key 7, Ref Count 1
+Key 8, Ref Count 2
+Key 9, Ref Count 1
+Key 10, Ref Count 2
+Key 11, Ref Count 1
+Key 12, Ref Count 2
+Key 13, Ref Count 1
+Key 14, Ref Count 2
+Key 15, Ref Count 1
+Key 16, Ref Count 2
+Key 17, Ref Count 1
+Key 18, Ref Count 2
+Key 19, Ref Count 1
+Key 20, Ref Count 2
+Key 21, Ref Count 1
+Key 22, Ref Count 2
+Key 23, Ref Count 1
+Key 24, Ref Count 2
+Key 25, Ref Count 1
+Key 26, Ref Count 2
+Key 27, Ref Count 1
+Key 28, Ref Count 2
+Key 29, Ref Count 1
+Key 30, Ref Count 2
+Key 31, Ref Count 1
+Key 32, Ref Count 2
+Key 33, Ref Count 1
+Key 34, Ref Count 2
+Key 35, Ref Count 1
+Key 36, Ref Count 2
+Key 37, Ref Count 1
+Key 38, Ref Count 2
+Key 39, Ref Count 1
+Key 40, Ref Count 2
+Key 41, Ref Count 1
+Key 42, Ref Count 2
+Key 43, Ref Count 1
+Key 44, Ref Count 2
+Key 45, Ref Count 1
+Key 46, Ref Count 2
+Key 47, Ref Count 1
+Key 48, Ref Count 2
+Key 49, Ref Count 1
+Key 50, Ref Count 2
+Key 51, Ref Count 1
+Key 52, Ref Count 2
+Key 53, Ref Count 1
+Key 54, Ref Count 2
+Key 55, Ref Count 1
+Key 56, Ref Count 2
+Key 57, Ref Count 1
+Key 58, Ref Count 2
+Key 59, Ref Count 1
+Key 60, Ref Count 2
+Key 61, Ref Count 1
+Key 62, Ref Count 2
+Key 63, Ref Count 1
+=== Ending list print ===
+=== Starting list print ===
+=== Total count is 32 ===
+Key 0, Ref Count 1
+Key 2, Ref Count 1
+Key 4, Ref Count 1
+Key 6, Ref Count 1
+Key 8, Ref Count 1
+Key 10, Ref Count 1
+Key 12, Ref Count 1
+Key 14, Ref Count 1
+Key 16, Ref Count 1
+Key 18, Ref Count 1
+Key 20, Ref Count 1
+Key 22, Ref Count 1
+Key 24, Ref Count 1
+Key 26, Ref Count 1
+Key 28, Ref Count 1
+Key 30, Ref Count 1
+Key 32, Ref Count 1
+Key 34, Ref Count 1
+Key 36, Ref Count 1
+Key 38, Ref Count 1
+Key 40, Ref Count 1
+Key 42, Ref Count 1
+Key 44, Ref Count 1
+Key 46, Ref Count 1
+Key 48, Ref Count 1
+Key 50, Ref Count 1
+Key 52, Ref Count 1
+Key 54, Ref Count 1
+Key 56, Ref Count 1
+Key 58, Ref Count 1
+Key 60, Ref Count 1
+Key 62, Ref Count 1
+=== Ending list print ===
+=== Starting list print ===
+=== Total count is 0 ===
+=== Ending list print ===
+Salt is 1542750928
+=== Starting list print ===
+=== Total count is 55 ===
+Key 1, Ref Count 2
+Key 3, Ref Count 1
+Key 6, Ref Count 3
+Key 9, Ref Count 1
+Key 10, Ref Count 1
+Key 11, Ref Count 1
+Key 13, Ref Count 1
+Key 14, Ref Count 1
+Key 15, Ref Count 1
+Key 16, Ref Count 1
+Key 18, Ref Count 1
+Key 22, Ref Count 1
+Key 25, Ref Count 1
+Key 26, Ref Count 1
+Key 28, Ref Count 2
+Key 31, Ref Count 1
+Key 34, Ref Count 1
+Key 35, Ref Count 1
+Key 38, Ref Count 1
+Key 39, Ref Count 1
+Key 41, Ref Count 2
+Key 44, Ref Count 1
+Key 47, Ref Count 1
+Key 50, Ref Count 1
+Key 51, Ref Count 1
+Key 52, Ref Count 1
+Key 54, Ref Count 1
+Key 58, Ref Count 1
+Key 61, Ref Count 2
+Key 65, Ref Count 2
+Key 68, Ref Count 1
+Key 69, Ref Count 1
+Key 70, Ref Count 2
+Key 71, Ref Count 2
+Key 73, Ref Count 2
+Key 79, Ref Count 7
+Key 81, Ref Count 2
+Key 82, Ref Count 2
+Key 88, Ref Count 2
+Key 90, Ref Count 1
+Key 92, Ref Count 1
+Key 93, Ref Count 2
+Key 94, Ref Count 1
+Key 99, Ref Count 1
+Key 100, Ref Count 1
+Key 101, Ref Count 3
+Key 106, Ref Count 2
+Key 109, Ref Count 1
+Key 111, Ref Count 1
+Key 118, Ref Count 1
+Key 120, Ref Count 2
+Key 122, Ref Count 1
+Key 124, Ref Count 1
+Key 125, Ref Count 1
+Key 126, Ref Count 1
+=== Ending list print ===
+</code></pre>
+
+<p>All but the last list print should be deterministic, as this is controlled by the code in <code>self_tests()</code> (you may add additional tests if you like).  The last print will vary from run to run, and is the output of running the simulation for 30 seconds.</p>
+
+<p>This test harness takes several options to control the length of time it runs, and the number of threads.  To get this information, try:
+<pre><code>porter@kermit:~/lab4$ ./lru-sequential -h
+LRU Simulator.  Usage: ./lru-[variant] [options]
+
+Options:
+	-c numclients - Use numclients threads.
+	-h - Print this help.
+	-l length - Run clients for length seconds.
+
+
+</code></pre>
+
+<p>
+<b>Do not use this implementation with more than one thread---it will
+break because it does not use any synchronization!</b></p>
+</p>
+
+
+
+
+
+<h2>Thread Programming Guidelines</h2>
+
+<p> Before you begin the assignment, (re-)read <a
+href="papers/programming-with-threads.pdf">Coding Standards for
+Programming with Threads</a>. You are required to follow these
+standards for this project. Because it is impossible to determine the
+correctness of a multithreaded programming via testing, grading on
+this project will primarily be based on reading your code not by
+running tests. Your code must be clear and concise. If your code is
+not easy to understand, then your grade will be poor, even if the
+program seems to work. In the real world, unclear multi-threaded code
+is extremely dangerous -- even if it "works" when you write it, how
+will the programmer who comes after you debug it, maintain it, or add
+new features? Feel free to sit down with the TA or instructor during
+office hours for code inspections before you turn in your project.
+</p>
+
+<p> Programming multithreaded programs requires extra care and more
+discipline than programming conventional programs. The reason is that
+debugging multithreaded programs remains an art rather than a science,
+despite more than 30 years of research. Generally, avoiding errors is
+likely to be more effective than debugging them. Over the years a
+culture has developed with the following guidelines in programming
+with threads. Adhering to these guidelines will ease the process of
+producing correct programs: </p>
+
+<ol>
+<li>All threads  share  heap data. This requires you to use proper synchronization primitives whenever two threads modify or read the shared data. Sometimes, it is obvious how to do so:
+<pre><code>          char a[1000]
+          void Modify(int m, int n)
+          {
+                a[m + n] = a[m] + a[n];         &nbsp;            &nbsp; // ignore bound checks
+          }
+</code></pre>
+     If two thread will be executing this function, there is no guarantee that both will perceive consistent values of the members of the array a. Therefore, such a statment has to be protected by a mutex that ensures the proper execution as follows:
+<pre><code>          char a[1000]
+          void Modify(int m, int n)
+          {
+                Lock(p);
+                a[m + n] = a[m] + a[n];         &nbsp;            &nbsp; // ignore bound checks
+                Unlock(p);
+          }
+</code></pre>
+     where p is a synchronization variable. </li>
+
+<li>Beware of the hidden data structures! While your own variables on
+the heap must be protected, it is also necessary to ensure that data
+structures belonging to the libraries and runtime system also be
+protected. These data structures are allocated on the heap, but you do
+not see them. Access to library functions can create situations where
+two threads may corrupt the data structures because proper
+synchronization is lacking. For example, two threads calling the
+memory allocator simultaneously through the malloc() library call
+might create problems if the data structures of malloc() are not
+designed for concurrent access. In that case, data structures used to
+track the free space might be corrupted. The solution is to use a
+thread-safe version of libc.
+<br/>
+Linking with the <code>-pthread</code>
+flag (included in your Makefile) is sufficient for libc using gcc.
+Other compilers may require the <kbd>-D_POSIX_PTHREAD_SEMANTICS</kbd>
+flag to select thread-safe versions.
+<br/>
+Finally, not all libraries support thread-safe functions.  If you include
+extra libraries in your code, it is up to you to figure out whether they are thread safe,
+or if calls must be protected by a lock.</li>
+
+<li> <b>Simplicity of the code is also an important factor in ensuring
+correct operation.</b> Complex pointer manipulations may lead to
+errors and a runaway pointer may start corrupt the stacks of various
+threads, and therefore manifesting its presence through a set of
+incomprehensible bugs. Contrived logic, and multiple recursions may
+cause the stacks to overflow. Modern computer languages such as Java
+eliminate pointers altogether, and perform the memory allocation and
+deallocation by automatic memory management and garbage collection
+techniques. They simplify the process of writing programs in general,
+and multithreaded programs in particular. Still, without understanding
+of all the pitfalls that come with programming multithreaded
+applications, even the most sophistica ted programmer using the most
+sophisticated language may fall prey to some truly strange bugs. </li>
+</ol>
+
+<h3>Helpful Resources on Concurrent Lists</h3>
+
+<p>One very helpful reference for implementing concurrency on a linked list is the book <u>The Art of Multiprocessor Programming</u> by Herlihy and Shavit. An electronic copy is available on reserve via the library, accessible from the course canvas page. In particular, look at Chapter 9.4 and 9.5 for examples
+of how to do this sort of synchronization.</p>
+
+
+<h2>Using a Mutex</h2>
+
+<p>
+You are now ready to start implementing multi-threaded
+versions of the code.</p>
+
+<div class="required">
+<p><span class="header">Exercise 1.</span> (7 points)
+  Implement a thread-safe list in <code>mutex-lru.c</code>, using coarse-grained locking.
+  In other words, for this exercise, it is sufficient to have one lock for the entire list.
+  To complete this exercise, we recommend using pthread mutex functions,
+  including <code>pthread_mutex_init</code>, <code>pthread_mutex_lock</code>,
+  and <code>pthread_mutex_unlock</code>.
+  <br/>
+  Be sure to test your code by running with <kbd>lru-mutex -c XXX</kbd>
+  (where XXX is an integer greater than 1), in order to check that the code works properly.
+  Because multi-threaded code interleaves memory operations non-deterministically, it may work
+  once and fail a second time---so test very thoroughly and add a lot of assertions to your code.
+</p></div>
+
+<p>Don't be alarmed if you end up with a relatively big or relatively empty list at this point,
+as long as the list is correct otherwise.<p>
+
+<h3> Testing on a multi-core machine</h3>
+
+<p>If your personal computer is somehow a single core machine, <code>comp530-1fa23</code> is an 8 core machine that is available to all students in the class for testing.  You may log in with your ONYEN.  Be sure to test your code regularly on a multi-core system,
+as some bugs may only manifest with multiple CPUs.</p>
+
+<h2>Keeping a Target Cache Size</h2>
+
+<p>Ideally, we want to maintain that the cache has a certain number of elements --- i.e., that
+the <code>count</code> variable stays between <code>LOW_WATER_MARK</code> and <code>HIGH_WATER_MARK</code>.
+In the second exercise, you will need to use condition variables to ensure two things:
+</p>
+<ol>
+<li> That a call to <code>reference()</code> blocks until count is below <code>HIGH_WATER_MARK</code>,
+      as reference may add an element to the list.</li>
+<li> That a call to <code>clean()</code> blocks until count is above <code>LOW_WATER_MARK</code>,
+     ensuring the list doesn't get too small.</li>
+<li> That any blocked threads will exit from their current routine when <code>shutdown_threads()</code> is
+     called.</li>
+ </ol>
+
+
+<p>Although you could simply have a thread run in an infinite <code>while</code>
+loop, we can do better.  In particular, we would like you to use condition variables
+(e.g., <code>pthread_cond_wait()</code> and <code>pthread_cond_signal</code>),
+as well as the existing mutex synchronization, to allow the delete thread to sleep
+until there is work to do, and then to wake up once there is.</p>
+
+<p>You will need to ensure that the resulting mutex LRU list implementations supports this behavior correctly.
+It is not necessary for this to work with the sequential version.
+</p>
+
+<div class="required">
+<p><span class="header">Exercise 2.</span> (8 points)
+	 Add condition variable support to the mutex lru list, using a condition variable
+	 to block reference and clean, as described above.
+  <br/>
+  You need to also write at least two additional unit tests (e.g., under <code>self_tests()</code> or another test function),
+  that ensure that the node count is being properly maintained.  Be sure not to break sequential trie,
+  and be sure this continues to work as you complete the next exercises.
+</p></div>
+
+
+<h2>Finer-Grained Locking</h2>
+
+<p>You can improve concurrency by supporting a single lock per node, allowing
+threads to execute concurrently in different parts of the trie.
+</p>
+
+
+<div class="required">
+<p><span class="header">Exercise 3.</span> (10 points)
+	 Implement a list that uses fine-grained locking in <code>fine-lru.c</code>.
+	 In other words, every node in the list should have its own lock (note the change in the node definition in this file).
+	 <br/>
+	 What makes fine-grained locking tricky is ensuring that you cannot deadlock while acquiring locks, and that a thread doesn't hold unnecessary locks.  Be sure to document your locking protocol in your README.
+  <br/>
+  Be sure to include support for condition variables checking the high and low water mark.  Here, you can use one global lock to protect the count and to manage
+  the condition variables, but do <b>NOT</b> hold this lock for the entire list traversal, or you will not get credit for this exercise.  Further note
+  that it is ok for count to be a bit stale --- e.g., you can drop the global lock, do an insert, and then reacquire the global lock to increment count and possibly signal
+  other threads; this window where count is out of sync with the list is ok, as long as the end result works out.
+</p></div>
+
+
+<div class="challenge">
+<p><span class="header">Challenge!</span> (up to 5 points, depending on how elegant and correct your solution is)
+	 Replace the list with a concurrent skiplist.
+	 Read <a href="papers/skiplists.pdf">this article</a> (or search the web)
+	 to learn more about skip lists.
+	 <br/>
+	 To complete this challenge, implement a skiplist to replace the current <code>next</code> pointer in each list node.
+	 <br/>
+	 Be careful to use the thread-safe pseudo-random number generator.
+</p></div>
+
+<div class="challenge">
+<p><span class="header">Challenge!</span> (up to 40 points, depending on how elegant and correct your solution is)
+	 <b>Important.</b> This challenge is extremely hard, so do not start this before your lab is otherwise complete.
+	 Getting all 40 points will require substantial documentation demonstrating the correctness of your implementation.
+	 <br/>
+	 <a href="http://www.rdrop.com/~paulmck/RCU/">Read-copy update</a> is an alternative to reader/writer locking
+	 that can be more efficient for read-mostly data structures.
+	 The key idea is that readers follow a carefully designed path through the data structure <b>without holding any locks</b>,
+	 and writers are careful about how they update the data structure.  Writers still use a lock to mutually exclude each other.
+	 Read enough from the link above, or other sources, to learn how RCU works.
+	 <br/>
+	 Task: Create a list variant (<code>rcu-lru.c</code>) which uses RCU instead of a reader-writer lock.  You may use
+	 a 3rd party RCU implementation for the helper functions (e.g., <code>rcu_read_lock</code>, or write your own.  You should write the rcu-lru yourself.
+	 We highly recommend keeping this in a separate source file from your main assignment.
+	 <br/>
+	 Note: RCU requires memory barriers in some cases, even for readers, so be sure you understand where these need to be placed.
+</p></div>
+
+<h2>Style and More</h2>
+
+<p>
+To be sure your code is very clean, it must compile with <kbd>make</kbd>
+without any errors or warnings!
+</p>
+
+<p>
+If the various sources you use require common definitions, then do not
+duplicate the definitions.  Make use of C's code-sharing facilities.
+</p>
+
+<!--
+<p>
+You must include a README file with this and any assignment.  The README
+file should describe what you did, what approach you took, results of any
+measurements you made, which files are included in your submission and what
+they are for, etc.  Feel free to include any other information you think is
+helpful to us in this README; it can only help your grade.
+</p>
+-->
+
+
+<h3>Hand-In Procedure</h3>
+
+<p>You will be handing in the code via Gradescope.  You should have been added to the class;
+if not, please contact the instructors as soon as possible.
+<b>If you work in a team, you should only submit one copy of your code in Gradescope; you can add your teammates to the handin.</b>
+We recommend handing in directly from your github repository to the assignment.
+</p>
+
+<p><b>Note: No/limited autograding</b>.  Grading for this assignment will be primarily
+manual.  There is an autograder for the assignment, which does a preliminary check that the code seems to work and may be used for part of the points.
+We aim to continue improving the autograder for the assignment to help catch bugs.
+In general, because <b>all</b> interleavings must be correct for a multi-threaded program
+to be correct, this requires manual grading by more seasoned programmers (i.e., course staff).
+</p>
+
+<p>
+You may hand in more than once and we will take either the most recent or the one you designate as your submission, applying lateness penalties as appropriate (out-of-band).
+</p>
+
+<p>
+In the event of any discrepancies with the autograder environment, programs will be tested on
+<code>comp530-1fa23.cs.unc.edu</code>.  All  programs,  unless  otherwise  specified,
+should  be  written  to  execute  in  the  current  working  directory.  Your  correctness  grade  will  be  based
+solely  on  your  program's  performance  on
+<code>comp530-1fa23.cs.unc.edu</code>.  Make  sure  your  programs  work  on
+<code>comp530-1fa23</code>!
+</p>
+
+<p>
+Generally,  unless  the  homework  assignment  specifies  otherwise,
+you  should  compile  your  program using the provided Makefile (e.g., by just typing <kbd>make</kbd> on the console).
+Do not add any special command line arguments ("flags") or compiler options to the Makefile. </p>
+
+<p><b>Note:</b> We do not have an automated way to calculate late penalties.  These will be applied manually at the end of the semester.</p>
+
+<p>
+The program should be neatly formatted (i.e., easy to read) and well-documented.
+The <a href="style.html">Style Guide</a> gives additional guidance on lab code style.</p>
+
+<p>
+Make sure you put your name(s) in a header comment in every file you submit. </p>
+
+<p>If you complete any challenge problems, please describe the solution and how to demonstrate it in <code>challenge.txt</code>.
+Note that we have a separate submission option in Gradescope for submitting challenge problems, in order to accommodate later submissions without charging late hours.
+Even if you are submitting on time, please submit your challenge problems a second time through the appropriate challenge assignment --- we will only manually
+grade assignments handed in through the challenge option.</p>
+
+
+<p>
+<b>This completes the lab.</b>
+</p>
+
+<h2>Acknowledgments</h2>
+
+<p>Portions of the thread programming guidelines are adopted undergraduate OS course guidelines
+created by Mike Dahlin and Lorenzo Alvisi.</p>
+
+
+<hr />
+<p class="lastupdated">Last updated: 2025-04-16 13:34:54 -0400
+ [<a href="http://validator.w3.org/check?uri=referer">validate xhtml</a>]</p>
+</body>
+</html>

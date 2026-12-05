@@ -1,0 +1,488 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html 
+ PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+ "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>CSE 591: Tools</title>
+<link rel="stylesheet" type="text/css" href="style.css" />
+<meta http-equiv="Content-Script-Type" content="text/javascript" />
+<script type="text/javascript" src="/util.js">
+</script>
+</head>
+<body>
+<h1>CSE 591: Tools</h1>
+<div id="topnavbar">
+<ul class="topnavlist">
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Schedule</a></li>
+<li><a href="policies.html">Syllabus</a></li>
+<li><a href="labs.html">Labs</a></li>
+<li><a href="tools.html">Tools</a></li>
+<li><a href="reference.html">References</a></li>
+<li><a href="mailing.html">Mailing List</a></li>
+<!--<li><a href="tentativeschedule.html">Tentative schedule</a></li>-->
+<li><a href="announcements.html">Announcements</a></li>
+</ul>
+</div>
+
+
+<p>
+Familiarity with your environment is crucial for productive
+development and debugging.  This page gives a brief overview of the
+JOS environment and useful GDB and Bochs commands.  Don't take our word
+for it, though.  Read the GDB and Bochs manuals.  These are powerful
+tools that are worth knowing how to use.
+</p>
+
+<div class="toc">
+  <table>
+    <tr>
+      <th>Debugging tips:</th>
+      <td>
+        <a href="#debug-kernel">Kernel</a>
+        <a href="#debug-user">User environments</a>
+      </td>
+    </tr>
+    <tr>
+      <th>Reference:</th>
+      <td>
+        <a href="#make">JOS makefile</a>
+        <a href="#obj">JOS obj/</a>
+        <a href="#gdb">GDB</a>
+        <a href="#bochs">Bochs</a>
+      </td>
+    </tr>
+  </table>
+</div>
+
+<p>
+All of the tools that you need to execute and complete the labs are 
+installed in your course virtual machine. <b>Details TBA.</b>
+</p>
+
+<p>
+If you wish to compile and run the tools on your own machine, the
+information that you need is as follows. Note that we cannot guarantee
+that these tools will run on your computer, and we cannot support these
+tools on your own computer. However, the tools <i>should</i> run on
+recent versions of Linux. The tools should also run under Windows with
+the help of <a href="http://www.cygwin.com">Cygwin</a>.  Install cygwin,
+and be sure to install the <samp>flex</samp> and <samp>bison</samp>
+
+packages (they are under the development header).</p>
+
+<h2>Compiler Toolchain</h2>
+
+
+<p>Most modern Linux distributions and BSDs have an ELF toolchain compatible with
+the JOS labs. That is, the system-standard <tt>gcc</tt>,
+<tt>as</tt>, <tt>ld</tt> and <tt>objdump</tt> should just work. The lab
+Makefile should automatically detect this. If
+the makefile fails to detect your build tools,
+you can specify their location  by adding the following line to
+<tt>conf/env.mk</tt>:</p>
+
+<pre>
+GCCPREFIX=
+</pre>
+
+<p>
+If you are using something other than standard x86
+linux or BSD, you will need the GNU C compiler toolchain, configured
+and built as a cross-compiler for the target
+'<samp>i386-jos-elf</samp>', as well as the GNU debugger, configured for 
+the <samp>i386-jos-elf</samp> toolchain.
+You can download versions that are known
+to work with JOS
+via the following links, although more recent versions of gcc and
+binutils, and GDB should work too:
+</p>
+
+<ul>
+<li>	<a href="http://ftp.gnu.org/gnu/binutils/binutils-2.19.tar.bz2">
+
+	http://ftp.gnu.org/gnu/binutils/binutils-2.19.tar.bz2</a>
+</li>
+<li>	<a href="http://ftp.gnu.org/gnu/gcc/gcc-4.1.2/gcc-core-4.1.2.tar.bz2">
+	http://ftp.gnu.org/gnu/gcc/gcc-4.1.2/gcc-core-4.1.2.tar.bz2</a>
+</li>
+<li>	<a href="http://ftp.gnu.org/gnu/gdb/gdb-7.2a.tar.gz">
+	http://ftp.gnu.org/gnu/gdb/gdb-7.2a.tar.gz</a>
+</li>
+</ul>
+
+
+<p>Once you've unpacked these archives, run the following commands as
+root:</p>
+
+<pre>
+# cd binutils-2.19
+# ./configure --target=i386-jos-elf --disable-nls
+# make
+# make install
+# cd ../gcc-4.1.2
+# ./configure --target=i386-jos-elf --disable-nls --without-headers \
+              --with-newlib --disable-threads --disable-shared \
+              --disable-libmudflap --disable-libssp
+# make
+# make install
+# cd ../gdb-7.2a
+# ./configure --target=i386-jos-elf --program-prefix=i386-jos-elf- \
+              --disable-werror
+# make
+# make install
+</pre>
+
+<!--
+<p>If there are errors compiling gcc when it gets to libstdc++, don't
+worry about it.</p>
+-->
+
+<p>Then you'll have in <samp>/usr/local/bin</samp> a bunch of binaries
+with names like <samp>i386-jos-elf-gcc</samp>.  
+The lab makefile
+should detect this toolchain and use it in preference to your
+machine's default toolchain.  If this doesn't work, there are
+instructions on how to override the toolchain inside the GNUmakefile
+in the labs.</p>
+<!--
+It will also be
+necessary to change the Makefile used in the labs to use
+<samp>i386-jos-elf-gcc</samp> instead of <samp>gcc</samp>.  There
+are instructions for how to do this inside of the Makefile.</p>
+-->
+
+<h2><a name="gdb"/>Patched GDB</h2>
+
+<p>The standard version of gdb does not correctly handle the transition 
+to long mode during JOS boot, yielding a "Packet too long" error.
+The patch below will fix this:
+</p>
+<ul>
+<li>GDB versions up to 7.3: <a href="gdb-7.2-arch-remote-change.patch">patch</a></li>
+<li>GDB versions 7.4 and later: Coming soon</li>
+</ul>
+
+<p>For the VM environment, we have pre-patched gdb packages you should install.
+For debugging 64-bit code on a 32-bit platform, you need both gdb and gdb-multiarch.
+Below we post patched Ubuntu 10.04 packages.
+</p>
+
+<ul>
+<li> i386 (for use on the course VM): <a href="gdb_7.2-1ubuntu11jos_i386.deb">gdb 7.2</a>, <a href="gdb-multiarch_7.2-1ubuntu11jos_i386.deb">gdb-multiarch 7.2</a></li>
+<li> amd64: <a href="gdb_7.2-1ubuntu11jos_amd64.deb">gdb 7.2</a>.  gdb-multiarch is not required on amd64.</li>
+</ul>
+
+
+<p>Download and install these packages on your course VM with the following commands</p>
+
+<pre>
+# wget http://www.cs.stonybrook.edu/~porter/courses/cse506/f12/gdb_7.2-1ubuntu11jos_i386.deb 
+# wget http://www.cs.stonybrook.edu/~porter/courses/cse506/f12/gdb-multiarch_7.2-1ubuntu11jos_i386.deb
+# sudo dpkg -i gdb_7.2-1ubuntu11jos_i386.deb gdb-multiarch_7.2-1ubuntu11jos_i386.deb
+</pre>
+
+<p>To build gdb against another version on Ubuntu or Debian, e.g., for home use, follow these steps:</p>
+<pre>
+    dpkg-source -x gdb-xxxxx.dsc   (the .dsc you installed)
+    cd gdb-xxx  (a newly created directory)
+    sudo apt-get build-dep gdb
+    download gdb-7.2-arch-remote-change.patch
+    patch -p1 < gdb-7.2-arch-remote-change.patch
+    sudo debian/rules binary
+</pre>
+
+<h2><a name="bochs"/>Bochs Emulator</h2>
+<p><a href="http://bochs.sourceforge.net/">Bochs</a> is a modern and fast
+PC emulator. 
+Bochs is also the first emulator to support emulation of vmx and extended page tables.
+</p>
+
+<p>We recommend using the most recent version (2.6.2) of bochs for this 
+assignment.
+An ubuntu .deb file is available <a href="bochs_2.6.2-2_amd64.deb">here</a>.
+</p>
+
+
+<h2>Debugging tips</h2>
+
+<h3 id="debug-kernel">Kernel</h3>
+
+<p>GDB is your friend.  Use the <a
+href="#make-bochs-gdb"><kbd>bochs-gdb</kbd></a> target (or its <a
+href="#make-bochs-gdb-nox"><tt>bochs-gdb-nox</tt></a> variant) to make
+BOCHS wait for GDB to attach.  See the <a href="#gdb">GDB</a> reference
+below for some commands that are useful when debugging kernels.</p>
+
+<p>If you're getting unexpected interrupts, exceptions, or triple
+faults, you can ask BOCHS to generate a detailed log of interrupts
+using the <a href="#bochs--d">-d</a> argument.</p>
+
+<p>To debug virtual memory issues, try the BOCHS monitor commands <a
+href="#bochs-info-mem"><kbd>info mem</kbd></a> (for a high-level
+overview) or <a href="#bochs-info-pg"><kbd>info pg</kbd></a> (for lots
+of detail).  Note that these commands only display the <i>current</i>
+page table.</p>
+
+<p>(Lab 4+) To debug multiple CPUs, use GDB's thread-related commands
+like <a href="#gdb-thread"><kbd>thread</kbd></a> and <a
+href="#gdb-info-threads"><kbd>info threads</kbd></a>.</p>
+
+<h3 id="debug-user">User environments (lab 3+)</h3>
+
+<p>GDB also lets you debug user environments, but there are a few
+things you need to watch out for, since GDB doesn't know that there's
+a distinction between multiple user environments, or between user and
+kernel.</p>
+
+<p>You can start JOS with a specific user environment using <a
+href="#make-run"><kbd>make run-<i>name</i></kbd></a> (or you can edit
+<tt>kern/init.c</tt> directly).  To make BOCHS wait for GDB to attach,
+use the <a href="#make-run-x"><kbd>run-<i>name</i>-gdb</kbd></a>
+variant.</p>
+
+<p>You can symbolically debug user code, just like you can kernel
+code, but you have to tell GDB which <a href="#obj-elf">symbol
+table</a> to use with the <a
+href="#gdb-symbol-file"><kbd>symbol-file</kbd></a> command, since it
+can only use one symbol table at a time.  The provided
+<tt>.gdbinit</tt> loads the kernel symbol table,
+<tt>obj/kern/kernel</tt>.  The symbol table for a user environment is
+in its ELF binary, so you can load it using <kbd>symbol-file
+obj/user/<i>name</i></kbd>.  <i>Don't</i> load symbols from any
+<tt>.o</tt> files, as those haven't been relocated by the linker
+(libraries are statically linked into JOS user binaries, so those
+symbols are already included in each user binary).  Make sure you get
+the <i>right</i> user binary; library functions will be linked at
+different EIPs in different binaries and GDB won't know any
+better!</p>
+
+<p>(Lab 4+) Since GDB is attached to the virtual machine as a whole,
+it sees clock interrupts as just another control transfer.  This makes
+it basically impossible to step through user code because a clock
+interrupt is virtually guaranteed the moment you let the VM run again.
+The <a href="#gdb-si"><kbd>stepi</kbd></a> command works because it
+suppresses interrupts, but it only steps one assembly instruction.  <a
+href="#gdb-b">Breakpoints</a> generally work, but watch out because
+you can hit the same EIP in a different environment (indeed, a
+different binary altogether!).</p>
+
+<h2>Reference</h2>
+
+<h3 id="make">JOS makefile</h3>
+
+The JOS GNUmakefile includes a number of phony targets for running JOS
+in various ways.  All of these targets configure BOCHS to listen for
+GDB connections (the <tt>*-gdb</tt> targets also wait for this
+connection).  To start once BOCHS is running, simply run <kbd>gdb</kbd>
+from your lab directory.  We provide a <tt>.gdbinit</tt> file that
+automatically points GDB at BOCHS, loads the kernel symbol file, and
+switches between 16-bit and 32-bit mode.  Exiting GDB will shut down
+BOCHS.
+
+<dl>
+  <dt id="make-bochs"><kbd>make bochs</kbd></dt>
+  <dd>Build everything and start BOCHS with the VGA console in a new
+  window and the serial console in your terminal.  To exit, either
+  close the VGA window or press <tt>Ctrl-c</tt> 
+  in your terminal.</dd>
+
+  <dt id="make-bochs-nox"><kbd>make bochs-nox</kbd></dt>
+  <dd>Like <tt>make bochs</tt>, but run with only the serial console.
+  To exit, send bochs a SIGHUP from another termimal (<tt>killall -HUP bochs</tt>).  This is particularly useful over
+  SSH connections to Athena dialups because the VGA window consumes a
+  lot of bandwidth.</dd>
+
+  <dt id="make-bochs-gdb"><kbd>make bochs-gdb</kbd></dt>
+  <dd>Like <tt>make bochs</tt>, but rather than passively accepting GDB
+  connections at any time, this pauses at the first machine
+  instruction and waits for a GDB connection.<br/>
+  To connect from gdb, type 
+<pre>
+gdb obj/kern/kernel
+target remote localhost:1234
+</pre>
+</dd>
+
+  <dt id="make-bochs-gdb-nox"><kbd>make bochs-nox-gdb</kbd></dt>
+  <dd>A combination of the <tt>bochs-nox</tt> and <tt>bochs-gdb</tt>
+  targets.</dd>
+
+  <dt id="make-run"><kbd>make run-<i>name</i></kbd></dt>
+  <dd>(Lab 3+) Run user program <i>name</i>.  For example, <tt>make
+  run-hello</tt> runs <tt>user/hello.c</tt>.</dd>
+
+  <dt id="make-run-x"><kbd>make run-<i>name</i>-nox</kbd>,
+      <kbd>run-<i>name</i>-gdb</kbd>,
+      <kbd>run-<i>name</i>-gdb-nox</kbd>, </dt>
+  <dd>(Lab 3+) Variants of <tt>run-<i>name</i></tt> that correspond to
+  the variants of the <tt>bochs</tt> target.</dd>
+</dl>
+
+The makefile also accepts a few useful variables:
+
+<dl>
+  <dt id="make-v"><kbd>make V=1 ...</kbd></dt>
+  <dd>Verbose mode.  Print out every command being executed, including
+  arguments.</dd>
+
+  <dt id="make-v-grade"><kbd>make V=1 grade</kbd></dt>
+  <dd>Stop after any failed grade test and leave the BOCHS output in
+  <tt>jos.out</tt> for inspection.</dd>
+
+  <dt id="make-bochsextra"><kbd>make BOCHSEXTRA='<i>args</i>' ...</kbd></dt>
+  <dd>Specify additional arguments to pass to BOCHS.</dd>
+</dl>
+
+<h3 id="obj">JOS obj/</h3>
+
+<p>When building JOS, the makefile also produces some additional
+output files that may prove useful while debugging:</p>
+
+<dl>
+  <dt id="obj-asm"><tt>obj/boot/boot.asm</tt>,
+  <tt>obj/kern/kernel.asm</tt>, <tt>obj/user/hello.asm</tt>, etc.</dt>
+  <dd>Assembly code listings for the bootloader, kernel, and user
+  programs.</dd>
+
+  <dt id="obj-sym"><tt>obj/kern/kernel.sym</tt>,
+  <tt>obj/user/hello.sym</tt>, etc.</dt>
+  <dd>Symbol tables for the kernel and user programs.</dd>
+
+  <dt id="obj-elf"><tt>obj/boot/boot.out</tt>, <tt>obj/kern/kernel</tt>,
+  <tt>obj/user/hello</tt>, etc</dt>
+  <dd>Linked ELF images of the kernel and user programs.  These
+  contain symbol information that can be used by GDB.</dd>
+</dl>
+
+<h3 id="gdb">GDB</h3>
+
+<p>See the <a
+href="http://sourceware.org/gdb/current/onlinedocs/gdb/">GDB
+manual</a> for a full guide to GDB commands.  Here are some
+particularly useful commands for 6.828, some of which don't typically
+come up outside of OS development.</p>
+
+<dl>
+  <dt id="gdb-ctrl-c"><kbd>Ctrl-c</kbd></dt>
+  <dd>Halt the machine and break in to GDB at the current
+  instruction.  If BOCHS has multiple virtual CPUs, this halts all of
+  them.</dd>
+
+  <dt id="gdb-c"><kbd>c</kbd> (or <kbd>continue</kbd>)</dt>
+  <dd>Continue execution until the next breakpoint or <tt>Ctrl-c</tt>.</dd>
+
+  <dt id="gdb-si"><kbd>si</kbd> (or <kbd>stepi</kbd>)</dt>
+  <dd>Execute one machine instruction.</dd>
+
+  <dt id="gdb-b"><kbd>b function</kbd> or <kbd>b file:line</kbd> (or
+  <kbd>breakpoint</kbd>)</dt>
+  <dd>Set a breakpoint at the given function or line.</dd>
+
+  <dt id="gdb-bstar"><kbd>b *<i>addr</i></kbd> (or <kbd>breakpoint</kbd>)</dt>
+  <dd>Set a breakpoint at the EIP <i>addr</i>.</dd>
+
+  <dt id="gdb-pretty"><kbd>set print pretty</kbd></dt>
+  <dd>Enable pretty-printing of arrays and structs.</dd>
+
+  <dt id="gdb-info-registers"><kbd>info registers</kbd></dt>
+  <dd>Print the general purpose registers, <tt>eip</tt>,
+  <tt>eflags</tt>, and the segment selectors.  For a much more
+  thorough dump of the machine register state, see BOCHS's own <tt>info
+  registers</tt> command.</dd>
+
+  <dt id="gdb-x-x"><kbd>x/<i>N</i>x <i>addr</i></kbd></dt>
+  <dd>Display a hex dump of <i>N</i> words starting at virtual address
+  <i>addr</i>.  If <i>N</i> is omitted, it defaults to 1.  <i>addr</i>
+  can be any expression.</dd>
+
+  <dt id="gdb-x-i"><kbd>x/<i>N</i>i <i>addr</i></kbd></dt>
+  <dd>Display the <i>N</i> assembly instructions starting at
+  <i>addr</i>.  Using <tt>$eip</tt> as <i>addr</i> will display the
+  instructions at the current instruction pointer.</dd>
+
+  <dt id="gdb-symbol-file"><kbd>symbol-file <i>file</i></kbd></dt>
+  <dd>(Lab 3+) Switch to symbol file <i>file</i>.  When GDB attaches
+  to BOCHS, it has no notion of the process boundaries within the
+  virtual machine, so we have to tell it which symbols to use.  By
+  default, we configure GDB to use the kernel symbol file,
+  <tt>obj/kern/kernel</tt>.  If the machine is running user code, say
+  <tt>hello.c</tt>, you can switch to the hello symbol file using
+  <tt>symbol-file obj/user/hello</tt>.</dd>
+</dl>
+
+<p>BOCHS represents each virtual CPU as a thread in GDB, so you can use
+all of GDB's thread-related commands to view or manipulate BOCHS's
+virtual CPUs.</p>
+
+<dl>
+  <dt id="gdb-thread"><kbd>thread <i>n</i></kbd></dt>
+  <dd>GDB focuses on one thread (i.e., CPU) at a time.  This command
+  switches that focus to thread <i>n</i>, numbered from zero.</dd>
+
+  <dt id="gdb-info-threads"><kbd>info threads</kbd></dt>
+  <dd>List all threads (i.e., CPUs), including their state (active or
+  halted) and what function they're in.</dd>
+</dl>
+
+<h3 id="bochs">BOCHS</h3>
+
+<p>BOCHS includes a built-in monitor that can inspect and modify the
+machine state in useful ways.  To enter the monitor, press <kbd>Ctrl-a
+c</kbd> in the terminal running BOCHS.  Press <kbd>Ctrl-a c</kbd> again
+to switch back to the serial console.</p>
+
+<p>For a complete reference to the monitor commands, see the <a
+href="http://bochs.sourceforge.net/doc/docbook/user/index.html">bochs
+manual</a>.  Here are some particularly useful commands:</p>
+
+<dl>
+  <dt id="bochs-xp"><kbd>xp/nuf> <i>paddr</i></kbd></dt>
+  <dd>Display a hex dump of <i>physical</i>
+  address <i>paddr</i>.  
+  This is the physical memory analogue of GDB's <tt>x</tt>
+  command.</dd>
+
+  <dt id="bochs-info-registers">Reading register contents.
+  These commands display the registers of the emulated CPU:
+<pre>
+        r|reg|regs|registers         List of CPU integer registers and their contents
+        sreg                         Show segment registers and their contents
+        dreg                         Show debug registers and their contents
+        creg                         Show control registers and their contents
+        info cpu                     List of all CPU registers and their contents
+        info eflags                  Show decoded EFLAGS register
+        info break                   Information about current breakpoint status
+        info tab                     Show paging address translation
+        info device                  Show state of the specified device
+</pre>
+  </dd>
+
+  <dt id="bochs-info-mem"><kbd>page laddr</kbd></dt>
+  <dd>Display translation of linear to physical memory.  </dd>
+
+  <dt id="bochs-info-pg">Other useful commands:
+<pre>
+      show [string]
+        Toggles show symbolic info (calls to begin with).
+        show - shows current show mode
+        show mode     - show, when processor switch mode
+        show int      - show, when interrupt is happens
+        show call     - show, when call is happens
+        show ret      - show, when iret is happens
+        show off      - toggles off symbolic info
+        show dbg-all  - turn on all show flags
+        show dbg-none - turn off all show flags
+</pre>
+
+BOCHS also takes some useful command line arguments, which can be
+passed into the JOS makefile using the <a href="#make-bochsextra"
+>BOCHSEXTRA</a> variable.
+
+
+<hr />
+<p class="lastupdated">Last updated: 2014-03-30 09:33:31 -0400
+ [<a href="http://validator.w3.org/check?uri=referer">validate xhtml</a>]</p>
+</body>
+</html>

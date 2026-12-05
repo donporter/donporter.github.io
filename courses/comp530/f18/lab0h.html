@@ -1,0 +1,502 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html 
+ PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+ "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>COMP 530H: Lab 0H: Practice with Kernel C Programming</title>
+<link rel="stylesheet" type="text/css" href="style.css" />
+<meta http-equiv="Content-Script-Type" content="text/javascript" />
+<script type="text/javascript" src="/util.js">
+</script>
+</head>
+<body>
+<h1>COMP 530H: Lab 0H: Practice with Kernel C Programming</h1>
+<div id="topnavbar">
+<ul class="topnavlist">
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Schedule</a></li>
+<li><a href="policies.html">Syllabus</a></li>
+<!--<li><a href="tentativeschedule.html">Tentative schedule</a></li>-->
+<li><a href="labs.html">Labs</a></li>
+<li><a href="hlabs.html">530H Labs</a></li>
+<li><a href="tools.html">Tools</a></li>
+<li><a href="reference.html">Reference</a></li>
+<li><a href="announcements.html">Announcements</a></li>
+<li><a href="mailing.html">Mailing List</a></li>
+</ul>
+</div>
+
+<script type="text/javascript" src="labs.js"></script>
+
+<p>
+<b>Due 11:59 PM, Wednesday, August 29, 2018</b>
+</p>
+
+<h2>Introduction</h2>
+<p>
+For this assignment you will write a C function that will be capable of performing a variety of operations on some prototypical Linux kernel structures. To test your function you will also write a main program that will create instances of these prototypical structures and then call your function to manipulate the structures. You should develop all of your code on the Linux server <tt>walter.cs.unc.edu</tt>.
+</p>
+
+<p>
+This assignment is designed to provide practice using the C skills that are going to be important for subsequent assignments that involve writing code for the Linux kernel.  The C language elements that are emphasized are typedefs, structures, pointers, character strings, and enumeration types.
+</p>
+
+<h3>A note on 530 and 530H</h3>
+
+<p>This assignment serves as an "audition" for COMP 530H.  Upon completing this assignment,
+the course staff will review your code, along with your responses on the survey, and decide whether to let you into
+the section.</p>
+
+<p>If you complete this assignment and are not selected for COMP530H, this lab may replace Lab 0,
+or be submitted as extra credit. <b>For fairness, any COMP 530 student may submit this lab for extra credit</b>
+(up to 10 points on or before the dute date, or for up to 60% credit/6 points up until the last day of classes).</p>
+
+<h2>Github classroom</h2>
+
+<p>
+The files you will need for this and subsequent lab assignments in this
+course are distributed using the <a href="http://git-scm.com/">Git</a>
+version control system.
+</p>
+
+<p>This semester, we will use github classroom to hand-out and submit assignment.
+This means you will need to create an account at <a href="https://github.com">github.com</a> (if you don't have one already)
+and send the instructor your github user ID ASAP.
+If you create a new account you will need to verify your email address.
+Once you are invited to join the class, you will need to authorize github classroom to access your account.
+</p>
+
+<p>You will also need to generate ssh keys on any system you are using, if you do not already have them:</p>
+
+<pre>
+mkdir .ssh
+chmod 700 .ssh
+cd .ssh
+ssh-keygen -t rsa
+</pre>
+
+<p>Once you have generated an id_rsa.pub file, you wil need to upload this to github (click on your user icon in the upper right coner,
+go to "Settings", then "SSH and GPG Keys" and upload your key(s).</p>
+
+<h3>Getting familiar with git</h3>
+
+<p>
+Git is a powerful, but tricky, version control system.
+We highly recommend taking time to understand git so that you will be comfortable using it during the 
+labs.
+We recommend the following resources to learn more about git:
+<ol>
+<li> <a href="http://www.sbf5.com/~cduan/technical/git/">Understanding git conceptually</a>
+This is a MUST READ if you want to work on git smoothly. (You may 
+skip the last part: Rebasing, for now)</li>
+<li> <a href="http://try.github.com/levels/1/challenges/1">Quick 15-20 mins online exercise to get to know git.</a></li>
+<li> <a href="http://www.kernel.org/pub/software/scm/git/docs/user-manual.html">Git
+user's manual</a></li>
+<li> If you are already familiar with other version control
+systems, you may find this
+<a href="http://eagain.net/articles/git-for-computer-scientists/">CS-oriented
+overview of Git</a> useful.</li>
+</ol>
+</p>
+
+
+<h3>Working in a group</h3>
+
+<p>You may complete this assignment alone or with as many teammates as you like,
+per the <a href="policies.html#grading-labs">course collaboration policy</a>.
+However, you are strongly encouraged to do this assignment alone, 
+as it will be difficult to get all needed points if you do all assignments in 
+a group, and subsequent assignments will be much harder than this one.
+Moreover, this assignment will also help you warm up on C programming, and is an important building block for future labs.
+You may form different groups for subsequent assignments.
+</p>
+
+<p>Once you join the group, you will be asked to create a team, or join a team.  Once a team is created, you can add members to your team.
+</p>
+
+<p><b>Important:</b> In your code, you should have a file called <tt>authors.txt</tt> with the onyens of each member of the team on a separate line.
+For example:</p>
+
+<pre>
+onyen1
+onyen2
+</pre>
+
+<h3>Getting the starter code </h3>
+
+<p>You will need to click on 
+<a href="https://classroom.github.com/g/0U9fqmg3">this link</a> to create a private repository for your
+code.</p>
+
+<p>Once you have a repository, you will need to clone your private repository (see the URL under the green "Clone or Download" button, after selecting "Use SSH".  For instance, if your private repo is called lab0h-team-don:</p>
+
+<pre>
+walter% <kbd>git clone git@github.com:comp530-f18/lab0h-team-don.git</kbd>
+</pre>
+
+<h3>System for this course</h3>
+
+<p>For COMP 530H, we will be using <tt>walter.cs.unc.edu</tt>, which you can access via ssh.
+This system has all needed software for these labs.  We will grade your assignments on classroom,
+so ensure that they work on classroom.  <b>We will not give partial credit for assignments that
+work on a different system, but do not work on walter</b>.
+</p>
+
+<p>
+You are also welcome to install the needed software on your own laptop.
+The course staff is not available to help you debug your personal
+laptop configuration.  If you do this, you should still check that your code
+works on classroom.
+The <a href="tools.html">tools page</a>
+has directions on how to set up <tt>qemu</tt>, <tt>gdb</tt> and <tt>gcc</tt> for
+use with JOS.
+</p>
+
+<h2>Background</h2>
+
+The basic unit of work in the Linux operating systems is called a <em>task</em>. (In class, because we will be considering all sorts of operating systems, we'll use the more generic word "process" instead of task.) Inside the kernel, a task is defined by a data structure, a C struct, that contains all the information the kernel needs to know about the task. In practice, this structure is quite large and is a set of linked structures linked by pointers within the individual structures. </p>
+
+<p>For this assignment, we will use the following highly simplified version of a task structure:</p>
+<pre>
+typedef struct {
+  long pid;
+  VM *vm_ptr;
+  FS *fs_ptr;
+} task;
+</pre>
+
+<p>
+In this simplified example, a task is defined by its identifier, a number called <tt>pid</tt> ("process identifier"), and pointers to two additional data structures that hold information about the task's virtual memory state (<tt>vm_ptr</tt>) and files in use by the task (<tt>fs_ptr</tt>). Importantly, you don't have to know anything about files or virtual memory at this point. We will cover these concepts later in the course. For now assume these are just pointers to other structures. </p>
+<p>
+The definition of the virtual memory structure VM is: </p>
+<pre>
+typedef struct {
+  paged  *paged_ptr;
+  pinned *pinned_ptr;
+} VM;
+</pre>
+
+<p>
+This structure relies on two additional structures for "paged" virtual memory and "pinned" virtual memory. Again, you don't have to know anything about these virtual memory concepts at this point. For now just assume these are just pointers to other structures that are defined as follows: </p>
+<pre>
+typedef struct {
+  void *paged_start;
+  void *paged_end;
+} paged;
+
+typedef struct {
+  void *pinned_start;
+  void *pinned_end;
+} pinned;
+</pre>
+
+<p>The definition of the file system structure FS is: </p>
+<pre>
+typedef struct {
+  long inode_start;
+  long inode_end;
+} FS;
+</pre>
+
+<p>
+This structure stores information about file system objects known as "i-nodes" (or just "inodes'). Once again, you don't have to know anything about files or inodes to complete this assignment!
+</p>
+<p>
+Note that not all task structures will contain <tt>VM</tt> (or <tt>paged</tt> or <tt>pinned</tt>) or <tt>FS</tt> structures. One or more of the pointers to these subordinate structures may have the value NULL.</p>
+
+
+<h2>Pointer Refresher</h3>
+<p>
+One of the hardest parts of moving from programming in a higher-level
+language, like Java, to C is dealing with pointers.  We will
+start with a few ungraded, but highly recommended, 
+exercise to refresh your understanding of pointers.
+</p>
+
+<div class="required">
+<p><span class="header">Exercise 1.</span>
+
+	Read about programming with pointers in C.  The best reference
+	for the C language is <i>The C Programming Language</i>
+	by Brian Kernighan and Dennis Ritchie (known as 'K&amp;R').  
+	We recommend that students
+	purchase this book (here is an
+	<a href="http://www.amazon.com/C-Programming-Language-2nd/dp/0131103628/sr=8-1/qid=1157812738/ref=pd_bbs_1/104-1502762-1803102?ie=UTF8&amp;s=books">
+	Amazon Link</a>).
+	There is a copy on reserve in the library.
+	</p>
+	<p>
+	Read 5.1 (Pointers and Addresses) through 5.5 (Character Pointers
+	and Functions) in K&amp;R.  Then download the code for
+	<a href="pointers.c">pointers.c</a>, run it, and make sure you
+	understand where all of the printed values come from.  In particular,
+	make sure you understand where the pointer addresses in lines 1 and
+	6 come from, how all the values in lines 2 through 4 get there, and
+	why the values printed in line 5 are seemingly corrupted.
+	</p>
+
+	<p> There are other references on pointers in C, though not
+	as strongly recommended.
+	<a href="ref/pointers.pdf">A tutorial by Ted Jensen</a> 
+	that cites K&amp;R heavily is available in the course readings.
+	</p>
+
+	<p>We also recommend reading the <a
+	href="https://blogs.oracle.com/ksplice/entry/the_ksplice_pointer_challenge">Ksplice
+	pointer challenge</a> as a way to test that you understand how
+	pointer arithmetic and arrays work in C.  </p>
+
+	<p>
+	<i>Warning:</i>
+	Unless you are already thoroughly versed in C,
+	do not skip or even skim this reading exercise.
+	If you do not really understand pointers in C,
+	you will suffer untold pain and misery in subsequent labs,
+	and then eventually come to understand them the hard way.
+	Trust us; you don't want to find out what "the hard way" is.
+	</p>
+</div>
+
+
+<h2>The Function <tt>task_store</tt></h2>
+
+<p>
+For this assignment you are to write a function <tt>task_store</tt>:</p>
+
+<pre>
+void *task_store(enum operation op, char *parm, task *ptr);
+</pre>
+<p>
+that will perform one of three operations on a task structure: store a copy of a task structure, return a pointer to an element of a previously stored copy of a task structure, or initialize data structures associated with the <tt>task_store</tt> function. The operation that is to be performed is specified by the <tt>op</tt> parameter. This parameter will be an instance of the enumerated type operation. This type is defined as follows: </p>
+
+<pre>
+typedef enum {
+  INIT, 
+  STORE, 
+  LOCATE
+} operation;
+</pre>
+
+<p>
+Thus, depending on the value of the <tt>op</tt> parameter, the call to <tt>task_store</tt> will either initialize local data structures (<tt>INIT</tt>), store a local copy (<tt>STORE</tt>), or return a pointer to an element of a previously stored structure (<tt>LOCATE</tt>). In all cases the function <tt>task_store</tt> returns an un-typed pointer (<tt>void *</tt>) with a non-NULL value in the case of a successful call and a NULL value in the case that any error occurs during the call. 
+</p>
+
+
+<p>
+More specifically, if the value of the <tt>op</tt> parameter is <tt>STORE</tt>, then the <tt>task_store</tt> function is to store a persistent copy of all structures used to represent the task pointed to by the parameter <tt>ptr</tt>. To do this your function will need to allocate sufficient memory to store the task structure as well any of the subordinate structures pointed to by elements of the task structure. Note that because you are making copies of the structures, you will have to create the appropriate linkages between the pointers in the structures and the copies of the structures to which they point. </p>
+
+<p>
+The string parameter <tt>parm</tt> will contain the character representation of an integer value that specifies an identifier for the task that the calling program will use in subsequent <tt>LOCATE</tt> operations to access a value from the stored copy (Note: this identifier is not the same as the <tt>pid</tt> field of the task struct). For example the call:</p>
+<pre>
+ret = task_store(STORE, "100", &my_task) 
+</pre>
+
+<p>
+will create a persistent copy of the task representation found at pointer <tt>&my_task</tt> and associate the copy with the numeric identifier 100. </p>
+
+<p>
+Your implementation of <tt>task_store</tt> should set a limit on the number of task structures that can be stored (say 50). If this number of task structures is ever exceeded then your function should return an error indication.  </p>
+
+<p>
+If the value of the <tt>op</tt> parameter is <tt>LOCATE</tt>, then you are to return a pointer to a field in the stored local copy of a task structure. The calling program should be able to dereference the returned pointer (with appropriate cast) to access the value in the field of the local copy.  When the value of <tt>op</tt> is <tt>LOCATE</tt>, the string parameter <tt>parm</tt> specifies the character representation of a numeric task identifier <em>and</em> the string name of a field in a struct (<tt>pid</tt>, <tt>paged_start</tt>, <tt>paged_end</tt>, <tt>pinned_start</tt>, <tt>pinned_end</tt>, <tt>inode_start</tt>, <tt>inode_end</tt>).  struct fields that provide pointer linkages among the structures (<tt>vm_ptr</tt>, <tt>fs_ptr</tt>, <tt>paged_ptr</tt>, and <tt>pinned_ptr</tt>) should not be "located".</p>
+
+<pre>
+For example the call
+ret = task_store(LOCATE, "100 inode_start", NULL)
+</pre>
+
+<p>
+should return a pointer to the <tt>inode_start</tt> field in the <tt>FS</tt> struct for the task structure previously stored with the numeric identifier 100.  If any error is encountered during the call, the NULL value should be returned.  You can assume that parameters encoded in <tt>parm</tt> are separated by a space (by the character ' ') and that <tt>parm</tt> is a C null-terminated string.</p>
+
+
+<p>
+If the value of the op parameter is <tt>INIT</tt>, then any persistent data structures and variables used by <tt>task_store</tt> should be initialized. 
+This operation can return <tt>(void *) 1</tt> on success, and NULL on failure.  You can assume that the first call to <tt>task_store</tt> in any program will be an <tt>INIT</tt> operation. <tt>INIT</tt> should only be called once,
+and any calls to <tt>INIT</tt> after the first one should return an error.</p>
+
+<h2>Program Structure</h2>
+
+<p>
+You are to write a function task_store as a separately compiled function in a file you must name task_store.c. We will provide you with a header file task.h that contains the type definitions listed above that you can include in your task_store.c file. You should test your implementation by writing a separate main program (in a separate file) that calls your task_store implementation. (This is how we will test your implementation.) To test your implementation, note that your main program will have to create a bunch of dummy task structures. To get you started we will provide you with a template for your main program called store_test.c that you can (and should!) expand and customize.   </p>
+<!--The files task.h and store_test.c can be found on classroom.cs.unc.edu at /home/smithfd/530H/f17/source-->
+
+To compile and test your program use the provided Makefile:
+<pre><kbd>make</kbd></pre>
+
+
+<!--
+The first command will generate an object file task_store.o. The second command creates an executable file called task_store. (Note that you need only execute the first command whenever the text of task_store.c changes. 
+-->
+<p>
+In addition to the C elements mentioned above, you should review the man pages for C library functions that you will likely want to use including malloc, memcpy, atoi, sscanf, and string functions such as strcmp, strstr, etc., and the C language sizeof operation.</p>
+<p>
+Your code should be carefully commented, especially with file and function/block level comments and descriptions for all internal data structures.
+</p>
+
+
+<div class="required">
+<p><span class="header">Exercise 2. (10 points)</span>
+
+Implement the <tt>task_store</tt> function, as described above.  
+You will also need to implement in <tt>store_test.c</tt> a main routine that
+creates a bunch of dummy inputs and tests the correctness of your <tt>task_store</tt> function.
+You should write at least 3 solid test cases, ideally more, and your code should be
+clean and well-commented.
+</p>
+</div>
+
+<h3>Hand-In Procedure</h3>
+
+<p>Type <kbd>make handin</kbd> in the <tt>lab</tt> directory.
+You may submit more than once; if you do this, the most recent submission will be graded.
+The way submission works is basically that you create a tag in git, which is then pushed to github.
+If you look at your lab page on github, you will see a pulldown list with "Branch: master".  If you drop this
+list down, you will see an option to view tags.  If you choose the tag <tt>handin</tt>, you will be able to view your submitted code
+and confirm that it is correct.</p>
+
+<!--
+<p>
+For 
+all  programming
+assignments  you  will  "turn  in"  your  program  for  grading  by  placing  it  in  a  special 
+directory   on   a   Department   of   Computer   Science   Linux   machine   and   sending   mail   to   the 
+TA alias
+(comp530ta-f18 at cs dot unc dot edu). To ensure that we
+can grade your assignments in an efficient and timely fashion, 
+please follow the following guidelines 
+precisely. Failure to do so will potentially result in your assignment receiving a 
+failing score for this assignment. 
+</p>
+
+<p>
+Log  on  to  a  CS  Department  Linux  machine.  (Any  CS  machine  will  work,  however  the  machines 
+<tt>classroom.cs.unc.edu</tt>
+(primary) and 
+<tt>snapper.cs.unc.edu</tt>
+(secondary) have been specifically dedicated 
+for use by undergraduates.)
+</p>
+
+<p>
+In  your 
+Linux
+home  directory,  create  the  directory  structure with the following command:
+<pre>mkdir -p comp530/submissions</pre>  (That  is,  create 
+the  directory 
+<kbd>comp530</kbd>
+in  your  home  directory  and  inside  this  directory,  create  the  directory 
+<kbd>submissions</kbd>.)
+</p>
+
+<p>
+To  allow  the  instructors  to  access  the  directory  while  restricting  access to your solution by other students,  execute  the 
+following commands:
+<pre>
+fs sa ~/comp530/submissions system:anyuser none 
+fs sa ~/comp530/submissions porter read 
+fs sa ~/comp530/submissions sytang read 
+fs sa ~/comp530/submissions rohan read 
+</pre>
+All  subsequent  subdirectories  you  create  should  inherit  these  permissions,  however,  to  be  safe  you 
+should explicitly check that this is the case. If you enter the command: 
+<pre>
+fs la ~/comp530/submissions/x
+</pre>
+(where 
+x is the name of any subdirectory you might create) you should see something like below, assuming your userid is <kbd>massalin</kbd>:
+<pre>
+Access list for /home/massalin/comp530/submissions/x is
+Normal rights:
+   system:administrators rlidwka
+   massalin rlidwka
+   porter rl
+   sytang rl
+   rohan rl
+</pre>
+ If  you  see  a  line  for  any  other  user  or  a  line  of  the  form 
+<kbd>system:anyuser  rl</kbd>  then  something  is  wrong  and  you  should  contact  either  the 
+TA
+or  the 
+instructor immediately. 
+</p>
+
+<p>
+<b>Important note</b>: You must execute the commands  above
+before
+proceeding to the next step!</p>
+
+<p>
+For  each  assignment  you  will  create  a  subdirectory  with  a  name  specified  in  the  assignment.  You 
+must  name  your  subdirectory  and  your  program 
+exactly
+as  specified  in  the  assignment.  For  this 
+assignment you should name your final program "warmup.c" and store
+it in a directory named <kbd>lab0</kbd>
+(inside  your 
+<kbd>~/comp530/submissions</kbd> directory).  Note  that  Linux  file  names  are  case  sensitive  and 
+hence case matters!
+</p>
+
+<p>
+When  you  have  completed  your  assignment  you  should  put  your  program  and  any  other  necessary 
+parts (header files, etc.) in the specified subdirectory and send mail to the 
+TA (comp530ta-f18 at cs dot unc dot edu),
+indicating that the program is ready for grading. 
+Be sure to include "COMP 530" in the subject line.
+In this email, indicate if you worked alone or with a partner (and both team members' names and CS login names, as many of you have emails different from your CS login);
+be sure to cc your partner on this email.
+If you used any late hours, please also indicate both how many late hours you used
+on this assignment, and in total, so that we can agree.</p>
+
+<p>After you send this email, do not change any of your files for this assignment 
+after  sending  this  mail (unless you are re-turning in late, as prescribed by the lateness policy).!
+If  the  timestamps  on  the  files  change  you  wi
+ll  be  penalized  for  turning  in  a 
+late assignment. If your program has a timestamp after the due date it will be considered 
+late. If you wish to keep fiddling with your program after you submit it, you should make a copy of 
+your program and work 
+on the copy and should not modify the original.
+</p>
+-->
+
+<p>
+All  programs  will  be  tested  on 
+<tt>walter.cs.unc.edu</tt>.  All  programs,  unless  otherwise  specified, 
+should  be  written  to  execute  in  the  current  working  directory.  Your  correctness  grade  will  be  based 
+solely  on  your  program's  performance  on 
+<tt>walter.cs.unc.edu</tt>.  Make  sure  your  programs  work  on 
+<tt>walter</tt>!
+</p>
+
+<p>
+Generally,  unless  the  homework  assignment  specifies  otherwise, 
+you  should  compile  your  program using the provided Makefile (e.g., by just typing <kbd>make</kbd> on the console).
+Do not add any special command line arguments ("flags") or compiler options to the Makefile. </p>
+
+<p>
+The program should be neatly formatted (i.e., easy to read) and well-documented. In general, 75% of 
+your  grade  for  a  program  will  be  for  correctness,  25%  for  "programming  style"  (appropriate  use  of 
+language  features [constants,  loops,  conditionals,  etc.],  including  variable/procedure/class  names), 
+and  documentation  (descriptions  of  functions,  general  comments [problem  description,  solution 
+approach], use of invariants, pre-and post conditions where appropriate).
+<b>For  this  first  assignment,  correctness  and  programming  style/documentation  will  each  count  for  50%  of  your 
+grade. </b>
+</p>
+
+<p>
+Make sure you put your name(s) in a header comment in every file you submit. </p>
+
+
+
+
+
+<p>
+<b>This completes the lab.</b>
+</p>
+
+<hr />
+<p class="lastupdated">Last updated: 2018-09-06 09:24:06 -0400
+ [<a href="http://validator.w3.org/check?uri=referer">validate xhtml</a>]</p>
+</body>
+</html>

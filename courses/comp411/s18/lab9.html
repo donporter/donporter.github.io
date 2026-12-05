@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html 
+ PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+ "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>COMP 411: Lab 9: Logical Shifts</title>
+<link rel="stylesheet" type="text/css" href="style.css" />
+<meta http-equiv="Content-Script-Type" content="text/javascript" />
+<script type="text/javascript" src="/util.js">
+</script>
+</head>
+<body>
+<h1>COMP 411: Lab 9: Logical Shifts</h1>
+<div id="topnavbar">
+<ul class="topnavlist">
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Schedule</a></li>
+<li><a href="policies.html">Syllabus</a></li>
+<!--<li><a href="tentativeschedule.html">Tentative schedule</a></li>-->
+<li><a href="labs.html">Labs</a></li>
+<li><a href="reference.html">Reference</a></li>
+<li><a href="announcements.html">Announcements</a></li>
+<li><a href="mailing.html">Mailing List</a></li>
+</ul>
+</div>
+
+<script type="text/javascript" src="labs.js"></script>
+<script src="https://cdn.mathjax.org/mathjax/latest/MathJax.js?config=AM_HTMLorMML"></script>
+
+<p>
+<b>
+Due Wednesday, March 28, 2018, 11:59 PM
+</b>
+</p>
+
+<p>This assignment consists of two exercises, both of which provide practice in logical and shift operations.  The first exercise converts decimal numbers read from the input into binary numbers.  The second exercise implements a pseudo-random number generator using the well-known linear feedback shift register (LFSR) method.</p>
+
+<hr size="2" width="100%" align="center">
+
+<h2>Exercise 1:  Printing numbers in binary</h2>
+
+<p>In this exercise, you are to write a program that reads a sequence of decimal numbers on the standard input (one per line), and prints the 16-bit binary representation of each number (one per line), until a 0 is read on the input.  The numbers entered may be positive or negative, but you can assume they will be within the range of 16-bit binary numbers (-2^15 to 2^15-1).  For example, if the input consists of:</p>
+
+<pre>
+1
+8
+31
+-1
+0
+</pre>
+
+<p>Then, the following output is produced:</p>
+
+<pre>
+0000000000000001
+0000000000001000
+0000000000011111
+1111111111111111
+0000000000000000
+</pre>
+
+<p> Name the file with your C code <samp>ex1.c</samp>.  Test it using your own inputs, and also the sample inputs provided.</p>
+
+
+<p> Once your C code is working correctly, write the equivalent MIPS assembly program.  Name it <samp>ex1.asm</samp>.  Test it similarly.</p>
+
+<p>Note: Integer values within the C and MIPS programs are already internally represented in binary form.  For this exercise, you simply need to examine the appropriate bits using <strong>only logical and shift operations!</strong>  That is, no division or multiplication or power operations are needed.  Shift and AND operations are all you need to generate the binary representation of an integer.  Carefully study, in particular, <samp>srl</samp>, <samp>srlv</samp>, and <samp>andi</samp> instructions before proceeding.</p>
+
+
+
+<h2>Exercise 2:  Pseudo-random number generator</h2>
+
+<p> In this exercise, you are to write a pseudo-random number generator (PRNG) using the classic linear feedback shift-register (LFSR) technique (see <a href="https://en.wikipedia.org/wiki/Linear-feedback_shift_register" target="_blank">Wikipedia article</a>).</p>
+
+<p>We will focus on random numbers in the range 1 to 31 only.  Given a starting value (sometimes called the "seed") in the range 1..31, the algorithm generates a succession of random numbers in that range, going through all the 31 values, until the starting value is reached again, at which time the program terminates.</p>
+
+<p>The algorithm works as follows.  Suppose the current random number is <em>R</em>.  Let us represent its binary form using 5 bits, as <em>R<sub>4</sub>R<sub>3</sub>R<sub>2</sub>R<sub>1</sub>R<sub>0</sub></em>.  The next random number in the sequence is produced by shifting <em>R</em> to the left by one bit position, and inserting a new bit <em>B</em> into the LSB position.  The value of <em>B</em> is given by the XOR of <em>R<sub>4</sub></em> and <em>R<sub>2</sub></em>.</p>
+
+<p>That is:</p>
+
+<p><em>B = R<sub>4</sub> XOR R<sub>2</sub></em><br>
+  next <em>R = R<sub>3</sub>R<sub>2</sub>R<sub>1</sub>R<sub>0</sub>B</em></p>
+
+<p>A C language implementation of the PRNG is provided (<a href="lab9/ex2.c" target="_blank">ex2.c</a>).  Your task is to write an equivalent MIPS program.  Name it <samp>ex2.asm</samp>.  Test it by giving it different starting numbers; each time, the output should be a permutation of the numbers 1 to 31, each appearing only once, until the starting number is reached again.  You can also test it using the sample input/output files provided.</p>
+
+
+<hr size="2" width="100%" align="center">
+
+<h2>Test Inputs, Due Date and Submission Procedure</h2>
+
+<p>Sample inputs and corresponding outputs are provided under <samp>/home/porter/comp411/samples/lab9</samp>.  You should try running your program on the sample input files provided, and make sure the program's output is <strong>identical</strong> to that in the sample output files.
+
+<p>Your assignment must be submitted electronically by <strong>11:59pm on Wednesday, March 28</strong>.</p>
+
+<p>First copy the files <samp>ex1.c, ex1.asm</samp> and <samp>ex2.asm</samp> to the CS Dept server (<samp>classroom.cs.unc.edu</samp>) under the appropriate folder in your home directory (e.g., <samp>comp411lab/lab9</samp>).  Then, run the submit script:
+
+<pre>
+ % /home/porter/comp411/bin/comp411start
+ % cd ~/comp411lab/lab9
+ % selfchecklab9
+ % submitlab9</pre>
+
+
+<p>In case of any problems, please contact the instructor or the TAs.</p>
+
+
+<hr>
+<address> 20 March 2018, Montek Singh, montek@cs.unc.edu </address>
+
+<hr />
+<p class="lastupdated">Last updated: 2018-03-22 20:14:23 -0400
+ [<a href="http://validator.w3.org/check?uri=referer">validate xhtml</a>]</p>
+</body>
+</html>

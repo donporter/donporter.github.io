@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"
+  xmlns:content="http://purl.org/rss/1.0/modules/content/"
+  xmlns:dc="http://purl.org/dc/elements/1.1/"
+  xmlns:trackback="http://madskills.com/public/xml/rss/module/trackback/"
+  xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
+  <channel>
+    <title>CSE506 Announcements</title>
+    <link>http://www.cs.stonybrook.edu/~porter/cse506/f16</link>
+    <description>Announcements feed for the CSE 506 Operating Systems course</description>
+    <item>
+      <title>Lab 6 posted.</title>
+      <link>http://www.cs.stonybrook.edu/~porter/cse506/f16/announcements.html</link>
+      <pubDate>Sun, 24 Apr 2016 00:00:00 -0400</pubDate>
+      <dc:date>2016-04-24T00:00:00-04:00</dc:date>
+    </item>
+    <item>
+      <title>Lab 5 posted.</title>
+      <link>http://www.cs.stonybrook.edu/~porter/cse506/f16/announcements.html</link>
+      <pubDate>Fri, 19 Feb 2016 00:00:00 -0500</pubDate>
+      <dc:date>2016-02-19T00:00:00-05:00</dc:date>
+    </item>
+    <item>
+      <title>Labs 1--4 posted.</title>
+      <link>http://www.cs.stonybrook.edu/~porter/cse506/f16/announcements.html</link>
+      <pubDate>Sun, 31 Jan 2016 00:00:00 -0500</pubDate>
+      <dc:date>2016-01-31T00:00:00-05:00</dc:date>
+    </item>
+    <item>
+      <title>Initial syllabus and tentative schedule posted</title>
+      <link>http://www.cs.stonybrook.edu/~porter/cse506/f16/announcements.html</link>
+      <pubDate>Sat, 16 Jan 2016 00:00:00 -0500</pubDate>
+      <dc:date>2016-01-16T00:00:00-05:00</dc:date>
+    </item>
+  </channel>
+</rss>

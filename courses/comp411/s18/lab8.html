@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html 
+ PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+ "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>COMP 411: Lab 8: String Processing, Procedure Calls and Recursion in Assembly</title>
+<link rel="stylesheet" type="text/css" href="style.css" />
+<meta http-equiv="Content-Script-Type" content="text/javascript" />
+<script type="text/javascript" src="/util.js">
+</script>
+</head>
+<body>
+<h1>COMP 411: Lab 8: String Processing, Procedure Calls and Recursion in Assembly</h1>
+<div id="topnavbar">
+<ul class="topnavlist">
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Schedule</a></li>
+<li><a href="policies.html">Syllabus</a></li>
+<!--<li><a href="tentativeschedule.html">Tentative schedule</a></li>-->
+<li><a href="labs.html">Labs</a></li>
+<li><a href="reference.html">Reference</a></li>
+<li><a href="announcements.html">Announcements</a></li>
+<li><a href="mailing.html">Mailing List</a></li>
+</ul>
+</div>
+
+<script type="text/javascript" src="labs.js"></script>
+<script src="https://cdn.mathjax.org/mathjax/latest/MathJax.js?config=AM_HTMLorMML"></script>
+
+<p>
+<b>
+Due Wednesday, March 21, 2018, 11:59 PM
+</b>
+</p>
+<h2>Exercise 1:  Parsing an ASCII Hexadecimal string to binary number</h2>
+
+<p> Write a function <samp>h_to_i</samp> that converts a string of ASCII hexits (hexadecimal digits) into a 32-bit integer.  The function will receive as an argument the starting address of the string (excluding the customary "0x") and must return a 32-bit integer containing the integer value of the string.  Assume that the string is an ASCIIZ string, i.e., ends with the null character (ASCII code 0).  You don't need to check for errors in the string, i.e., you may assume the string contains only characters '0' through '9' and 'a' though 'f' (i.e., their corresponding ASCII codes), and will not represent a negative number or a non-decimal value or too large a number.  You can further assume only lowercase letters will be present.  For example, <samp>h_to_i</samp> called with the argument "dada" will return the integer 56026.
+
+<p>Starter files are provided:  <a href="lab8/ex1.c" target=_blank>ex1.c</a> and <a href="lab8/ex1.asm" target=_blank>ex1.asm</a>.</p>
+
+<p> First write a C program (<samp>ex1.c</samp>), where <samp>main()</samp> repeatedly reads a string from the input using <samp>fgets()</samp>, then calls <samp>h_to_i()</samp> with this string as an argument.  The function <samp>h_to_i()</samp> returns an integer, which <samp>main</samp> prints using <samp>printf("%d\n",...)</samp>.  The program should terminate when the integer read is 0.
+
+<ul>
+<li> The name and type declaration of the function you create must be:  <samp>int h_to_i(char* str)</samp>
+<li> You <i>cannot</i> use the built-in <samp>scanf("%x",...)</samp> function to read the integer from the input.  You must read it as a string using <samp>fgets()</samp>, and then parse it using your own <samp>h_to_i()</samp> function.
+<li> For the purpose of using <samp>fgets()</samp>, you may assume that the <i>input string will not be longer than 20 digits.</i>  For the purpose of parsing its value, you may assume that the final <i> numerical value will not be larger than what can fit in a 32-bit</i> <samp>int</samp> <i>variable.</i>
+<li> You <i>cannot</i> use the built-in <samp>atoi()</samp>, <samp>strtol()</samp>, and other functions that are part of the C library or other integer conversion libraries.  You must write your own function!
+<li> <strong>Hint:</strong> Your function should traverse the string one character at a time, from left to right, and construct the integer value using successive multiplications by 16 and additions, until the end of the string is reached.  For example, if the string is "123\n", you convert it to an integer as follows:  ((1 * 16) + 2) * 16 + 3 = 291, stopping when the newline is encountered.  The input will never contain strings that are overly long.
+<li> For printing the value read and parsed, you should use <samp>printf("%d\n",...)</samp>.
+</ul>
+
+<p> Next, write the equivalent MIPS assembly program (<samp>ex1.asm</samp>), that does the same.  That is, your <samp>main</samp> procedure must repeatedly read a string from the input using <samp>syscall 8</samp>, then call procedure <samp>h_to_i</samp> with the string just read as an argument.  The function <samp>h_to_i</samp> returns an integer, which <samp>main</samp> prints using <samp>syscall 1</samp>.  The program should terminate when the integer read is 0.
+
+<ul>
+<li> Tip:  Convert your C program line-by-line to its assembly equivalent.  Doing it any other way will take you much longer.</li>
+<li>Refer to the template provided on the website for simple programs with a main procedure and only <i>leaf procedures</i> (<a href="lab8/ex1.asm" target=_blank>ex1.asm</a>).</li>
+<li> You <i>cannot</i> use <samp>syscall 5</samp> to read an integer from the input.  You must read a string using <samp>syscall 8</samp> and parse it using your own function <samp>h_to_i</samp>.</li>
+<li><i>Note:</i> Reading the string one character-at-a-time (using <samp>syscall 12</samp>) does not work as you might expect when run using the command-line invocation of Mars (even if it works in the Mars graphical environment); that method only reads one character per line, discarding the remainder of the line.  So, please read the entire string using a single <samp>syscall 8</samp>.</li>
+<li>Follow the same method for converting the string to integer as you did for the C version.</li>
+<li> For printing the value read and parsed, you should use <samp>syscall 1</samp> to print the integer.</li>
+<li> Follow the procedure calling conventions:  the address of the string read by <samp>main</samp> must be passed to <samp>h_to_i</samp> as an argument in register $a0, and the resulting integer value must be returned in register $v0.</li>
+</ul>
+
+
+<p> Write and test your C code (<samp>ex1.c</samp>) first, then write and test your assembly code (<samp>ex1.asm</samp>) using your own inputs, as well as sample input files provided.  For this assignment, all your assembly code must be in the same file (<samp>ex1.asm</samp>), with the code for <samp>main</samp> at the top, and the code for <samp>h_to_i</samp> pasted below it.  We will learn how to work with multiple source files in the next lab assignment.
+
+
+<h2>Exercise 2:  Computing NchooseK of a number <em>iteratively</em></h2>
+
+<p> In this exercise, you are to write a <i>non-recursive</i> (i.e., simple iterative) implementation of a function <samp>NchooseK()</samp> that computes NchooseK of two input numbers <i>n</i> and <i>k</i> (i.e., the value of the binomial coefficient <sup><i>n</i></sup>C<sub><i>k</i></sub>).  You computed this in C recursively in Lab 3.</p>
+
+<p> Here, we will first compute this using an iterative method, using the <a href="https://en.wikipedia.org/wiki/Binomial_coefficient#Multiplicative_formula">Multiplicative Formula</a>:
+
+`((n), (k)) = prod_(i=1)^k (n+1-i)/i`
+
+<p> This function takes in two integers, each on a separate line, and will return an integer result.  You can assume that the function will be called only with an argument small enough so that the result does not overflow, i.e., fits within 32 bits.  <i>Please do not implement using recursion; that will be the topic of the next exercise!</i>
+
+<p>Starter files are provided:  <a href="lab8/ex2.c" target=_blank>ex2.c</a> and <a href="lab8/ex2.asm" target=_blank>ex2.asm</a>.</p>
+
+<p> First implement this function in C.  Keep in mind the following:
+
+<ul>
+<li> The function should have the following name and type:  <samp>int NchooseK(int n, int k)</samp>
+</ul>
+
+<p> Copy in your code from Exercise 1, so that you can use <samp>h_to_i</samp>.  Your program should do the following:
+
+<ul>
+<li> As before, <samp>main()</samp> procedure repeatedly reads a string from two lines of input.  This string will have one hexadecimal numbers per a line, or "0" on the first line to terminate the program.
+<li> The program will call your <samp>h_to_i()</samp> routine twice to convert each input string to an integer.
+<li> Then, <samp>main()</samp> calls <samp>NchooseK</samp> to compute the NchooseK these two numbers (where the first is n, and the second is k).
+<li> Finally, <samp>main()</samp> uses <samp>printf("%d\n",...)</samp> to print the result as an integer.
+<li> These steps are repeated until the first line has "0", read by main, and then the program terminates.
+</ul>
+
+
+<p> Name the file with your C code <samp>ex2.c</samp>.  Test it using your own inputs, and also the sample inputs provided.
+
+
+
+<p> Once your C code is working correctly, write the equivalent MIPS assembly program (<samp>ex2.asm</samp>), that does the same.  That is, your <samp>main</samp> procedure must repeatedly read a string from the input using <samp>syscall 8</samp>, then call procedure <samp>h_to_i</samp> to convert each input to an integer, then call <samp>NchooseK</samp> to compute NchooseK, and finally use <samp>syscall 1</samp> to print the result.  The program should terminate when the first integer read is "0".
+
+<ul>
+<li> Tip:  Convert your C program line-by-line to its assembly equivalent.  Doing it any other way will take you much longer.
+<li> Once again, refer to the procedure templates provided on the website, as an aid to developing your code (<a href="lab8/ex2.asm" target=_blank>ex2.asm</a>).  Your code will have one main procedure and two leaf procedures.</li>
+<li> Follow the procedure calling conventions:  arguments must be passed to <samp>h_to_i</samp> and <samp>NchooseK</samp> in register $a0, and results should be returned in register $v0.
+</ul>
+
+<p>Once again, all your assembly code must be within one file; name it <samp>ex2.asm</samp>, with the code for <samp>main</samp> on top.  Test it using your own inputs, and also the sample inputs provided.
+
+<hr size="2" width="100%" align="center">
+
+<h2>Exercise 3:  Computing NchooseK <i>recursively</i></h2>
+
+<h3>C version</h3>
+
+<p> In this exercise, you are to write a recursive implementation of <samp>NchooseK()</samp>, similar to lab 3.  You should use the following definition:
+
+<pre>
+        NchooseK(n, 0) = 1
+        NchooseK(n, n) = 1
+        NchooseK(n, k) = NchooseK(n-1, k-1) + NchooseK(n-1, k)
+</pre>
+
+<p> This function takes in two integers and will return an integer result.  All other assumptions Exercise 2 still hold, except that the implementation of the NchooseK function should be <strong><em>recursive.</em></strong>   <i>A non-recursive implementation of the function will receive zero credit.</i>
+
+<p> First implement this function in C (or copy your implementation from lab3).  Keep the rest of the program from Exercise 2 as is.  That is:
+
+<ul>
+<li> As in the previous exercise, the <samp>main()</samp> procedure repeatedly reads two lines of input, calls <samp>h_to_i()</samp> to convert both lines of hexadecimal inputs to integers, then calls <samp>NchooseK()</samp> to compute NchooseK, and finally uses <samp>printf("%d\n",...)</samp> to print the NchooseK value.  You can reuse the code for <samp>main()</samp> as well as <samp>h_to_i()</samp> from the previous exercise.  Only change the previous code for <samp>NchooseK</samp> with the new code to compute it recursively.
+<li> These steps are repeated until a 0 value is read by main as the first argument, and then the program terminates.
+</ul>
+
+<p> Name the file with your C code <samp>ex3.c</samp>.  Test it using your own inputs, and also the sample inputs provided.
+
+
+<h3>Assembly version</h3>
+
+<p> Once your C code is working correctly, write the equivalent MIPS assembly program (<samp>ex3.asm</samp>), that does the same.  Since you are now implementing a procedure that is recursive, you will need to appropriately manage the stack.  That is the main challenge of this exercise.</p>
+
+<p> <strong>Templates:</strong> Assembly coding templates have been provided for the main procedure (<a href="lab8/main_template4b.asm" target=_blank><samp>main_template4b.asm</samp></a>) and for other procedures (<a href="lab8/proc_template4b.asm" target=_blank><samp>proc_template4b.asm</samp></a>).  To simplify the assembly coding, these templates assume the following:  (i) no procedure call needs more than 4 arguments; (ii) any local variables are placed in registers and not created on the stack; (iii) no "temporary" registers need to be protected from a subsequent call to another procedure.  These templates correspond to <b><i>Example 4b</i></b> on Slide 37 of Lecture 9 (<i>Procedure and Stacks</i>).</p>
+
+<p>Assembly coding templates corresponding to <b><i>Example 5a</i></b> on Slide 38 of the lecture are also available (<a href="lab8/main_template5a.asm" target=_blank><samp>main_template5a.asm</samp></a> and <a href="lab8/proc_template5a.asm" target=_blank><samp>proc_template5a.asm</samp></a>)).  The only difference here is that these templates also allow you the ability to save "temporaries" on the stack when they need to be protected from subsequent procedure calls.</p>
+
+<p>Our recommendation is to construct your assembly code in such a manner that the simpler "4b" templates can be used.  In particular, if, say, <tt>proc1</tt> calls <tt>proc2</tt>, and <tt>proc1</tt> has some important values in temporary registers that it must protect from <tt>proc2</tt>, then <tt>proc1</tt> should copy these important values to "saved" registers (e.g., <tt>$s0</tt>, <tt>$s1</tt>, etc.), because it is guaranteed that these values will be the same upon return from <tt>proc2</tt>.  However, if you find the style of the "5a" templates more to your liking, you may cerainly use those.</p>
+
+<p><strong>Factorial Example:</strong> As an example of how to use these templates to write a recursive procedure, assembly code is provided for calculating factorial in a recursive fashion, using the "4b" templates.  Please carefully study the code for the <tt>main</tt> procedure (<a href="lab8/fact_main4b.asm" target=_blank><samp>fact_main4b.asm</samp></a>), as well as the recursive <tt>factorial</tt> procedure (<a href="lab8/fact_proc4b.asm" target=_blank><samp>fact_proc4b.asm</samp></a>).  The two procedures have been concatenated together into a single assembly file (<a href="lab8/fact4b.asm" target=_blank><samp>fact4b.asm</samp></a>); open this file in Mars and run it step-by-step to follow the execution of the recursive procedure.  Use these files as guidance to develop your code for this exercise.</p>
+
+<p>You may develop your code for each procedure in a separate file using the templates provided, but for this lab, all your final assembly code must be within one file; simply copy-and-paste your procedures below <tt>main</tt>.</p>
+
+<ul>
+<li>You can reuse the code for <samp>main()</samp> as well as <samp>h_to_i()</samp> from the previous exercise.  Only change the previous code for <samp>NchooseK</samp> with the new code to compute it recursively.</li>
+<li>Tip:  Convert your C program line-by-line to its assembly equivalent.  Doing it any other way will take you much longer.</li>
+<li> You <i>must</i> follow all of the procedure calling conventions discussed in class.  Specifically, arguments must be passed to <samp>h_to_i</samp> and <samp>NchooseK</samp> in register $a0, and results should be returned in register $v0.
+<li> You have a lot of leeway in choosing the registers used by your procedures but you <i>must</i> follow the caller/callee save-restore conventions for these registers.  Even if your code works, you will lose points if you do not follow the calling conventions.
+<li>In particular, <tt>$ra</tt>, <tt>$fp</tt>, and any saved registers (<tt>$s0-$s7</tt>) must be saved/restored according to conventions exactly as discussed in class.</li>
+<li>More discussion of procedure calling conventions and stack management, including more assembly coding templates, is available in the lecture slides.</li>
+</ul>
+
+<p>Name the file with all of your assembly code <samp>ex3.asm</samp>.  Test it using your own inputs, and also the sample inputs provided.</p>
+
+<hr size="2" width="100%" align="center">
+
+<h2>Test Inputs, Due Date and Submission Procedure</h2>
+
+<p>Sample inputs and corresponding outputs are provided under <samp>/home/porter/comp411/samples/lab8</samp>.  You should try running your program on the sample input files provided, and make sure the program's output is <strong>identical</strong> to that in the sample output files.
+
+<p>Your assignment must be submitted electronically by <strong>11:59pm on Wednesday, March 21</strong>.</p>
+
+<p>First copy the files <samp>ex1.c, ex1.asm, ex2.c, ex2.asm, ex3.c</samp> and <samp>ex3.asm</samp> to the CS Dept server (<samp>classroom.cs.unc.edu</samp>) under the appropriate folder in your home directory (e.g., <samp>comp411lab/lab8</samp>).  Then, run the self-checking and submit scripts:
+
+<p class="command">
+ % cd ~/comp411lab/lab8<br>
+ % /home/porter/comp411/bin/selfchecklab8<br>
+ % /home/porter/comp411/bin/submitlab8</p>
+
+
+<p>In case of any problems, please contact the instructor or the TAs.</p>
+
+
+<p>
+<p>
+
+<p>
+<p>
+<hr>
+<address> 3 November 2017, Montek Singh, montek@cs.unc.edu </address>
+<address> 26 February 2018, Don Porter, porter@cs.unc.edu </address>
+<address> 2 March 2018, Montek Singh, montek@cs.unc.edu </address>
+
+<hr />
+<p class="lastupdated">Last updated: 2018-03-03 19:26:46 -0500
+ [<a href="http://validator.w3.org/check?uri=referer">validate xhtml</a>]</p>
+</body>
+</html>

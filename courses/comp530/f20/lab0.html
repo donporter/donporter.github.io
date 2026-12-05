@@ -1,0 +1,612 @@
+
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html 
+ PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+ "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>COMP 530: Lab 0: C Refresher</title>
+<link rel="stylesheet" type="text/css" href="style.css" />
+<meta http-equiv="Content-Script-Type" content="text/javascript" />
+<script type="text/javascript" src="/util.js">
+</script>
+</head>
+<body>
+<h1>COMP 530: Lab 0: C Refresher</h1>
+<div id="topnavbar">
+<ul class="topnavlist">
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Schedule</a></li>
+<li><a href="policies.html">Syllabus</a></li>
+<!--<li><a href="tentativeschedule.html">Tentative schedule</a></li>-->
+<li><a href="labs.html">Labs</a></li>
+<li><a href="tools.html">Tools</a></li>
+<li><a href="reference.html">Reference</a></li>
+<li><a href="announcements.html">Announcements</a></li>
+<li><a href="mailing.html">Mailing List</a></li>
+</ul>
+</div>
+
+<script type="text/javascript" src="labs.js"></script>
+
+<p>
+<b>Due 11:59 PM, Wednesday, September 16, 2020</b>
+</p>
+
+<h2>Introduction</h2>
+<p>
+This lab will be a refresher on C programming on Linux,
+and will serve as a building block for the larger, shell assignment you will do in Lab 1.
+warm-up for more intensive programming assignments this semester.
+You may complete these assignments on the machine of your choice, but are expected to confirm that they
+work on a department Linux machine (see <a href="#system">below</a>).
+</p>
+
+<h3>Github classroom</h3>
+
+<p>
+The files you will need for this and subsequent lab assignments in this
+course are distributed using the <a href="http://git-scm.com/">Git</a>
+version control system.
+</p>
+
+<p>This semester, we will use github classroom to hand-out and submit assignment.
+This means you will need to create an account at <a href="https://github.com">github.com</a> (if you don't have one already).
+When you click the link below to accept the started code, it will ask you to link your github account to the class roster.
+If you have issues, send your github user ID to the instructor.
+If you create a new account you will need to verify your email address.
+Once you are invited to join the class, you will need to authorize github classroom to access your account.
+</p>
+
+<h3>Getting familiar with git</h3>
+
+<p>
+Git is a powerful, but tricky, version control system.
+We highly recommend taking time to understand git so that you will be comfortable using it during the
+labs.
+We recommend the following resources to learn more about git:
+<ol>
+<li> <a href="http://www.sbf5.com/~cduan/technical/git/">Understanding git conceptually</a>
+This is a MUST READ if you want to work on git smoothly. (You may
+skip the last part: Rebasing, for now)</li>
+<li> <a href="http://try.github.com/levels/1/challenges/1">Quick 15-20 mins online exercise to get to know git.</a></li>
+<li> <a href="http://www.kernel.org/pub/software/scm/git/docs/user-manual.html">Git
+user's manual</a></li>
+<li> If you are already familiar with other version control
+systems, you may find this
+<a href="http://eagain.net/articles/git-for-computer-scientists/">CS-oriented
+overview of Git</a> useful.</li>
+</ol>
+</p>
+
+
+<h3>Working in a group</h3>
+
+<p>You may complete this assignment alone or with as many teammates as you like,
+per the <a href="policies.html#grading-labs">course collaboration policy</a>.
+However, you are expected to understand all components of the work that is handed in,
+and you may find it useful to (re-)work any portions independently that a teammate completes on your behalf.
+Moreover, this assignment will also help you warm up on C programming, and is an important building block for future labs.
+</p>
+
+<p>Because this code is extended in Lab 1, you are expected to work in the same teams
+for Lab 1, except in extenuating circumstances.  In the event you cannot continue with the same team,
+please reach out to the course instructor.
+For labs 2 and following, you are free to switch teams as you please.
+</p>
+
+<p>Once you join the group, you will be asked to create a team, or join a team in github.  Once a team is created, you can add members to your team.
+</p>
+
+<h3>Getting the starter code </h3>
+
+<p>You will need to click on <a href="https://classroom.github.com/g/AAjIahaI"">this link</a>
+to create a private repository for your
+code.</p>
+
+<p>Once you have a repository, you will need to clone your private repository (see the URL under the green "Clone or Download" button, after selecting "Use SSH".  For instance, if your private repo is called thsh-team-don:</p>
+
+<pre>
+git clone git@github.com:comp530-f20/thsh-team-don.git
+</pre>
+
+
+<h2><a id="system">System for this course</a></h2>
+
+<p>For COMP 530, we will be using <tt>comp530fa20.cs.unc.edu</tt>, which you can access via ssh.
+You will use your ONYEN and password to access this system; this machine does not require a CS department
+account.
+This system has all needed software for these labs.
+In the event of any grading issues, we will grade your assignments on comp530fa20, or an identical system.
+So please test your code on this system.  <b>We will not give partial credit for assignments that
+work on a different system, but do not work on comp530fa20</b>.
+</p>
+
+<p>
+You are also welcome to install the needed software on your own laptop.
+The course staff is not available to help you debug your personal
+laptop configuration.  If you do this, you should still check that your code
+works on comp530fa20.
+</p>
+
+
+<h2>Pointer Refresher</h3>
+<p>
+One of the hardest parts of moving from programming in a higher-level
+language, like Java, to C is dealing with pointers.  We will
+start with a few ungraded, but highly recommended,
+exercises to refresh your understanding of pointers.
+</p>
+
+<div class="required">
+<p><span class="header">Exercise 0.</span>
+
+	Read about programming with pointers in C.  The best reference
+	for the C language is <i>The C Programming Language</i>
+	by Brian Kernighan and Dennis Ritchie (known as 'K&amp;R').
+	We recommend that students
+	purchase this book (here is an
+	<a href="http://www.amazon.com/C-Programming-Language-2nd/dp/0131103628/sr=8-1/qid=1157812738/ref=pd_bbs_1/104-1502762-1803102?ie=UTF8&amp;s=books">
+	Amazon Link</a>).
+	There is a copy on reserve in the library.
+	</p>
+	<p>
+	Read 5.1 (Pointers and Addresses) through 5.5 (Character Pointers
+	and Functions) in K&amp;R.  Then download the code for
+	<a href="pointers.c">pointers.c</a>, run it, and make sure you
+	understand where all of the printed values come from.  In particular,
+	make sure you understand where the pointer addresses in lines 1 and
+	6 come from, how all the values in lines 2 through 4 get there, and
+	why the values printed in line 5 are seemingly corrupted.
+	</p>
+
+	<p> There are other references on pointers in C, though not
+	as strongly recommended.
+	<a href="ref/pointers.pdf">A tutorial by Ted Jensen</a>
+	that cites K&amp;R heavily is available in the course readings.
+	</p>
+
+	<p>We also recommend reading the <a
+	href="https://blogs.oracle.com/ksplice/entry/the_ksplice_pointer_challenge">Ksplice
+	pointer challenge</a> as a way to test that you understand how
+	pointer arithmetic and arrays work in C.  </p>
+
+	<p>
+	<i>Warning:</i>
+	Unless you are already thoroughly versed in C,
+	do not skip or even skim this reading exercise.
+	If you do not really understand pointers in C,
+	you will suffer untold pain and misery in subsequent labs,
+	and then eventually come to understand them the hard way.
+	Trust us; you don't want to find out what "the hard way" is.
+	</p>
+</div>
+
+<h2>Shell Overview</h2>
+
+<p>To become familiar with low-level Unix/POSIX system calls related to process
+and job control, file access, IPC (pipes and redirection).  In Lab 1, you will write a
+mini-shell with basic operations (a small subset of Bash's functionality).</p>
+
+<p>In this lab (Lab 0), we will implement the necessary parsing components
+for this shell.  In Lab 1, you will actually implement process and job control.
+But for now, we will just implement building blocks for the shell.
+</p>
+
+<p>This shell will be called thsh, or Tar Hells SHell.</p>
+
+<h3>Helpful and allowed interfaces</h3>
+
+<p>You are welcome to use any standard C version, including C99 or C11, as well as K&R, ANSI, or ISO C.</p>
+
+<p>
+Don't spend time writing a full parser in yacc/lex: use plain str*
+functions to do your work, such as strtok(3).  You may use any system call
+(section 2 of the man pages) or library call (section 3 of the man pages)
+for this assignment, other than system(3).
+</p>
+
+
+<h2>Finding programs</h2>
+
+<p>Shells provide a nicer command-line environment by automatically searching
+common locations for commands.  For instance, a user may type <kbd>ls</kbd>,
+and the shell will automatically figure out that the binary is actually located at
+<kbd>/bin/ls</kbd>.  On Linux, the paths to automatically search
+is stored in the environment variable <kbd>PATH</kbd>.</p>
+
+<p>You can inspect your environment variables using the <kbd>printenv</kbd> command:</p>
+<pre>
+$ printenv
+TERM=xterm
+SHELL=/bin/bash
+PATH=/usr/lib/lightdm/lightdm:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/home/porter/bin
+...
+</pre>
+
+<p>In the case of <kbd>ls</kbd>, the shell should try each of the
+colon-delimited values in the PATH list as a prefix to find the command, e.g,: <kbd>ls</kbd> should be checked as <kbd>/usr/lib/lightdm/lightdm/ls</kbd>,
+<kbd>/usr/local/sbin/ls</kbd>, <kbd>/usr/sbin/ls</kbd>, <kbd>/usr/bin/ls</kbd>, <kbd>/sbin/ls</kbd>,
+<kbd>/bin/ls</kbd>, <kbd>/usr/games/ls</kbd>, and <kbd>/hom/porter/bin/ls</kbd>.
+</p>
+
+<p>
+In general, environment variables are passed from the parent through the <kbd>envp</kbd>
+argument to <kbd>main()</kbd>.  </p>
+
+<div class="required">
+<p><span class="header">Exercise 1.</span> (2 points) Complete the <tt>init_path()</tt> function in <tt>jobs.c</tt>.</p>
+
+<p>Implement code to parse the PATH environment variable and populate a table of path prefixes,
+which your shell will later use to search for binaries.  Complete the starter code for <tt>init_path</tt>
+that you have been given in the file <tt>jobs.c</tt>.
+Each entry in the table should correspond to one path prefix.
+You have also been given a test harness in <tt>test_env.c</tt>.
+This test harness just prints the parsed table in a standard manner, which the grading script can check.
+<b>Do not change the test harness code.</b></pp>
+
+<p>Note that you can test different PATH values on the command line using the following syntax, and with the expected output below:</p>
+
+<pre>
+$ PATH=/foo:/bar ./test_env
+===== Begin Path Table =====
+Prefix  0: [/foo]
+Prefix  1: [/bar]
+===== End Path Table =====
+</pre>
+
+<p>Be sure to handle an empty PATH correctly, as well as to remove trailing slashes.
+It is not necessary to validate whether each entry in PATH actually exists or not; we will do this in Lab 1.
+</p>
+
+</div>
+
+<div class="challenge">
+<p><span class="header">Challenge!</span>  (1 bonus point)
+Add support for a "NULL" entry in the PATH environment variable, i.e., two colons with nothing between them.
+For example: <kbd>PATH=/bin:/sbin::/usr/bin</kbd>.  In this example,
+the third entry should be converted to the current working directory --- "./" would suffice.
+</p>
+<p>Note that strtok cannot handle this case.  Also, the autograder does not expect you to handle this case.</p>
+</div>
+
+
+<h2>Command-Line Parsing</h2>
+
+<p>
+The main part of the assignment will be to complete a C function
+that parses a stream of characters
+characters from standard input (i.e., the keyboard).
+Specifically, you will be parsing shell syntax, including
+pipes and input/output redirection.
+For now, you will complete helper functions and just use a provided test-harness;
+you will use your implementation of this function in Lab 1 to complete a working shell.
+</p>
+
+<p>For simple commands, the syntax is simple: one or more whitespace characters separates
+tokens in the input.  The parser's job is to identify the start of each token,
+and return an array of pointers to the start of these tokens.
+Things are slightly more complicated with special characters and pipelines, which we will explain shortly.
+</p>
+
+<p>For instance, the command <kbd>ls -l<kbd> should have two tokens: <kbd>ls</kbd> and <kbd>-l</kbd>.
+</p>
+
+<p>In this exercise, you will complete the implementation of <tt>parse_line</tt> in <tt>parse.c</tt>.
+The output will be a two-dimensional array of commands and tokens.
+The first level of the array will be pipeline stages, which we will explain next.
+For simple commands, there will be one valid entry (entry zero), and the second entry in the returned array reference
+will be NULL.
+Within each top-level entry, is an array of pointers to each token in the output.
+Suppose the name of the return value is <tt>commands</tt>.  For an input like <kbd>ls -l</kbd>, commands should include:</p>
+
+<pre>
+commands[0] = ["ls", "-l", '\0']
+commands[1] = ['\0']
+</pre>
+
+<h2>Redirection Support</h2>
+
+<p>One of the most powerful features of a Unix-like shell is the ability to
+compose a series of simple applications into a more complex workflow.
+The key feature that enables this composition is output redirection.
+</p>
+
+<p>Redirection is accomplished by three special characters '&lt;', '&gt;', and '|'.
+These should appear <b>after</b> the command.
+You will need to add include logic in your parsing code that identifies these characters
+and handles them specially, rather than treating them an "normal" tokens.
+Note that you do not need to actually implement this redirection yet, you will only detect
+these special characters.
+</p>
+
+<p>The first two characters can direct input from a file into a program, and
+and output from a program, respectively.</p>
+
+<pre>
+[/home/porter] thsh> ls -l >newfile
+[/home/porter] thsh> cat &lt; newfile
+newfile
+thsh
+...
+</pre>
+
+<p>In the example above, the standard output of <kbd>ls -l</kbd> is
+directed to a file, named newfile.  If this file didn't exist previously, the shell
+created it.  Note that the <kbd>ls</kbd> program does not know it is writing to a file,
+and is not passed the string '>newfile' as an argument.
+Similarly, the contents of newfile are passed to the <kbd>cat</kbd> program
+as its standard input.
+</p>
+
+<p>In principle, you can redirect handles other than standard in and out; for this
+lab assignment, we will simplify this --- you need only implement support for redirecting
+standard in and standard out.</p>
+
+<p>Specifically, in <tt>parse_line</tt>, there are two arguments <tt>infile</tt> and <tt>outfile</tt>,
+that are pointers to a pointer to a character array.
+This style of using "double pointers" lets a function return more than one value.
+For instance, suppose one has a pointer to a string (<tt>tmp</tt>) that should be
+set as <tt>infile</tt>.  One can assign this as follows:
+
+<pre>
+	*infile = tmp;
+</pre>
+
+<p>From the caller's perspective, they can pass an initially NULL pointer
+to a function, which may be populated by a function.  For instance,
+in the <tt>parser_tester.c</tt> file:</p>
+
+<pre>
+    char *infile = NULL;
+    char *outfile = NULL;
+    ...
+    ret = parse_line(buf, length, parsed_commands, &infile, &outfile);
+    ...
+    if (infile) {
+      printf("Input redirection to file [%s]\n", infile);
+    }
+</pre>
+
+<p>In this example, after calling <tt>parse_line</tt> the value of
+<tt>infile</tt> <em>may</em> change to a pointer to a non-NULL string.
+The caller must check the value before using.</p>
+
+<p>Recall that in this lab, your job is only to identify and properly
+parse these special arguments that should go to the shell itself,
+and be hidden from the command binary.
+In Lab 1, you will actually implement redirection.
+For file indirection, just ensure that the <tt>infile</tt> and <tt>outfile</tt>
+parameters to <tt>parse_file</tt> are handled correctly, and that
+the redirection characters ("&lt;" and "&gt;") and file name are <b>NOT</b> included
+in the parsed command structure.  For instance, consider the following examples from the <tt>parser_tester</tt> utility provided in the starter code:</p>
+
+<pre>
+$ ./parser_tester
+ls -l > newfile
+Pipeline Stage 0: [ls] [-l]
+Output redirection to file [newfile]
+Command [ls] is not a built-in.
+cat < newfile
+Pipeline Stage 0: [cat] 
+Input redirection to file [newfile]
+Command [cat] is not a built-in.
+</pre>
+
+<h3>Pipelines</h3>
+
+<p>The final special character you will need to handle is the pipe ("|").
+The idea of a pipe is that one can specify a series of commands,
+such that the output of the first command is sent as input to the second
+command, the output of the second to the third, and so on.
+For example, one might list a directory, search for all file names
+that include the letter "d" using <tt>grep</tt>, and then count them
+using the word count (<tt>wc</tt>) utility:</p>
+
+<pre>
+ls | grep "d" | wc -l
+</pre>
+
+<p>The shell actually creates three child processes and connects their input and output handles
+appropriately.
+For now, your job is simply to parse this pattern correctly; you will implement pipes in Lab 1.</p>
+
+<p>Specifically, the output of <tt>parse_line</tt> is a two-dimensional array of commands and tokens.
+A line of input should render one top-level, or command, entry for each step in a "pipeline" as above.
+For instance, in the example above, if the returned structure is named <tt>commands</tt>, it should look like:</p>
+
+<pre>
+commands[0] = ["ls", '\0']
+commands[1] = ["grep", "\"d\"", '\0']
+commands[2] = ["wc", "-l", '\0']
+commands[3] = ['\0']
+</pre>
+
+<p>Note: When file redirection and pipelines are combined, you can assume that only the first stage
+will have input redirection, and only the last stage will have output redirection.
+For example:</p>
+
+<pre>
+grep "d" < in.txt | grep -v "html" | wc -l > out.txt
+</pre>
+
+<p>The semantics of input file redirection after the first stage, or output before the final stage
+are not defined and will not be tested.  For example, you need not handle cases like:</p>
+
+<pre>
+ls | grep -v "html" > foo.txt | wc -l
+grep "d" < in.txt | grep -v "html" < a.txt | wc -l
+</pre>
+
+<h3>Comments</h3>
+
+<p>Finally, you will need to handle comments in your parser.
+Specifically, a comment starts with a '#' character, and any text between a comment character
+and newline should be ignored.
+</p>
+
+<p>Hint: Note that these special characters are not sensitive to whitespace.
+No whitespace between a token and special character is allowed, as is a lot of whitespace.</p>
+
+<div class="required">
+<p><span class="header">Exercise 2.</span> (6 points) Complete the <tt>parse_line()</tt> function in <tt>parse.c</tt>,
+as described above.</p>
+
+<p>You can test this function using the <tt>parser_tester</tt> utility provided to you.
+Type sample inputs, and it will print the parsed commands in a standard format, which
+which the grading script can check.
+<b>Do not change the test harness code.</b>
+You may test any pattern of inputs you like at the command line, and use <kbd>Control+D</kbd>
+when you are finished to terminate the test program.
+</p>
+
+</div>
+
+
+<h3>Formal Grammar</h3>
+
+<p>Some students may find a formal grammar for the parsing of the shell helpful (similar to those given out in COMP 401, 431, and 522).
+If you do not, feel free to ignore this section. This is expressed in the Backus-Naur Form, and specifies what your shell should be able to parse (the user's line of input without the newline character '\n' is &lt;input&gt;):</p>
+
+
+<pre>
+&lt;input&gt; ::= &lt;command-list&gt; | &lt;background-command-list&gt;
+&lt;background-command-list&gt; ::= &lt;command-list&gt; &lt;nullspace&gt; &lt;bg&gt;
+&lt;bg&gt; ::= "&"
+&lt;command-list&gt; ::= &lt;command&gt; | &lt;piped-list-of-commands&gt;
+&lt;command&gt; ::= &lt;simple-command&gt; | &lt;compound-command&gt;
+&lt;piped-list-of-commands&gt; ::= &lt;command&gt; | &lt;command&gt; &lt;nullspace&gt; &lt;pipe&gt; &lt;piped-list-of-commands&gt;
+&lt;nullspace&gt; ::= "" | &lt;sp&gt;
+&lt;pipe&gt; ::= "|"
+&lt;sp&gt; ::= &lt;whitespace&gt; | &lt;whitespace&gt; &lt;sp&gt;
+&lt;whitespace&gt; ::= " " | "\t"
+&lt;simple-command&gt; ::= &lt;arg-list&gt;
+&lt;arg-list&gt; ::= &lt;word&gt; | &lt;word&gt; &lt;sp&gt; &lt;arg-list&gt;
+&lt;word&gt; ::= &lt;char&gt; | &lt;char&gt; &lt;word&gt;
+&lt;char&gt; ::= any character (ascii or unicode) that are not in the set {'|', ' ', '\t', '&lt;', '&gt;', '&'}
+&lt;compound-command&gt; ::= &lt;possible-io-list&gt; &lt;nullspace&gt; &lt;simple-command&gt; &lt;nullspace&gt; &lt;possible-io-list&gt;
+&lt;possible-io-list&gt; ::= "" | &lt;io-list&gt;
+&lt;io-list&gt; ::= &lt;io-op&gt; | &lt;io-op&gt; &lt;nullspace&gt; &lt;io-list&gt;
+&lt;io-op&gt; ::= &lt;input-redirection&gt; | &lt;output-redirection&gt;
+&lt;input-redirection&gt; ::= &lt;in&gt; &lt;nullspace&gt; &lt;word&gt;
+&lt;output-redirection&gt; ::= &lt;stdout&gt; | &lt;fd-out&gt;
+&lt;stdout&gt; ::= &lt;out&gt; &lt;nullspace&gt; &lt;word&gt;
+&lt;fd-out&gt; ::= &lt;fd&gt; &lt;out&gt; &lt;nullspace&gt; &lt;word&gt;
+&lt;fd&gt; ::= positive integer
+&lt;in&gt; ::= "&lt;"
+&lt;out&gt; ::= "&gt;"
+</pre>
+
+<p>
+Note that this grammar includes a few features, such as specifying the file descriptor for redirection, arbitrary redirection, and background commands, that are only needed in challenge problems in Lab 1.
+</p>
+
+<p>
+You are only required to parse this subset of full bash grammar (full grammar is here if you are curious: <a href="http://pubs.opengroup.org/onlinepubs/9699919799.2016edition/utilities/V3_chap02.html#tag_18_10">http://pubs.opengroup.org/onlinepubs/9699919799.2016edition/utilities/V3_chap02.html#tag_18_10</a>). </p>
+
+<p>If your parser is more robust than this (e.g., if your parser correctly ignores whitespace in the beginning/end of the line) you will not be penalized, and may be rewarded with bonus credit (feel free to highlight extra sophistication in challenge.txt).</p>
+
+<h2>Built-In Commands</h2>
+
+<p>There are a small number of commands that are directly implemented
+in a shell, rather than as separate binaries.
+Typically, these are commands that affect the shell itself, rather than the system as a whole.
+</p>
+
+<p>For instance, the <tt>exit</tt> command terminates the currently running shell.
+Running the <tt>exit()</tt> system call in a child process will indeed terminate the child,
+but the only way to terminate the currently running shell is to issue the <tt>exit()</tt> system call
+within the shell itself.</p>
+
+<p>Thus, every shell needs to support a small number of built-in commands.
+We provide a framework for built-in commands in <tt>builtin.c</tt>.
+For each built-in command, we declare a table of <tt>struct builtin</tt> --- one per command.
+Each entry defines the command itself, and the handler function that implements that command.
+From builtin.c:</p>
+
+<pre>
+static struct builtin builtins[] = {{"cd", handle_cd},
+				    {"exit", handle_exit},
+				    {'\0', NULL}};
+</pre>
+
+<p>This table includes two entries: one for <tt>exit</tt> and one for <tt>cd</tt>.
+We provide an implementation of <tt>handle_exit</tt> and <tt>handle_cd</tt>, which you do
+not need to change.</p>
+
+<div class="required">
+<p><span class="header">Exercise 3.</span> (2 points) Complete the <tt>handle_builtin()</tt> function in <tt>builtin.c</tt>.
+</p>
+
+<p>This function should detect when a command matches an entry in the builtin table
+and call the appropriate handler.
+</p>
+
+<p>Using the <tt>parser_tester</tt> utility, the correct behavior for a series of <tt>cd</tt>, <tt>ls</tt>, and <tt>exit</tt>
+commands is as follows:</p>
+
+<pre>
+$ ./parser_tester
+cd
+Pipeline Stage 0: [cd]
+Command [cd] is a built-in, returned 42.
+ls
+Pipeline Stage 0: [ls]
+Command [ls] is not a built-in.
+exit
+Pipeline Stage 0: [exit]
+</pre>
+
+<p>Note that <tt>cd</tt> does not need to do anything except return 42 (for now!), but <tt>exit</tt>
+should actually terminate the process.
+</div>
+
+
+<h3>Hand-In Procedure</h3>
+
+<p>You will be handing in the code via gradescope.  You should have been added to the class;
+if not, please contact the instructors as soon as possible.
+<b>If you work in a team, you should only submit one copy of your code in gradescope; you can add your teammates to the handin.</b>
+We recommend handing in directly from your github repository to the assignment.
+Gradescope will run the autograding program, giving you immediate feedback on the assignment.
+You may hand in more than once and we will take the most recent, applying lateness penalties as appropriate (out-of-band).
+</p>
+
+<p>
+In the event of any discrepancies with the autograder environment, programs will be tested on
+<tt>comp530fa20.cs.unc.edu</tt>.  All  programs,  unless  otherwise  specified,
+should  be  written  to  execute  in  the  current  working  directory.  Your  correctness  grade  will  be  based
+solely  on  your  program's  performance  on
+<tt>comp530fa20.cs.unc.edu</tt>.  Make  sure  your  programs  work  on
+<tt>classroom</tt>!
+</p>
+
+<p>
+Generally,  unless  the  homework  assignment  specifies  otherwise,
+you  should  compile  your  program using the provided Makefile (e.g., by just typing <kbd>make</kbd> on the console).
+Do not add any special command line arguments ("flags") or compiler options to the Makefile. </p>
+
+<p><b>Note:</b> We do not have an automated way to calculate late penalties.  These will be applied manually at the end of the semester.</p>
+
+<p>
+The program should be neatly formatted (i.e., easy to read) and well-documented.
+The <a href="style.html">Style Guide</a> gives additional guidance on lab code style.</p>
+
+<p>
+Make sure you put your name(s) in a header comment in every file you submit. </p>
+
+<p>If you complete any challenge problems, please describe the solution and how to demonstrate it in <tt>challenge.txt</tt>.
+Note that we have a separate submission option in gradescope for submitting challenge problems, in order to accommodate later submissions without charging late hours.
+Even if you are submitting on time, please submit your challenge problems a second time through the appropriate challenge assignment --- we will only manually
+grade assignments handed in through the challenge option.</p>
+
+
+<p>
+<b>This completes the lab.</b>
+</p>
+
+<hr />
+<p class="lastupdated">Last updated: 2020-09-07 12:05:21 -0400
+ [<a href="http://validator.w3.org/check?uri=referer">validate xhtml</a>]</p>
+</body>
+</html>

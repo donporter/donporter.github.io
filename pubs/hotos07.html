@@ -1,0 +1,911 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN"
+            "http://www.w3.org/TR/REC-html40/loose.dtd">
+<HTML>
+
+<HEAD>
+
+<TITLE>Is the Optimism in Optimistic Concurrency Warranted?</TITLE>
+
+<META http-equiv="Content-Type" content="text/html; charset=ANSI_X3.4-1968">
+<META name="GENERATOR" content="hevea 1.08">
+<STYLE type="text/css">
+.toc{list-style:none;}
+.title{margin:auto;text-align:center}
+.center{text-align:center;margin-left:auto;margin-right:auto;}
+.flushleft{text-align:left;margin-left:0ex;margin-right:auto;}
+.flushright{text-align:right;margin-left:auto;margin-right:0ex;}
+DIV TABLE{margin-left:inherit;margin-right:inherit;}
+PRE{text-align:left;margin-left:0ex;margin-right:auto;}
+BLOCKQUOTE{margin-left:4ex;margin-right:4ex;text-align:left;}
+.part{margin:auto;text-align:center}
+.lstlisting{font-family:monospace;white-space:pre;margin-right:auto;margin-left:0pt;text-align:left}
+</STYLE>
+</HEAD>
+
+<BODY >
+<!--HEVEA command line is: /usr/bin/hevea hevea-compat.hva hotos07.tex -->
+<!--HTMLHEAD-->
+<!--ENDHTML-->
+<!--PREFIX <ARG ></ARG>-->
+<!--CUT DEF section 1 -->
+
+
+<BR>
+<BR>
+
+<TABLE CLASS="title">
+<TR><TD>
+<H1 CLASS="titlemain">Is the Optimism in Optimistic Concurrency
+Warranted?</H1></TD></tr>
+<tr><td>
+<H3>Donald E. Porter, Owen S. Hofmann, and Emmett
+Witchel</H3></TD></tr>
+<tr><td>
+<H3>Department of Computer Sciences, The University of Texas at
+Austin, Austin, TX 78712</H3></TD></tr>
+<tr><td>
+<H3>{porterde, osh, witchel}@cs.utexas.edu</H3></TD></tr>
+</TR></TABLE>
+<BLOCKQUOTE CLASS="abstract"><B>Abstract: </B> <BR>
+<BR>
+Optimistic synchronization allows concurrent execution of critical
+sections while performing dynamic conflict detection and recovery.
+Optimistic synchronization will increase performance only if critical
+regions are
+<EM>data independent</EM>&mdash;concurrent critical sections access disjoint
+data most of the time. Optimistic synchronization primitives, such as
+transactional memory, will improve the performance of complex systems
+like an operating system kernel only if the kernel's critical regions
+have reasonably high rates of data independence.<BR>
+<BR>
+This paper introduces a novel method and a tool called <EM>syncchar</EM>
+for exploring the potential benefit of optimistic synchronization by
+measuring data independence of potentially concurrent critical
+sections. Experimental data indicate that the Linux kernel has enough
+data independent critical sections to benefit from optimistic
+concurrency on smaller multiprocessors. Achieving further scalability
+will require data structure reorganization to increase data
+independence.</BLOCKQUOTE>
+
+
+<!--TOC section Introduction-->
+
+<H2 CLASS="section"><A NAME="htoc1">1</A>&nbsp;&nbsp;Introduction</H2><!--SEC END -->
+
+<A NAME="sec:intro"></A>
+As CPU manufacturers have shifted from scaling clock frequency to
+placing multiple simple processor cores on one chip, there has been a
+renewed interest in concurrent programming. The end-user benefit of
+these systems will be limited unless software developers can
+effectively leverage the parallel hardware provided by these new
+processors.<BR>
+<BR>
+Concurrent programming in a shared memory system requires primitives
+such as locks to synchronize threads of execution. Locks have many
+known problems, including deadlock, convoying, and priority inversion
+that make concurrent programming in a shared memory model difficult.
+In addition, locks are a <EM>conservative</EM> synchronization
+primitive&mdash;they always assure mutual exclusion, regardless of
+whether threads actually need to execute a critical section
+sequentially for correctness. Consider modifying elements in a binary
+search tree. If the tree is large and the modifications are evenly
+distributed, most modifications can safely occur in parallel. A lock
+protecting the entire tree will needlessly serialize modifications.<BR>
+<BR>
+One solution for the problem of conservative locking is to synchronize
+data accesses at a finer granularity&ndash;rather than lock an entire
+binary search tree, lock only the individual nodes being
+modified. This presents two problems. First, data structure invariants
+enforce a lower bound on the locking granularity. In some data
+structures, this bound may be too high to fully realize the available
+data parallelism. Second, breaking coarse-grained locks into many
+fine-grained locks significantly increases code complexity. As the
+locking scheme becomes more complicated, long-term correctness and
+maintainability are jeopardized.<BR>
+<BR>
+An alternative to conservative locking is <EM>optimistic
+concurrency</EM>. In an optimistic system, concurrent accesses to shared
+data are allowed to proceed, dynamically detecting and recovering from
+conflicting accesses. A specialized form of optimistic concurrency is
+lock-free data structures (including many variants like wait-free and
+obstruction-free data
+structures)&nbsp;[<A HREF="#herlihy91"><CITE>4</CITE></A><CITE>, </CITE><A HREF="#herlihy03obstruction"><CITE>5</CITE></A>].
+Lock-free data structures, while optimistic, are not a general purpose
+solution. Lock-free data structures require that each data
+structure's implementation meets certain nontrivial correctness
+conditions. There is also no general method to atomically move data
+among different lock-free data structures. <BR>
+<BR>
+Transactional memory&nbsp;[<A HREF="#herlihy93"><CITE>6</CITE></A>] provides hardware or software
+support for designating arbitrary regions of code to appear to execute
+with atomicity, isolation and consistency. Transactions provide a
+generic mechanism for optimistic concurrency by allowing critical
+sections to execute concurrently and automatically roll-back their
+effects on a data conflict. Coarse-grained transactions are able to
+reduce code complexity while retaining the concurrency of fine-grained
+locks.
+
+
+To benefit from optimistic concurrency, however, critical sections
+must have a substantial amount of <EM>data independence</EM>&mdash;data
+written by one critical section must be disjoint from data read or
+written by critical sections of concurrently executing threads. If
+critical sections concurrently modify the same data, or have
+<EM>data conflicts</EM><SUP><A NAME="text1" HREF="#note1">1</A></SUP>,
+optimistic concurrency control will serialize access to critical
+sections. In this case optimistic control can perform much worse than
+conservative locking due to the overhead required to detect and
+resolve conflicts.<BR>
+<BR>
+In this paper, we present novel techniques
+(Section&nbsp;<A HREF="#sec:methodology">2</A>) and a tool
+(Section&nbsp;<A HREF="#sec:syncchar">3</A>) for investigating the limits of
+optimistic concurrency by measuring the data independence of critical
+regions that would be protected by the same lock. We apply the
+methodology and the tool to the Linux kernel, and present results
+(Section&nbsp;<A HREF="#sec:results">4</A>).
+
+<!--TOC section The Limits of Optimistic Concurrency-->
+
+<H2 CLASS="section"><A NAME="htoc2">2</A>&nbsp;&nbsp;The Limits of Optimistic Concurrency</H2><!--SEC END -->
+
+<A NAME="sec:methodology"></A>
+The most general way to determine data independence is to compare the
+<EM>address sets</EM> of the critical sections. The address set of a
+critical section is the set of memory locations read or written. If
+the code in critical sections access disjoint memory locations, the
+effect of executing them concurrently will be the same as executing
+them serially. In addition, the address sets need not be entirely
+disjoint; only the write set of each critical section must be disjoint
+from the address set of other potentially concurrent critical
+sections. In other words, it is harmless for multiple critical
+sections to read the same data as long as that data is not
+concurrently written by another. This criterion is known as conflict
+serializability in databases, and it is widely used due to the
+relative ease of detecting a conflict. <BR>
+<BR>
+Conflict serializability is a pessimistic model, however, as two
+critical sections can conflict yet be safely executed in parallel.
+For example, if two critical sections conflict only on their final
+write, they can still safely execute concurrently if one finishes
+before the other issues the conflicting write.
+Some data structures and algorithms make stronger guarantees that
+allow critical sections to write concurrently to the same locations
+safely, but these are relatively rare and beyond the scope of this
+paper. Such guarantees correspond to view serializability; computing
+view serializability is NP-complete and hence rarely used in
+practice&nbsp;[<A HREF="#papadimitriou:serializability"><CITE>9</CITE></A>]. This paper will use
+conflict serializability exclusively.
+As an example of conflict serializability, consider the simple binary
+tree in Figure&nbsp;<A HREF="#fig:tree1">1</A>. Three different critical sections
+that operate on this tree, along with their address sets are listed in
+Table&nbsp;<A HREF="#fig:address-sets">1</A>. Critical sections 1 and 2 read many of
+the same memory locations, but only write to locations that are not in
+the other's address sets. They are, therefore, data independent and
+could safely execute concurrently. This makes sense intuitively
+because they modify different branches of the tree. Critical section
+3, however, modifies the right pointer in the root of the tree, which
+cannot execute concurrently with critical sections that operate on the
+right branch of the tree. This is reflected in the address sets:
+0x1032 is in Critical Section 3's write set and in the read sets of
+Critical Sections 1 and 2.<BR>
+
+<BLOCKQUOTE CLASS="figure"><DIV CLASS="center"><DIV CLASS="center"><HR WIDTH="80%" SIZE=2></DIV>
+<IMG SRC="hotos07001.png"><BR>
+<BR>
+<DIV CLASS="center">Figure 1: 
+A simple binary tree.
+</DIV><BR>
+<BR>
+
+<A NAME="fig:tree1"></A>
+<DIV CLASS="center"><HR WIDTH="80%" SIZE=2></DIV></DIV></BLOCKQUOTE>
+
+
+<BLOCKQUOTE CLASS="table"><DIV CLASS="center"><DIV CLASS="center"><HR WIDTH="80%" SIZE=2></DIV>
+<TABLE BORDER=1 CELLSPACING=0 CELLPADDING=1>
+<TR><TD ALIGN=left NOWRAP COLSPAN=3>Critical Section 1</TD>
+<TD ALIGN=left NOWRAP COLSPAN=3>Critical Section 2</TD>
+<TD ALIGN=left NOWRAP COLSPAN=3>Critical Section 3</TD>
+</TR>
+<TR><TD ALIGN=left NOWRAP COLSPAN=3>begin critical section;</TD>
+<TD ALIGN=left NOWRAP COLSPAN=3>begin critical section;</TD>
+<TD ALIGN=left NOWRAP COLSPAN=3>begin critical section;</TD>
+</TR>
+<TR><TD ALIGN=left NOWRAP COLSPAN=3>node = root&rarr;right;</TD>
+<TD ALIGN=left NOWRAP COLSPAN=3>node = root&rarr;left;</TD>
+<TD ALIGN=left NOWRAP COLSPAN=3>node = root;</TD>
+</TR>
+<TR><TD ALIGN=left NOWRAP COLSPAN=3>node&rarr;left = root&rarr;left&rarr;right;</TD>
+<TD ALIGN=left NOWRAP COLSPAN=3>node&rarr;left = root&rarr;left&rarr;right;</TD>
+<TD ALIGN=left NOWRAP COLSPAN=3>node&rarr;right = node&rarr;left;</TD>
+</TR>
+<TR><TD ALIGN=left NOWRAP COLSPAN=3>end critical section;</TD>
+<TD ALIGN=left NOWRAP COLSPAN=3>end critical section;</TD>
+<TD ALIGN=left NOWRAP COLSPAN=3>end critical section;</TD>
+</TR>
+<TR><TD ALIGN=center NOWRAP COLSPAN=2>r</TD>
+<TD ALIGN=left NOWRAP>w</TD>
+<TD ALIGN=center NOWRAP COLSPAN=2>r</TD>
+<TD ALIGN=left NOWRAP>w</TD>
+<TD ALIGN=left NOWRAP COLSPAN=2>r</TD>
+<TD ALIGN=left NOWRAP>w</TD>
+</TR>
+<TR><TD ALIGN=left NOWRAP>0x1000</TD>
+<TD ALIGN=left NOWRAP>0x2064</TD>
+<TD ALIGN=left NOWRAP>0x3032</TD>
+<TD ALIGN=left NOWRAP>0x1000</TD>
+<TD ALIGN=left NOWRAP>0x2064</TD>
+<TD ALIGN=left NOWRAP>0x2032</TD>
+<TD ALIGN=left NOWRAP>0x1000</TD>
+<TD ALIGN=left NOWRAP>&nbsp;</TD>
+<TD ALIGN=left NOWRAP>0x1032*</TD>
+</TR>
+<TR><TD ALIGN=left NOWRAP>0x1032*</TD>
+<TD ALIGN=left NOWRAP>0x3000</TD>
+<TD ALIGN=left NOWRAP>&nbsp;</TD>
+<TD ALIGN=left NOWRAP>0x1032*</TD>
+<TD ALIGN=left NOWRAP>0x3000</TD>
+<TD ALIGN=left NOWRAP>&nbsp;</TD>
+<TD ALIGN=left NOWRAP>0x1064</TD>
+<TD ALIGN=left NOWRAP>&nbsp;</TD>
+<TD ALIGN=left NOWRAP>&nbsp;</TD>
+</TR>
+<TR><TD ALIGN=left NOWRAP>0x1064</TD>
+<TD ALIGN=left NOWRAP>0x3064</TD>
+<TD ALIGN=left NOWRAP>&nbsp;</TD>
+<TD ALIGN=left NOWRAP>0x1064</TD>
+<TD ALIGN=left NOWRAP>0x3064</TD>
+<TD ALIGN=left NOWRAP>&nbsp;</TD>
+<TD ALIGN=left NOWRAP>&nbsp;</TD>
+<TD ALIGN=left NOWRAP>&nbsp;</TD>
+<TD ALIGN=left NOWRAP>&nbsp;</TD>
+</TR>
+<TR><TD ALIGN=left NOWRAP>0x2000</TD>
+<TD ALIGN=left NOWRAP>&nbsp;</TD>
+<TD ALIGN=left NOWRAP>&nbsp;</TD>
+<TD ALIGN=left NOWRAP>0x2000</TD>
+<TD ALIGN=left NOWRAP>&nbsp;</TD>
+<TD ALIGN=left NOWRAP>&nbsp;</TD>
+<TD ALIGN=left NOWRAP>&nbsp;</TD>
+<TD ALIGN=left NOWRAP>&nbsp;</TD>
+<TD ALIGN=left NOWRAP>&nbsp;</TD>
+</TR></TABLE>
+<BR>
+<BR>
+<DIV CLASS="center">Table 1:  Three critical sections that could execute on the tree in
+Figure&nbsp;<A HREF="#fig:tree1">1</A> and their address sets. The read entries marked
+with an asterisk (*) are conflicting with the write in Critical Section 3. </DIV><BR>
+<BR>
+<A NAME="fig:address-sets"></A>
+<DIV CLASS="center"><HR WIDTH="80%" SIZE=2></DIV></DIV></BLOCKQUOTE>
+
+
+
+<BR>
+In our simple example, we can determine the data independence of the
+critical sections by simple static analysis. In most cases, however,
+static analysis is insufficient because functions that modify a data
+structure generally determine what to modify based on an input
+parameter. Thus, the data independence of critical section executions
+largely depends on the program's input, requiring investigation of the
+common case synchronization behavior in order to determine whether to
+employ optimistic concurrency.<BR>
+<BR>
+There are cases where the structure of the critical section code
+can limit concurrency.
+If most executions of a critical section are not data independent, but
+only conflict on a small portion of the address set, finer-grained
+locking or data structure reorganization may remove these conflicts. For
+instance, the SLOB allocator in the Linux kernel uses a shared pointer
+to available heap space that is read at the beginning and written at
+the end of every allocation. Thus, any two allocations will have
+needless conflicts on this pointer and will never be data independent.
+<BR>
+<BR>
+There are also cases where a high degree of data independence can be
+an argument for consolidation of overlapping critical sections under
+optimistic concurrency. In a program with fine-grained locking,
+multiple lock acquires and releases can be nested during overlapping
+critical sections to minimize the time a lock is held and increase
+performance. If, in an optimistic model, the outermost critical
+section is generally data independent, avoiding nested critical
+sections yields a worthwhile reduction in code complexity and
+potential increase in performance.
+<!--TOC section Syncchar-->
+
+<H2 CLASS="section"><A NAME="htoc3">3</A>&nbsp;&nbsp;Syncchar</H2><!--SEC END -->
+
+<A NAME="sec:measure-meth"></A>
+<A NAME="sec:syncchar"></A>
+To measure the data independence of critical sections, we present a
+tool called <EM>syncchar</EM> (synchronization characterization) that
+runs as a module in Virtutech Simics, version 3.0.17&nbsp;[<A HREF="#simics"><CITE>7</CITE></A>].
+Simics is a full-system, execution-based simulator. Syncchar tracks
+the synchronization behavior of the Linux kernel, including each lock
+acquire and release, contention for a lock acquire, and tracks the
+address set of memory locations read and written in the critical
+section.<BR>
+<BR>
+If a thread busy-waits to acquire a lock in the kernel, syncchar
+compares the thread's address set when it completes the critical
+section to the address sets of all critical sections it waited on to
+determine if they conflict. If two threads that waited for the same
+lock touch completely disjoint data, then they both could have
+optimistically executed the critical section concurrently, rather than
+needlessly waiting on a lock.<BR>
+<BR>
+Comparing the address set of threads that happen to contend for a lock
+during one execution provides only a limited window into the latent
+concurrency of a lock-based application. To determine a more general
+limit on optimistic concurrency, when a lock is released, syncchar
+compares its address set to the address sets of the previous 128
+critical sections protected by that lock. By recording and comparing
+the address sets for multiple critical sections, syncchar's
+measurements are less sensitive to the particular thread interleaving
+of the measured execution.
+<BR>
+<BR>
+An ideal analysis would identify and compare all possible concurrent
+executions, rather than just the last 128. However, this would require
+tracking events such as thread forks and joins that structure
+concurrent execution. In addition, the number of possibly concurrent
+executions could make comparing address sets infeasible for
+applications of substantial length. Comparing over a window of
+critical section executions captures many executions that are likely
+to be concurrent, while minimizing false conflicts that result from
+serialization through other mechanisms.<BR>
+<BR>
+Syncchar supports a window of 128 critical sections based on a
+sensitivity study of the window size. Changing the window size from
+50 to 100 affects the data independence results for most locks by less
+than 5%. As the largest commercial CMP effort to date is an 80 core
+machine&nbsp;[<A HREF="#aldtabatabi07hpcwire"><CITE>1</CITE></A>], 128 also represents a reasonable
+upper bound on the size of CMP's likely to be developed in the near
+future.<BR>
+<BR>
+Syncchar only compares critical regions across different threads.
+Determining whether two executions of a critical section in the same
+thread can be parallelized is a more complex problem than determining
+whether critical sections from different threads can be executed
+concurrently. If possible, this would require substantial code
+rewriting or some sort of thread-level
+speculation&nbsp;[<A HREF="#steffan00scalable"><CITE>14</CITE></A>]. However, this paper focuses
+only on the benefits of replacing existing critical sections with
+transactions.<BR>
+<BR>
+Syncchar filters a few types of memory accesses from the address sets
+of critical sections to avoid false conflicts. First, it filters out
+addresses of lock variables, which are by necessity modified in every
+critical section. It filters all lock addresses, not just the current
+lock address, because multiple locks can be held simultaneously and
+because optimistic synchronization eliminates reads and writes of lock
+variables. Syncchar also filters stack addresses to avoid conflicts
+due to reuse of the same stack address in different activation frames.<BR>
+<BR>
+Some kernel objects, like directory cache entries, are recycled
+through a cache. The lifetime of locks contained in such objects is
+bounded by the lifetime of the object itself. When a directory cache
+entry emerges from the free pool, its lock is initialized and syncchar
+considers it a new, active lock. The lock is considered inactive when
+the object is released back to the free pool. If the lock is made
+active again, its the address set history is cleared, even though it
+resides at the same address as in its previous incarnation.<BR>
+<BR>
+Before scheduling a new process, the kernel acquires a lock protecting
+one of the runqueues. This lock is held across the context switch and
+released by a different process. As this lock is actually held by two
+processes during one critical section, Syncchar avoids comparing its
+address set to prior address sets from either process. 
+<BR>
+<BR>
+Finally, some spinlocks protect against concurrent attempts to execute
+I/O operations, but do not actually conflict on non-I/O memory addresses.
+Syncchar cannot currently detect I/O, so results for locks that
+serialize I/O may falsely appear data independent.<BR>
+<BR>
+
+<!--TOC section Experimental Results-->
+
+<H2 CLASS="section"><A NAME="htoc4">4</A>&nbsp;&nbsp;Experimental Results</H2><!--SEC END -->
+
+<A NAME="sec:results"></A>
+We run our experiments on a simulated machine with 15 1 GHz Pentium 4
+CPUs and 1 GB RAM. We use 15 CPUs because that is the maximum
+supported by the Intel 440-bx chipset simulated by Simics. For
+simplicity, our simulations have an IPC of 1 and a fixed disk access
+latency of 5.5ms. Each processor has a 16KB instruction cache and a
+16KB data cache with a 0 cycle access latency. There is a shared 4MB
+L2 cache with an access time of 16 cycles. Main memory has an access
+time of 200 cycles.<BR>
+<BR>
+We use version 2.6.16.1 of the Linux kernel.
+To simulate a realistic software development environment, our
+experiments run the pmake benchmark, which executes <TT>make -j 30</TT>
+to compile 27 source files from the libFLAC 1.1.2 source tree in
+parallel.<BR>
+<BR>
+<!--TOC subsection Data Independence of Contended Locks-->
+
+<H3 CLASS="subsection"><A NAME="htoc5">4.1</A>&nbsp;&nbsp;Data Independence of Contended Locks</H3><!--SEC END -->
+
+<A NAME="sec:contended_results"></A>
+The data independence of the most contended kernel locks during the
+pmake benchmark is presented in Table&nbsp;<A HREF="#tab:kernel_current">2</A>. 
+Columns 2 and 3 show the total number of times each lock was acquired
+and the percentage of those acquires which were contended. There are
+low levels of lock contention in the kernel for the pmake workload.
+For all locks, at least 95% of acquires are uncontended. Linux
+developers have invested heavy engineering effort to make kernel locks
+fine-grained.<BR>
+<BR>
+Each time two or more threads contend for the same lock, syncchar
+determines whether the critical sections they executed have a data
+conflict (shown in column 4). These locks have a high rate of data
+conflict, indicating that 80&ndash;100% of the critical sections cannot be
+executed safely in parallel. Many of the locks in this list protect
+the process runqueues, which are linked lists. The linked list data
+structure is particularly ill-suited for optimistic concurrency
+because modification of an element near the front will conflict with
+all accesses of elements after it in the list.<BR>
+<BR>
+There is one noteworthy lock that protects critical regions that are
+highly data independent&mdash;<TT>dcache_lock</TT>, a global, coarse-grained
+lock. The <TT>dcache_lock</TT> protects the data structures associated
+with the cache of directory entries for the virtual filesystem.
+Directory entries represent all types of files, enabling quick
+resolution of path names. This lock is held during a wide range of
+filesystem operations that often access disjoint regions of the
+directory entry cache.<BR>
+<BR>
+In the cases where the critical sections have data conflicts, we
+measured the number of bytes in each address set and the number of
+conflicting bytes, listed in Columns 5 and 6. A particularly small
+address set can indicate that the lock is already fine grained and has
+little potential for optimistic execution. For example, the <TT>rcu_ctrlblk.lock</TT>, protects a small, global control structure used to
+manage work for a Read-copy update (RCU). When this lock is held, only a
+subset of the structure's 4 integers and per-CPU bitmap are modified
+and the lock is immediately released. Our experimental data closely
+follows this pattern, with the lock's critical sections accessing an
+average of 7 bytes, 5 of which conflict.<BR>
+<BR>
+A larger working set with only a small set of conflicting bytes can
+indicate an opportunity for reorganizing the data structure to be more
+amenable to optimistic synchronization. The <TT>zone.lru_lock</TT>
+protects two linked lists of pages that are searched to identify page
+frames that can be reclaimed. Replacing the linked list with a data
+structure that avoided conflicts on traversal could substantially
+increase the level of data independence.<BR>
+<BR>
+
+<BLOCKQUOTE CLASS="table"><DIV CLASS="center"><DIV CLASS="center"><HR WIDTH="80%" SIZE=2></DIV>
+ <TABLE BORDER=1 CELLSPACING=0 CELLPADDING=1>
+<TR><TD ALIGN=left NOWRAP><FONT SIZE=2><B>Lock</B></FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2><B>Total Acquires</B></FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2><B>Contended Acq</B></FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2><B>Data Conflicts</B></FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2><B>Mean Addr Set Bytes</B></FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2><B>Mean Confl Bytes</B></FONT></TD>
+</TR>
+<TR><TD ALIGN=left NOWRAP><FONT SIZE=2>zone.lock</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>14,450</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>396 (2.74%)</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>100.00%</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>161</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>50</FONT></TD>
+</TR>
+<TR><TD ALIGN=left NOWRAP><FONT SIZE=2>ide_lock</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>4,669</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>212 (4.54%)</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>97.17%</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>258</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>24</FONT></TD>
+</TR>
+<TR><TD ALIGN=left NOWRAP><FONT SIZE=2>runqueue_t.lock (0xc1807500)</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>4,616</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>143 (3.23%)</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>84.62%</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>780</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>112</FONT></TD>
+</TR>
+<TR><TD ALIGN=left NOWRAP><FONT SIZE=2>zone.lru_lock</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>16,186</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>131 (0.81%)</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>48.09%</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>134</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>8</FONT></TD>
+</TR>
+<TR><TD ALIGN=left NOWRAP><FONT SIZE=2>rcu_ctrlblk.lock</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>10,975</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>84 (0.77%)</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>97.62%</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>27</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>4</FONT></TD>
+</TR>
+<TR><TD ALIGN=left NOWRAP><FONT SIZE=2>inode.i_data.i_mmap_lock</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>1,953</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>69 (3.53%)</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>89.86%</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>343</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>48</FONT></TD>
+</TR>
+<TR><TD ALIGN=left NOWRAP><FONT SIZE=2>runqueue_t.lock (0xc180f500)</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>3,686</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>62 (1.74%)</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>90.32%</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>745</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>118</FONT></TD>
+</TR>
+<TR><TD ALIGN=left NOWRAP><FONT SIZE=2>runqueue_t.lock (0xc1847500)</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>2,814</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>27 (0.96%)</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>88.89%</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>530</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>74</FONT></TD>
+</TR>
+<TR><TD ALIGN=left NOWRAP><FONT SIZE=2>runqueue_t.lock (0xc1837500)</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>2,987</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>24 (0.80%)</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>95.83%</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>526</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>100</FONT></TD>
+</TR>
+<TR><TD ALIGN=left NOWRAP><FONT SIZE=2>runqueue_t.lock (0xc184f500)</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>3,523</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>22 (0.68%)</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>86.36%</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>416</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>70</FONT></TD>
+</TR>
+<TR><TD ALIGN=left NOWRAP><FONT SIZE=2>runqueue_t.lock (0xc182f500)</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>2,902</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>24 (0.83%)</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>87.50%</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>817</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>103</FONT></TD>
+</TR>
+<TR><TD ALIGN=left NOWRAP><FONT SIZE=2>runqueue_t.lock (0xc1817500)</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>3,224</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>17 (0.68%)</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>94.12%</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>772</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>108</FONT></TD>
+</TR>
+<TR><TD ALIGN=left NOWRAP><FONT SIZE=2>runqueue_t.lock (0xc1857500)</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>2,433</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>20 (0.86%)</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>90.00%</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>624</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>100</FONT></TD>
+</TR>
+<TR><TD ALIGN=left NOWRAP><FONT SIZE=2>dcache_lock</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>15,358</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>21 (0.14%)</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>0.00%</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>0</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>0</FONT></TD>
+</TR>
+<TR><TD ALIGN=left NOWRAP><FONT SIZE=2>files_lock</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>7,334</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>20 (0.27%)</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>70.00%</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>15</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>8</FONT></TD>
+</TR></TABLE><FONT SIZE=2>
+ <BR>
+<BR>
+</FONT><DIV CLASS="center"><FONT SIZE=2>Table 2: The fifteen most contended spin locks during the pmake
+ benchmark. Total Acquires is the number of times the lock was
+ acquired by a process. Different instances of the same lock are
+ distinguished by their virtual address. Contended Acq is the number
+ of acquires that required a process had to spin before obtaining the
+ lock, including the percent of total acquires. The Data Conflicts
+ column lists the percentage of Contended Acquires that had a data
+ conflict. Mean Addr Set Bytes is the average address set size of
+ conflicting critical sections, whereas Mean Confl Bytes is the
+ average number of conflicting bytes.</FONT></DIV><BR>
+<BR>
+<FONT SIZE=2>
+ </FONT><A NAME="tab:kernel_current"></A><FONT SIZE=2>
+</FONT><DIV CLASS="center"><HR WIDTH="80%" SIZE=2></DIV></DIV></BLOCKQUOTE>
+
+
+<!--TOC subsection The Limits of Kernel Data Independence-->
+
+<H3 CLASS="subsection"><A NAME="htoc6">4.2</A>&nbsp;&nbsp;The Limits of Kernel Data Independence</H3><!--SEC END -->
+
+To investigate the limits of data independence in the kernel, syncchar
+compares the address set of each critical section to the address sets
+of the last 128 address sets for the same lock, as discussed in
+Section&nbsp;<A HREF="#sec:measure-meth">3</A>. The purpose of comparing against
+multiple address sets is to investigate how much inherent concurrency
+is present in the kernel. <BR>
+<BR>
+Amdahl's law governs the speedup gained by exploiting the concurrency
+inherent within Linux's critical sections. Locks that are held for
+the longest period of time contribute the most to any parallel
+speedup, so the results in Table&nbsp;<A HREF="#tab:kernel_limits">3</A> are presented
+for the ten longest held locks. Conflicting acquires vary from
+21%&ndash;100%, though the average data independence across all
+spinlocks, weighted by the number of cycles they are held, is 24.1%.
+That level of data independence will keep an average of 4 processors
+busy.
+Data structure reorganization can increase the amount of data
+independence.<BR>
+<BR>
+One interesting lock in Table&nbsp;<A HREF="#tab:kernel_limits">3</A> is the <TT>seqlock_t.lock</TT>. Seqlocks are a kernel synchronization primitive
+that provides a form of optimistic concurrency by allowing readers to
+speculatively read a data structure. Readers detect concurrent
+modification by checking a sequence number before and after reading.
+If the data structure was modified, the readers retry. Seqlocks use a
+spinlock internally to protect against concurrent increments of the
+sequence number by writers, effectively serializing writes to the
+protected data. Because the same sequence number is modified every
+time the lock is held, this lock's critical section will never be data
+independent. Although this seems to limit concurrency at first blush,
+there remains a great deal of parallelism in the construct because an
+arbitrarily large number of processes can read the data protected by
+the seqlock in parallel. Sometimes locks that protect conflicting
+data sets are not indicators of limited concurrency because
+they enable concurrency at a higher level of abstraction.<BR>
+<BR>
+The data conflicts of fine-grained locks can distract attention from
+the ability to concurrently access the larger data structure. The
+locks protecting the per-CPU data structure <TT>tvec_base_t</TT> from
+an occasional access by another CPU tend to have an extremely low
+degree of data independence because they are fine grained. In the
+common case, however, the data these locks protect is only accessed by
+one CPU, which represents a large degree of overall concurrency. We
+leave extending this methodology to multiple levels of abstraction for
+future work.
+<BLOCKQUOTE CLASS="table"><DIV CLASS="center"><DIV CLASS="center"><HR WIDTH="80%" SIZE=2></DIV><BR>
+<TABLE BORDER=1 CELLSPACING=0 CELLPADDING=1>
+<TR><TD ALIGN=left NOWRAP><FONT SIZE=2><B>Lock</B></FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2><B>Confl Acq</B></FONT></TD>
+<TD ALIGN=right NOWRAP COLSPAN=2><FONT SIZE=2><B>Mean Confl Bytes</B></FONT></TD>
+</TR>
+<TR><TD ALIGN=left NOWRAP><FONT SIZE=2>zone.lock</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>100.00%</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>32.49</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>20.40%</FONT></TD>
+</TR>
+<TR><TD ALIGN=left NOWRAP><FONT SIZE=2>zone.lru_lock</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>65.82%</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>6.63</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>20.10%</FONT></TD>
+</TR>
+<TR><TD ALIGN=left NOWRAP><FONT SIZE=2>ide_lock</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>70.92%</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>6.93</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>19.03%</FONT></TD>
+</TR>
+<TR><TD ALIGN=left NOWRAP><FONT SIZE=2>runqueue_t.lock (0xc1807500)</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>27.41%</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>24.06</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>24.50%</FONT></TD>
+</TR>
+<TR><TD ALIGN=left NOWRAP><FONT SIZE=2>runqueue_t.lock (0xc180f500)</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>29.14%</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>26.10</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>23.20%</FONT></TD>
+</TR>
+<TR><TD ALIGN=left NOWRAP><FONT SIZE=2>inode.i_data.i_mmap_lock</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>46.03%</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>22.81</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>16.53%</FONT></TD>
+</TR>
+<TR><TD ALIGN=left NOWRAP><FONT SIZE=2>runqueue_t.lock (0xc1837500)</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>27.30%</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>27.83</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>19.15%</FONT></TD>
+</TR>
+<TR><TD ALIGN=left NOWRAP><FONT SIZE=2>seqlock_t.lock</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>100.00%</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>56.01</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>48.41%</FONT></TD>
+</TR>
+<TR><TD ALIGN=left NOWRAP><FONT SIZE=2>runqueue_t.lock (0xc1847500)</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>23.32%</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>26.64</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>19.55%</FONT></TD>
+</TR>
+<TR><TD ALIGN=left NOWRAP><FONT SIZE=2>runqueue_t.lock (0xc183f500)</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>21.03%</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>28.21</FONT></TD>
+<TD ALIGN=right NOWRAP><FONT SIZE=2>18.37%</FONT></TD>
+</TR></TABLE><FONT SIZE=2>
+ <BR>
+<BR>
+</FONT><DIV CLASS="center"><FONT SIZE=2>Table 3:  Limit study data from the ten longest held kernel spin
+ locks during the pmake benchmark. This data is
+ taken from comparing each address set to the last 128 address sets
+ for that lock, rather than contended acquires, as in
+ Table&nbsp;</FONT><A HREF="#tab:kernel_current"><FONT SIZE=2>2</FONT></A><FONT SIZE=2>. Conflicting Acquires are the
+ percent of acquires that have conflicting data accesses. Mean
+ Conflicting Bytes shows the average number of conflicting bytes
+ and their percentage of the total address set size.</FONT></DIV><BR>
+<BR>
+<A NAME="tab:kernel_limits"></A><FONT SIZE=2>
+</FONT><DIV CLASS="center"><HR WIDTH="80%" SIZE=2></DIV></BLOCKQUOTE>
+<!--TOC subsection Transactional Memory-->
+
+<H3 CLASS="subsection"><A NAME="htoc7">4.3</A>&nbsp;&nbsp;Transactional Memory</H3><!--SEC END -->
+
+To provide a comparison between the performance of lock-based
+synchronization and optimistic synchronization, we ran the pmake
+benchmark under syncchar on both Linux and on TxLinux with the MetaTM
+hardware transactional memory model&nbsp;[<A HREF="#ramadan07isca"><CITE>13</CITE></A>]. TxLinux is
+a version of Linux that has several key synchronization primitives
+converted to use hardware transactions. Syncchar measures the time
+spent acquiring spinlocks and the time lost to restarted transactions.
+For this workload, TxLinux converts 32% of the spinlock acquires in
+Linux to transactions, reducing the time lost to synchronization
+overhead by 8%. This reduction is largely attributable to removing
+cache misses for the spinlock lock variable. The syncchar data
+indicates that converting more Linux locks to transactions will yield
+speedups that can be exploited by 4&ndash;8 processors. However, gaining
+even greater concurrency requires data structure redesign.
+<BR>
+<BR>
+
+<!--TOC section Related work-->
+
+<H2 CLASS="section"><A NAME="htoc8">5</A>&nbsp;&nbsp;Related work</H2><!--SEC END -->
+
+<A NAME="sec:related"></A>
+This paper employs techniques from parallel programming tools to
+evaluate the limits of optimistic concurrency. There is a large body
+of previous work on debugging and performance tuning tools for
+programs&nbsp;[<A HREF="#harrow00runtime"><CITE>3</CITE></A><CITE>, </CITE><A HREF="#racetrack"><CITE>15</CITE></A>]. Our work is different from
+other tools because it is concerned more with identifying upper bounds
+on performance rather than performance tuning or verifying
+correctness.<BR>
+<BR>
+Lock-free (and modern variants like obstruction-free) data structures
+are data-structure specific approaches to optimistic concurrency
+[<A HREF="#herlihy91"><CITE>4</CITE></A><CITE>, </CITE><A HREF="#herlihy03obstruction"><CITE>5</CITE></A>]. Lock-free data structures
+attempt to change a data structure optimistically, dynamically
+detecting and recovering from conflicting accesses.<BR>
+<BR>
+Transactional memory is a more general form of optimistic 
+concurrency that allows arbitrary code to be executed atomically.
+Herlihy and Moss &nbsp;[<A HREF="#herlihy93"><CITE>6</CITE></A>] introduced one of the earliest
+Transactional Memory systems. More recently, Speculative Lock
+Elision&nbsp;[<A HREF="#rajwar01"><CITE>10</CITE></A>] and Transactional Lock Removal&nbsp;[<A HREF="#rajwar02"><CITE>11</CITE></A>]
+optimistically execute lock regions transactionally. Several designs
+for full-function transactional memory hardware have been
+proposed&nbsp;[<A HREF="#hammond04a"><CITE>2</CITE></A><CITE>, </CITE><A HREF="#LogTM"><CITE>8</CITE></A><CITE>, </CITE><A HREF="#rajwar05virt"><CITE>12</CITE></A>].
+<BR>
+<BR>
+
+<!--TOC section Conclusion-->
+
+<H2 CLASS="section"><A NAME="htoc9">6</A>&nbsp;&nbsp;Conclusion</H2><!--SEC END -->
+
+This paper introduces a new methodology and tool for examining the
+potential benefits of optimistic concurrency, based on measuring the
+data independence of critical section executions. Early results
+indicate that there is sufficient data independence to warrant the use
+of optimistic concurrency on smaller multiprocessors, but data
+structure reorganization will be necessary to realize greater
+scalability. The paper motivates more detailed study of the
+relationship of concurrency enabled at different levels of
+abstraction, and the ease and efficacy of data structure redesign.
+<BR>
+<BR>
+<!--TOC section Acknowledgements-->
+
+<H2 CLASS="section"><A NAME="htoc10">7</A>&nbsp;&nbsp;Acknowledgements</H2><!--SEC END -->
+
+<A NAME="sec:acknowledgements"></A>
+We would like to thank the anonymous reviewers, Hany Ramadan,
+Christopher Rossbach, and Virtutech AB. This research is supported in
+part by NSF CISE Research Infrastructure Grant EIA-0303609 and NSF
+Career Award 0644205.
+<BR>
+<BR>
+ 
+
+
+
+
+
+
+<!--TOC section References-->
+
+<H2 CLASS="section">References</H2><!--SEC END -->
+<DL CLASS="list" COMPACT="compact"><DT CLASS="dt-list">
+<a name="aldtabatabi07hpcwire">1</a>
+  
+<DD CLASS="dd-list">
+Michael Feldman.
+Getting serious about transactional memory.
+<EM>HPCWire</EM>, 2007.<BR>
+<BR>
+<DT CLASS="dt-list"><a name="hammond04a">2</a><DD CLASS="dd-list">
+L.&nbsp;Hammond, V.&nbsp;Wong, M.&nbsp;Chen, B.&nbsp;Carlstrom, J.&nbsp;Davis, B.&nbsp;Hertzberg, M.&nbsp;Prabhu,
+ H.&nbsp;Wijaya, C.&nbsp;Kozyrakis, and K.&nbsp;Olukotun.
+Transactional memory coherence and consistency.
+In <EM>ISCA</EM>, 2004.<BR>
+<BR>
+<DT CLASS="dt-list"><a name="harrow00runtime">3</a><DD CLASS="dd-list">
+J.&nbsp;Harrow.
+Runtime checking of multithreaded applications with visual threads.
+In <EM>SPIN</EM>, pages 331&ndash;342, 2000.<BR>
+<BR>
+<DT CLASS="dt-list"><a name="herlihy91">4</a><DD CLASS="dd-list">
+M.&nbsp;Herlihy.
+Wait-free synchronization.
+In <EM>TOPLAS</EM>, January 1991.<BR>
+<BR>
+<DT CLASS="dt-list"><a name="herlihy03obstruction">5</a><DD CLASS="dd-list">
+M.&nbsp;Herlihy, V.&nbsp;Luchangco, and M.&nbsp;Moir.
+Obstruction-free synchronization: Double-ended queues as an example.
+In <EM>ICDCS</EM>, 2003.<BR>
+<BR>
+<DT CLASS="dt-list"><a name="herlihy93">6</a><DD CLASS="dd-list">
+M.&nbsp;Herlihy and J.&nbsp;E. Moss.
+Transactional memory: Architectural support for lock-free data
+ structures.
+In <EM>ISCA</EM>, May 1993.<BR>
+<BR>
+<DT CLASS="dt-list"><a name="simics">7</a><DD CLASS="dd-list">
+P.S. Magnusson, M.&nbsp;Christianson, and J.&nbsp;Eskilson et&nbsp;al.
+Simics: A full system simulation platform.
+In <EM>IEEE Computer vol.35 no.2</EM>, Feb 2002.<BR>
+<BR>
+<DT CLASS="dt-list"><a name="LogTM">8</a><DD CLASS="dd-list">
+K.&nbsp;E. Moore, J.&nbsp;Bobba, M.&nbsp;J. Moravan, M.&nbsp;D. Hill, and D.&nbsp;A. Wood.
+LogTM: Log-based transactional memory.
+In <EM>HPCA</EM>, 2006.<BR>
+<BR>
+<DT CLASS="dt-list"><a name="papadimitriou:serializability">9</a><DD CLASS="dd-list">
+C.&nbsp;Papadimitriou.
+The serializability of concurrent database updates.
+<EM>J. ACM</EM>, 26(4):631&ndash;653, 1979.<BR>
+<BR>
+<DT CLASS="dt-list"><a name="rajwar01">10</a><DD CLASS="dd-list">
+R.&nbsp;Rajwar and J.&nbsp;Goodman.
+Speculative lock elision: Enabling highly concurrent multithreaded
+ execution.
+In <EM>MICRO</EM>, 2001.<BR>
+<BR>
+<DT CLASS="dt-list"><a name="rajwar02">11</a><DD CLASS="dd-list">
+R.&nbsp;Rajwar and J.&nbsp;Goodman.
+Transactional lock-free execution of lock-based programs.
+In <EM>ASPLOS</EM>, October 2002.<BR>
+<BR>
+<DT CLASS="dt-list"><a name="rajwar05virt">12</a><DD CLASS="dd-list">
+R.&nbsp;Rajwar, M.&nbsp;Herlihy, and K.&nbsp;Lai.
+Virtualizing transactional memory.
+In <EM>ISCA</EM>. 2005.<BR>
+<BR>
+<DT CLASS="dt-list"><a name="ramadan07isca">13</a><DD CLASS="dd-list">
+H.E. Ramadan, C.J. Rossbach, D.E. Porter, O.S. Hofmann, A.&nbsp;Bhandari, and
+ E.&nbsp;Witchel.
+MetaTM/TxLinux: Transactional memory for an operating system.
+In <EM>ISCA</EM>, 2007.<BR>
+<BR>
+<DT CLASS="dt-list"><a name="steffan00scalable">14</a><DD CLASS="dd-list">
+J.&nbsp;G. Steffan, C.&nbsp;B. Colohan, A.&nbsp;Zhai, and T.&nbsp;C. Mowry.
+A scalable approach to thread-level speculation.
+In <EM>ISCA</EM>, 2000.<BR>
+<BR>
+<DT CLASS="dt-list"><a name="racetrack">15</a><DD CLASS="dd-list">
+Y.&nbsp;Yu, T.&nbsp;Rodeheffer, and W.&nbsp;Chen.
+Racetrack: Efficient detection of data race conditions via adaptive
+ tracking.
+In <EM>SOSP</EM>, 2005.</DL>
+
+
+<!--BEGIN NOTES document-->
+<HR WIDTH="50%" SIZE=1><DL CLASS="list"><DT CLASS="dt-list"><A NAME="note1" HREF="#text1"><FONT SIZE=5>1</FONT></A><DD CLASS="dd-list">We selected the term data conflicts
+over data dependence to avoid confusion with other meanings.
+</DL>
+<!--END NOTES-->
+<!--HTMLFOOT-->
+<!--ENDHTML-->
+<!--FOOTER-->
+<HR SIZE=2><BLOCKQUOTE CLASS="quote"><EM>This document was translated from L<sup>A</sup>T<sub>E</sub>X by
+</EM><A HREF="http://pauillac.inria.fr/~maranget/hevea/index.html"><EM>H<FONT SIZE=2><sup>E</sup></FONT>V<FONT SIZE=2><sup>E</sup></FONT>A</EM></A><EM>.</EM></BLOCKQUOTE></BODY>
+</HTML>

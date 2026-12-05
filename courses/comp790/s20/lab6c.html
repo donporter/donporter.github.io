@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html 
+ PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+ "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>COMP 790: Lab 6c: Open-Ended Project</title>
+<link rel="stylesheet" type="text/css" href="style.css" />
+</head>
+<body>
+<h1>COMP 790: Lab 6c: Open-Ended Project</h1>
+<div id="topnavbar">
+<ul class="topnavlist">
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Schedule</a></li>
+<li><a href="policies.html">Syllabus</a></li>
+<!--<li><a href="tentativeschedule.html">Tentative schedule</a></li>-->
+<li><a href="labs.html">Labs</a></li>
+<li><a href="tools.html">Tools</a></li>
+<li><a href="reference.html">Reference</a></li>
+<li><a href="announcements.html">Announcements</a></li>
+<li><a href="mailing.html">Mailing List</a></li>
+</ul>
+</div>
+
+<script type="text/javascript" src="labs.js"></script>
+
+<p>
+<b>
+Project proposals due ASAP<br />
+Code due Friday, April 24, 2020, 11:59 PM
+</b>
+</p>
+
+    <h1>Introduction</h1>
+
+    <p>
+     This lab is an open-ended final project.
+     This option is appropriate if you have a particular
+     idea you would like to try out as a class project;
+     otherwise, you are welcome to simply complete
+     one of the other two options that are more clearly
+     prescribed.
+     </p>
+
+     <p>
+       In general, a suitable open-ended project would either:
+       add a significant functionality to JOS, or build something
+       that is  independent of JOS. The three
+      requirements for this second option are as follows. The project
+      must (a) have a significant implementation component, specified by
+      deliverables (b) concern operating systems and (c) be challenging
+      and potentially research-worthy. For all projects,
+      you must write a brief proposal that is accepted by the course staff.
+
+    </p>
+
+    <h2>Lab Requirements</h2>
+
+    <p>
+
+     Here is a list of examples and projects from past years and other
+     versions of this course. This is meant to be inspiration only, not a
+     menu. The actual project is up to you. Please pick
+     something manageable. It is far better to complete your project to spec
+     than it is to take on something too big and not have anything to show
+     for it except excellent intentions (also true in the real world).
+    </p>
+
+      <ul>
+		<li>Port JOS to the ARM architecture.  It isn't necessary to complete all labs, but a
+		substantial subset would be nice. </li>
+
+<!--
+		<li>We have a version of JOS that includes AMD-V virtualization
+		support.
+
+		AMD-V is a nested page table facility; Intel also has a variant
+		called VT-x, which has a slightly different interface.
+
+		Idea: Add either AMD-V or VT-x support to qemu.
+		</li>
+-->
+
+		<li>Port the <a href="http://graphene.cs.stonybrook.edu">Graphene library OS</a> to run on JOS.
+		You can speak to Don for more details on Graphene.</li>
+
+	      <li>Write a user-level debugger; add strace-like functionality;
+	      hardware register profiling (e.g. Oprofile); call-traces</li>
+
+	      <li>Make JOS a distributed system; implement live migration of
+	      processes, fault tolerance, etc.</li>
+
+	      <li>Make the file system writeable and fault tolerant: using journaling or soft
+	      updates, etc.</li>
+
+	      <li>Build an NFS file server</li>
+
+	      <li>Add users and access control to JOS + add telnet to show
+	      users login and access control + some other security feature</li>
+
+	      <li>Make JOS run on real hardware and demonstrate a compelling
+	      reason for running JOS on real hardware (e.g. performance)</li>
+
+<!--	      <li>Implement a VMM with hardware support (qemu can emulate
+	      VMRUN).</li>  -->
+
+	      <li>Graphics w/ raw access to VGA framebuffer + compelling app to
+	      show it off</li>
+
+	      <li>Port tcc or (tiny C compiler) LLVM to JOS, so you can compile JOS
+	      apps in JOS</li>
+
+	      <li>Loadable kernel modules in JOS</li>
+
+	      <li>KeyKOS-style single-level store</li>
+
+	      <li>Binary emulation for (static) Linux executables</li>
+
+      </ul>
+
+      <p>
+      The project you choose must have a significant operating systems
+      component.  For example, you shouldn't simply port a user-level
+      application that requires little or no kernel modification.  You
+      should email a proposal to <i>the course staff email alias</i> (not
+      the course staff separately) at the deadline given above. The proposal must include:
+      (1) The names of your group members; (2) What you want to do; and
+      (3) What you are expecting to present (a list of deliverables). Please
+      keep it short (no more than several paragraphs).
+      </p>
+
+
+    <p>
+      This ends the lab.  As usual, you can submit your code using
+      gradescope.  There is no automatic grading.
+    </p>
+
+    <p>
+      Congratulations on having completed all of the COMP 790 labs! We are
+      looking forward to seeing your projects!
+    </p>
+
+<hr />
+<p class="lastupdated">Last updated: 2025-02-04 16:38:17 -0500
+ [<a href="http://validator.w3.org/check?uri=referer">validate xhtml</a>]</p>
+</body>
+</html>

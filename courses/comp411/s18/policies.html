@@ -1,0 +1,503 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html 
+ PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+ "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>COMP 411: Computer Organization</title>
+<link rel="stylesheet" type="text/css" href="style.css" />
+<meta http-equiv="Content-Script-Type" content="text/javascript" />
+<script type="text/javascript" src="/util.js">
+</script>
+</head>
+<body>
+<h1>COMP 411: Computer Organization</h1>
+<div id="topnavbar">
+<ul class="topnavlist">
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Schedule</a></li>
+<li><a href="policies.html">Syllabus</a></li>
+<!--<li><a href="tentativeschedule.html">Tentative schedule</a></li>-->
+<li><a href="labs.html">Labs</a></li>
+<li><a href="reference.html">Reference</a></li>
+<li><a href="announcements.html">Announcements</a></li>
+<li><a href="mailing.html">Mailing List</a></li>
+</ul>
+</div>
+
+
+<div id="overview">
+
+<br></br>
+<h1>Syllabus and Policies</h1>
+
+<ol>
+<li><a href="#description">Bulletin Description</a></li>
+<li><a href="#general">General Course Info</a></li>
+<li><a href="#instructor">Instructor Info</a></li>
+<li><a href="#tas">Teaching Assistant(s)</a></li>
+<li><a href="#textbooks">Textbooks and Resources</a></li>
+<li><a href="#detailed">Course Description</a></li>
+<li><a href="#audience">Target Audience</a></li>
+<li><a href="#prerequisites">Prerequisites</a></li>
+<li><a href="#objectives">Goals and Key Learning Objectives</a></li>
+<li><a href="#requirements">Course Requirements</a></li>
+       <ol>
+       <li><a href="#recordings">Lecture Recordings</a></li>
+       </ol>
+<li><a href="#dates">Key Dates</a></li>
+<li><a href="#grading">Grading</a></li>
+       <ol>
+       <li><a href="#exams">Examinations</a></li>
+       <li><a href="#homework">Homework</a>
+       </ol>
+
+<li><a href="#policies">Course Policies</a></li>
+ <ol>
+ <li> <a href="#lateness">Lateness</a></li>
+ <li><a href="#dishonesty">Collaboration vs. Cheating</a></li>
+ <li> <a href="#cheating">Cheating Yourself</a></li>
+ </ol>
+</li>
+<li><a href="#caveat">Disclaimer</a></li>
+<li><a href="#acks">Acknowledgements</a></li>
+</ol>
+
+<h3><a name="description">Bulletin Description</a></h3>
+
+<p>
+Digital logic, circuit components. Data representation, computer architecture and implementation, assembly language programming.
+</p>
+
+<h3><a name="general">General Course Info</a></h3>
+
+<table>
+<tr>	<td>Term:</td>		<td>Spring 2018</td></tr>
+<tr>	<td>Department:</td>	<td>COMP</td></tr>
+<tr>	<td>Course Number:</td>	<td>411</td></tr>
+<tr>	<td>Section Number:</td><td>001</td></tr>
+<tr></tr>
+<tr>	<td>Time:</td>		<td>TTh 2:00-3:15, F 1:25-2:15</td></tr>
+<tr>	<td>Location:</td>	<td>FH 109 (TTh), SN 014 (F)</td></tr>
+<tr>	<td>Website:</td>	<td>http://www.cs.unc.edu/~porter/courses/comp411/s18</td></tr>
+</table>
+
+<h3><a name="instructor">Instructor Info</a></h3>
+
+<table>
+<tr>	<td>Name:</td>		<td>Dr. Donald Porter</td></tr>
+<tr>	<td>Office:</td>	<td>Sitterson 362</td></tr>
+<tr>	<td>Email:</td>		<td>porter at cs dot unc dot edu</td></tr>
+<tr>	<td>Phone:</td>		<td>919-590-6044</td></tr>
+<tr>	<td>Web:</td>		<td>http://www.cs.unc.edu/~porter</td></tr>
+<tr>	<td>Office Hours:</td>	<td> T 10:30-11:30 AM, W 3-4 PM, R 1-1:45 PM, or by appointment.</td></tr>
+</table>
+
+<h3><a name="tas">Teaching Assistants</a></h3>
+
+<table>
+<tr><th>Name</th><th>Office</th><th>Email</th><th>Office Hours</th></tr>
+<tr><td>Michael Gu</td><td>SN 155</td><td>gum5606 at cs dot unc dot edu</td><td>M 3-4:30 PM, R 11 AM-12:30 PM, or by appointment.</tr>
+<tr><td>Connor Hamlet</td><td>SN 115 (W), SN 014 (F)</td><td>cphamlet at cs dot unc dot edu</td><td>W 1:20-3:20 PM, F 2:15-3:15 PM, or by appointment.</tr>
+</table>
+
+<h2><a name="textbooks">Textbooks and Resources</a></h2>
+
+<p><b>Required Textbook:</b> We will be using this book for required course readings, as listed on the <a href="syllabus.html">course schedule</a>.
+	       The readings will not necessarily be in order, and I will supplement the book with additional required and optional 
+	       resources as needed.  All required readings will be listed on the course schedule.</p>
+<ul>
+<li>  <p>Patterson and Hennessy<br/>
+       Computer Organization and Design, 5th ed. (Oct 2013),<br/>
+       ISBN 9780124077263, Morgan Kaufmann</p>
+</li>
+<li>  <p>Perry and Miller, <br/>
+      C Programming: Absolute Beginner's Guide, 3rd ed., Aug 2013,<br/>
+       ISBN 978-0789751980</p>
+</li>
+</ul>
+
+<p>The book is available from the university book stores as well as Amazon and your neighborhood book store. </p>
+
+<p>Each student must have full use of a personal laptop computer, which must be brought to the lab sessions, and to class for online quizzes/assessments.</p>
+
+<p> Many course materials will also be posted on the course website.  We will also use <a href="mailing.html">Piazza</a> for class discussions, and
+    Sakai only for posting assignment grades.</p>
+
+<p>A number of helpful references for the labs are available on the <a href="reference.html">References page</a>.</p>
+
+<p><b>Optional Textbooks:</b> The following books are useful references for this course and OS kernel programming in general.  
+	       These books are available from amazon,
+	        and several are available for free online via the 
+		UNC library (links below).  
+<!--There is a concurrent user limit for the Safari service; if you have problems
+	       with this, let me know and I will ask for it to be increased. --></p>
+
+<p>If you need help with C or Unix, I recommend these texts:</p>
+<ul>
+<li>  <p>Brian Keringhan and Dennis Ritchie<br/>
+	  <em>The C Programming Language (2nd ed., ANSI version)</em><br/>
+	  Prentice-Hall Software Series, June 1988.<br/>
+	  ISBN: 0131103628
+	</p>
+
+</li>
+<li>
+	<p>Brian Keringhan and Rob Pike<br/>
+	The UNIX Programming Environment<br/>
+	Prentice-Hall Software Series, March 1984.<br/>
+	ISBN: 013937681X <br/>
+</li>
+<li>
+	<p>&#198;leen Frisch<br/>
+	<em><a  href="http://libproxy.lib.unc.edu/login?url=http://proquestcombo.safaribooksonline.com/0-596-00343-9">Essential System Administration, 3rd Edition</a></em> <br/>
+        O'Reilly &amp; Associates, August 2002.<br/>
+	ISBN: 978-0-596-00343-2
+	</p>
+<li>
+	<p>Ellen Siever, Stephen Figgins, Robert Love, and Arnold Robbins</br/>
+	<em><a href="http://libproxy.lib.unc.edu/login?url=http://proquestcombo.safaribooksonline.com/9780596806088">Linux in a Nutshell, 6th Edition</a></em><br/>
+	  O'Reilly &amp; Associates, September 2009.<br/>
+	  ISBN: 978-0-596-15448-6
+	  </p>
+	
+</ul>
+
+<h3><a name="detailed">Course Description</a></h3>
+
+<p>
+This course is intended to be an introduction to computer organization and design.  Students will be introduced to the conceptual design of a basic microprocessor, along with assembly and C programming.  We start with an overview of trends in computer design and performance, and then introduce fundamental concepts such as binary numbers, binary arithmetic, and representing information as well as instructions.  Students learn to program in the C language and then in assembly (i.e., machine) language.  The second half of the course focuses on fundamentals of computer hardware design, starting with transistors and logic gates, progressing through basic combinational and sequential components (including arithmetic circuits, state machines, memories, etc.), culminating in the conceptual design of a full but basic CPU (a mini MIPS processor).  The course ends with a brief overview of some of the more advanced topics, such as pipelining and cache memory.
+
+<h3><a name="audience">Target Audience</a></h3>
+
+<p>
+This course is intended to be an introduction to computer design, and is therefore suitable for all undergraduate students who already have a basic understanding of programming (COMP401 is a prerequisite).  Graduate students from outside of computer science who want basic understanding of computer architecture will also benefit from this course.  Students will be introduced to the conceptual design of a basic microprocessor, along with assembly and C programming.
+</p>
+
+<h3><a name="prerequisites">Prerequisites</a></h3>
+
+<p>
+The prerequisite for this class is COMP 401 (Foundations of Programming).</p>
+</p>
+
+
+<h2><a name="objectives">Goals and Key Learning Objectives</a></h2>
+
+<p>
+A key goal of this course is to demystify the inner workings of a computer.  Students will learn (i) how to program computer hardware at a lower level (in C and assembly language) than they might be used to (e.g., java); (ii) how computer hardware is designed using transistors and logic gates; and (iii) the relationship between hardware and software.  This course will be beneficial both to students who want to pursue a career or further studies in the field of computer architecture and design, and to students who simply want a basic understanding of computer hardware so they can write better software.
+</p>
+
+<h2><a name="#requirements">Course Requirements</a></h2>
+
+<p>
+There will be a lab assignment approximately every week, requiring programming in C and/or assembly.  The last two lab assignments may be substituted by the instructor for a small “lab project”, requiring programming in C and assembly.  In addition, there will be homework assignments covering the theoretical aspects of the course, and quizzes and exams.
+</p>
+
+<p>
+The course is taught in an interactive lecture style.
+Although there are slides and planned topics to discuss, students
+are expected to answer questions during the lecture and 
+ask questions.
+Attendance is expected, but will not be recorded.
+</p>
+
+<h3><a name="recordings">Lecture Recording</a></h2>
+
+<p>Lectures will be recorded and  be made available to the students 
+in the class. These recordings are intended to 
+help students review the material after attending lectures, 
+and are not a substitute for attending lectures in person.
+Lecture attendance is still expected, to facilitate questions, announcements, 
+and discussion.  If lecture recording substantially harms attendance, it will be discontinued.</p>
+
+<p><b>This is a best-effort service
+and should not replace lecture attendance.</b>  Student questions, chalkboard 
+drawings, and other materials may not record properly.  Moreover, 
+my experience has been that a few lectures are lost each semester for 
+unforeseen technical difficulties (e.g., the recording space fills up mid-lecture, a file gets corrupted). </p> 
+
+<h2><a name="dates">Key Dates</a></h2>
+
+<p>There will be one in-class midterm exam: Thurs 03/08, held during class time.</p>
+<p>There will be a final exam on Monday 05/07 at noon.</p>
+
+<p>Please mark your calendars now. <b>If you have a conflict with the midterm, tell the instructor during the first two weeks of class, and we will schedule a makeup for a time before the exam is given to the rest of the class.</b> </p>
+
+<h2><a name="grading">Grading</a></h2>
+
+<p>
+The final grade will be determined as follows:
+The raw scores obtained by all students on each assignment and exam will be
+standardized for that particular assignment or exam either (at my discretion)
+by converting them to percentile scores, or else by applying a linear
+transformation to map the scores to a standard [0, 100] scale.
+A weighted sum of the resulting standardized scores will then be formed
+(with weights as shown below) to obtain a composite score for each student.</p>
+<ul>
+	<li>  Homework                    (25%)   </li>
+	<li>  Labs                        (20%)   </li>
+	<li>  Project                      (5%)   </li>
+	<li>  Quizzes                     (15%)   </li>
+	<li>  Midterm                     (15%)   </li>
+	<li>  Final examination           (20%)   </li>
+</ul>
+<p>I will drop the lowest Homework grade, the lowest lab grade (the project
+will not be dropped), and the two lowest quiz grades.</p>
+
+<p>
+Finally, the composite scores will be ranked, and I will apply a subjective
+method of my choice to determine the cutoffs for each grade category.
+Absolute performance standards, the distribution of composite scores,
+information derived from late homeworks, and class participation are factors
+likely to contribute to this decision.</p>
+
+<p>Attendance and participation in classes, in particular, will be factors
+that can offset borderline grades.  This includes conversations with the
+instructor and TA over email, contributing on Piazza, and so on.  I
+also often take into account evidence of improvement over the course of a
+semester.  However, I will not entertain end-of-term pleas to get a certain
+grade.</p>
+
+<p>So that you can get an idea of how you are doing as the term progresses,
+I will report rough percentile information when I hand back each assignment.
+Final percentile scores will not be computed until after all grade changes
+and corrections have been taken into account at the end of the term.</p>
+
+<p><b>Re-grading</b>: after each grade is given out, you will have a chance
+to discuss it with the grader and the instructor.  You must first discuss
+your grade with the grader, within the first 48 hours after the grade has
+been handed back.  It's highly recommended that you take some time to review
+your entire grade before discussing it with the grader.  After discussing
+your grade with the grader, if you wish, you may discuss it with the
+instructor during office hours or by appointment. <b>If, after discussion 
+with the grader or instructor,
+you ask for an assignment to be regraded, the entire assignment will be regraded.
+Your grade can be improved or harmed by regrading.</b>
+</p>
+
+<p><b>Extra credit:</b> Some labs may include optional challenge problems, which may be completed 
+for extra credit.  Please indicate if you do these when you hand in the lab.
+The instructor may also assign bonus work in class at his discretion.
+Any extra credit points accrued by any student will be used as follows.  
+The final course grade will be assigned as a letter grade which excludes all extra
+credit points.  Then I will apply a subjective method to determine how much
+value to assign to extra credit points.  Extra credit points can only be
+used to raise your final course letter grade.  In other words, <b>you are not
+obligated to do any of the extra credit work</b>, and you can still get an A in
+this course.  <br/><b> A note of caution:</b> in the past, some students have spent 
+too much time working challenge problems and gotten behind on core assignments;
+note that the relative value of extra credit is small compared to the main 
+course assignments.
+</p>
+
+<h3><a name="exams">Examinations</a></h3>
+
+<p>Exams and quizzes are open book and open notes, unless otherwise noted.  You may also bring a basic, non-internet-connected, handheld calculator.  
+The use of a computer is allowed, to access sakai or the course website, but other internet pages (e.g., googling) are not allowed.  Accessing 
+non-approved websites during the exams will be treated as an honor code violation.</p>
+
+<p><i>Special offer</i>: you can write your own exam questions! Submit a question with your solution to course staff in advance of the exam, and if we like it, it will appear on the exam.</p>
+
+
+<!-- XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX -->
+<h3><a name="homework">Homework</a></h3>
+
+<p>
+The out-of-class work in this course will consist of three types of activities:
+</p>
+<ol>
+<li> <p><b>Reading</b> from the textbook and assigned papers.
+        The main purpose of reading is to 
+	provide you with other means to learn the material.
+	Reading in advance of class and giving the basics time to digest
+	also helps one understand more subtle concepts that are 
+	explained in class.
+	You won't be graded on the readings per se, but 
+	reading can improve your exam scores.
+	<br/>
+	Note also that you are resposible for reading all of the
+	posts on the class mailing list (on Piazza this semester).  
+	The list will be an invaluable
+	informational resource for you throughout the class (that's why you
+	must subscribe to it).
+	</p>
+</li>
+
+<li> <p><b>Homeworks</b> handed out in class or electronically.  You are expected to 
+     complete these, in order to help you gain experience
+     reasoning about the issues discussed in class.  
+</li>
+
+<li> <p><b>Labs</b> in which you will gain hands-on experience 
+     with low-level programming.  
+</li>
+</ol>
+<p>
+Reading will take place on an ongoing basis throughout the semester.
+There will be roughly 10 small programming assignments due weekly, and one mini-project,
+due on the last day of class.
+All assignments will be completed individually.
+The exam may also include questions about the labs. </p>
+
+
+<h2> <a name="#policies">Course Policies</a></h2>
+
+<p>
+The course final is given in compliance with UNC final exam regulations and according to the UNC Final Exam calendar.</p>
+
+
+<h3><a name="lateness">Lateness</a></h3>
+
+<p>Each student has <b>72 late hours</b> to be used at his/her discretion
+on programming assignments
+throughout the semester.  After your late hours are exhausted,
+each additional day late will incur a full letter grade penalty.
+In your lab handin code, you must include a file called slack.txt that lists how many late
+hours you have used.  Similarly, homework assignments should list any late hours used on this assignment, and total.
+</p>
+
+
+
+<p>
+Conflicts with other courses, research deadlines, holidays, etc. are unavoidable.
+Thus, you are expected to budget these to account for your other obligations,
+as well as plan ahead and start early.
+</p>
+
+<p>
+The lowest grade you will receive for lateness is a D.
+If you turn nothing in by the last day of classes for a given lab,
+you will get an F for that lab.
+If you turn in all programming assignments on the last day, late assignment may 
+receive up to 60% of the credit.
+</p>
+
+<p> I would recommend turning in what you have by the deadline for a
+lab, and then submit an updated version late if it will improve your
+grade after the deducted late penalties.  Course staff will generally
+not grade labs until several days to a week after they are turned in.
+</p>
+
+<p>
+Exemptions to the lateness rule will be allowed in three cases:
+</p>
+
+<ol>
+<li> Illness, which has to be documented by a doctor and approved by the university.</li>
+<li> Death in the immediate family.</li>
+<li> Accomodations for students with disabilities, as prescribed by the university.</li>
+</ol>
+
+<p>No extensions will be given for any other reason.</p>
+
+
+<!-- XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX -->
+<h3><a name="dishonesty">Honor Code</a></h3>
+<p>All enrolled students must complete <a href="honesty.pdf">this homework</a>,
+which explores academic integrity.  Course staff will not grade any assignments for a student
+until this form is received.</p>
+
+<p>You are allowed to (actually, encouraged to) discuss basic concepts as well as assignment tasks with other students.  However, you are required to write the solutions and code assignments individually:  i.e., what you hand in must be your own work.  
+Also, you may not use solutions from previous offerings of the course.  Not following these rules is a violation of the honor code.</p>
+
+<p>
+You <i>may discuss</i> the
+programming assignments with anyone you like in general terms, but you <em>may not</em> share
+
+<i>code</i> with anyone other than course staff.
+The code you submit must be your own work, and only your own work.  Any evidence
+that source code has been copied, shared, or transmitted <em>in any way</em>
+between students (this includes using source code written by others in
+previous semesters, or at other universities!) will be
+regarded as evidence of academic dishonesty.  
+</p>
+
+<p><b>Handing in someone else's work is expressly forbidden.</b></p>
+
+<p>
+Some more specific guidelines for the labs:
+</p>
+<ul>
+ <li>You should not discuss actual code, in any form.  You may not discuss code at a white board.  You may not help each other debug your code.</li>
+ <li>You must write down the names of people with whom you discussed the assignment and what you discussed with them. If student A gets an idea from student B, both students must write down that fact and also what the idea was. </li>
+ <li>You must further acknowledge any other contributions (for example, ideas from Web sites or other sources). </li> 
+ <li>Take suitable precautions to protect your written work.  For instance, do not leave printouts lying around, lest you be suspected as an accessory to cheating.</li>
+ <li>You may not look at code from previous years of this course.</li>
+ <li>You may not look at code from similar courses at other universities.</li>
+ <li><b>Do not show another person (other than the instructor or TA) your work until after the semester end.</b>  Because we have a very liberal lateness policy, you should not assume that another student has completed an assignment after the deadline.</li>
+</ul>
+
+<p>
+Note that the course staff will use
+tools such as MOSS to detect cheating.  These tools are very good
+at comparing large sets of programing assignments and
+correlating those that have a shared code basis, <i>even</i> if the code has
+been changed significantly!  
+</p>
+
+<p> You are welcome to use existing public libraries in your
+programming assignments (such as public classes for queues, trees,
+etc.) You may also look at operating systems code for public domain
+software such as Linux. Such activities qualify under approved
+collaboration practices, and you are welcome to take advantage of
+them.  Note that you <b>must</b> cite and 
+ acknowledge those sources properly.  Not doing so
+constitutes academic plagiarism, and will not be tolerated.</p>
+
+<p> I am very serious about not tolerating academic dishonesty.
+Unacceptable collaboration, copying or unapproved use of any code, or
+failure to attribute sources used to formulate a homework solution
+will be considered a violation of the UNC Honor Code and will be
+reported to the Student Attorney General.
+</p>
+
+<p>Intellectual dishonesty can end your career, and it is your responsibility to stay on the right side of the line. If you are not sure about something, ask.</p>
+
+<h3 name="cheating">Cheating Yourself</h3>
+
+<p>Let me also appeal to your better nature, and remind you of what you will miss out on if
+       you engage in dishonest behavior.</p>
+
+<p>This is a demanding course, and computer science is a demanding major.  A successful CS student 
+	will learn many skills that are in high demand on the job market.
+	In this course, I hope you will learn to do low-level system programming---a very	
+	valuable skill.</p>
+
+<p>It is my experience that there are some skills that can only be learned 
+      through struggling with a problem, such as debugging a complex system
+      or synchronization design.  If you "take a shortcut" by cheating,
+      you will nominally complete the assignment, but you are cheating yourself
+      of learning how to fix these problems in the future.</p>
+
+<p>By analogy, this class is like signing up with a personal trainer.  If you 
+      tell your trainer you did all your exercises while she had her back turned,
+      are you actually going to be stronger?</p>
+
+<p>When you graduate, I hope you will get a good job.  Your employer and colleagues
+	will expect you to be a master programmer.  If you are not a master programmer, 
+	and you won't be if you violate the academic integrity policy,
+	you will not have a long or rewarding career.
+	</p>
+
+<p>In summary, these academic honesty guidelines are in your long-term interest.</p>
+
+
+
+<h3><a name="caveat">Disclaimer</a></h3>
+<p>The professor reserves to right to make changes to the syllabus, including project due dates and test dates. These changes will be announced as early as possible.
+</p>
+
+
+
+<h3><a name="acks">Acknowledgements</a></h3>
+<p>Portions of this course design, organization, policies, syllabus, web design, etc. came from Montek Singh and Michael Bender. 
+</p>
+
+
+</div>
+
+<hr />
+<p class="lastupdated">Last updated: 2018-02-17 11:48:55 -0500
+ [<a href="http://validator.w3.org/check?uri=referer">validate xhtml</a>]</p>
+</body>
+</html>

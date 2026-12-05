@@ -1,0 +1,429 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html 
+ PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+ "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>COMP 630: Take-Home Final: Linux Kernel Extensions</title>
+<link rel="stylesheet" type="text/css" href="style.css" />
+</head>
+<body>
+<h1>COMP 630: Take-Home Final: Linux Kernel Extensions</h1>
+<div id="topnavbar">
+<ul class="topnavlist">
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Schedule</a></li>
+<li><a href="policies.html">Syllabus</a></li>
+<!--<li><a href="tentativeschedule.html">Tentative schedule</a></li>-->
+<li><a href="labs.html">Labs</a></li>
+<li><a href="tools.html">Tools</a></li>
+<li><a href="reference.html">Reference</a></li>
+<li><a href="announcements.html">Announcements</a></li>
+<li><a href="mailing.html">Mailing List</a></li>
+</ul>
+</div>
+
+<script type="text/javascript" src="labs.js"></script>
+
+<p>
+<b>Due on Weds, May 8, 2024, 11:59 PM<br/>
+</b>
+Note: You may not use late hours on this take-home exam.  You may complete this assignment in teams of up to 3, which do not necessarily have to be the same team as the rest of the semester.
+</p>
+
+<h2>Introduction</h2>
+
+<p>
+This take-home exam will introduce you to Linux kernel programming and
+OS security issues, by implmenting a few simple commands in a kernel, followed by a back-dorr that escalates privilege.
+This lab is designed to be a bit more open-ended.
+</p>
+
+<p>The course staff have provided you with a starter code that provides some
+useful scaffolding.
+</p>
+
+<h2>Getting the Starter Code</h2>
+
+<p>You will need to click on
+<a href="https://classroom.github.com/a/KtkGNnbZ">this link</a> to create a private repository for your
+code.</p>
+
+<p>Once you have a repository, you will need to clone your private repository (see the URL under the green "Clone or Download" button, after selecting "Use SSH".  For instance, if your private repo is called final-team-don:</p>
+
+<pre><code>walter% <kbd>git clone git@github.com:comp630-s24/final-team-don.git</kbd></code></pre>
+
+
+<h2>Development Environment</h2>
+
+<p>
+There are a number of ways to do kernel development, but we are going to follow a methodology similar to
+what we have done with JOS - run our test kernel under qemu, and attach using gdb.</p>
+
+<h3>For Your Safety</h3>
+
+<p>We assume you will work primarily on walter, where you don't have administrator privilege.
+If you find yourself wanting to work on another system, please note:<p>
+
+<p><b>Modifying the OS kernel on your system can lose all data on the system!</b>
+If you introduce a null pointer in a regular program, it crashes and loses all of its data;
+the same is true of an OS kernel.  If you introduce a bug in the OS, it will crash.
+When an OS crashes, it can corrupt the file system and lose all of your data
+(but we hope it won't).  Thus, it is essential that you do two things to
+protect yourself.</p>
+
+<p><b>Push your code to another machine before testing.</b>
+Before you install and test kernel code, be sure to use git to commit and push
+your code to another location (e.g., github).  That way, if the file system is corrupted,
+you don't lose your work.  If you don't want to inflict untested code on your teammates,
+create a branch in git.
+</p>
+
+
+<h3>Building a minimal Linux kernel</h3>
+
+<p>
+For this assignment, we will use Linux version 6.8.7.  Start by downloading the source from here:
+</p>
+
+<pre><code>wget https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.8.7.tar.xz
+tar xf linux-6.8.7.tar.xz
+</code></pre>
+
+<p>Normally, you would configure the build options using <kbd>make menuconfig</kbd>.
+However, we will provide you with a build configuration file as part of the starter code,
+called <code>qemu.config</code>, which you should copy into the kernel source directory and then compile Linux:</p>
+
+<pre><code>cp qemu.config linux-6.8.7/.config
+cd linux-6.8.7
+make olddefconfig
+make -j 24
+</code></pre>
+
+<p>At this point your uncompressed kernel is in <code>vmlinux</code>, and the compressed boot images is in <code>arch/x86/boot/bzImage</code>.</p>
+
+<h3>Building the starter code</h3>
+
+<p>
+In the lab4 directory, type <kbd>make</kbd> to build the <code>630hax.ko</code>
+kernel module.  The makefile assumes that the kernel is in <code>./linux-6.8.7</code> directory under the starter code; if you put the kernel source elsewhere, you can specify this with the environment variable <kbd>KERNELDIR</kbd>.</p>
+
+
+
+<h3>Disk Image</h3>
+
+<p>
+Download a disk image <a href="http://www.cs.unc.edu/~porter/jammy.raw">here</a>, which is a file that qemu will treat like a disk.  The disk image contains
+a simple Ubuntu file system.</p>
+
+<p>You may also build the image from scratch, using <kbd>./build-img.sh</kbd>, on your own system (this script requires root privilege); the result will be the same (and it will take longer).</p>
+
+<p>
+We provide several scripts that will allow you to mount the image (<code>mount-img.sh</code>), unmount it (<code>umount-img.sh</code>), copy in the module (<code>cp-module.sh)</code>, and boot a VM (<code>startvm.sh</code>).  A typical workflow might look like this:
+</p>
+
+<pre><code>make
+./cp-module.sh
+./startvm.sh
+</code></pre>
+
+<p>
+A window should pop up with the console.  The root account on the image has no password.  <b>You will need an ssh connection that forwards the X11 protocol for this to
+work.</b>  To do this, use the <kbd>ssh -Y walter</kbd> command.  This also requires you to install an X11 server on your laptop/desktop system.  For Linux distributions, this will be there by default.  For OS X, you can use <a href="https://www.xquartz.org/">XQuartz</a, and for Windows, you can use <a href="https://sourceforge.net/projects/vcxsrv/">VcXsrv</a>or PuTTY.  You can also install Linux in a VM.
+</p>
+
+<p>Further note: if you are off campus, you will need to install the UNC Cisco VPN client for this to work.  There are reports that VcXsrv does not work off campus, but putty does.</p>
+
+<p>Once you log in as root, you can load the kernel module by typing <kbd>insmod ./630hax.ko</kbd>;
+the module can be unloaded by typing <kbd>rmmod 630hax</kbd>.
+You can view all loaded modules by reading the output of the <kbd>lsmod</kbd> command.
+You can confirm that the 630hax module was loaded by checking the output of <kbd>dmesg</kbd>:
+</p>
+<pre><code>[   20.467846] init: plymouth-upstart-bridge main process (821) killed by TERM signal
+[  162.349918] init: tty1 main process ended, respawning
+[  225.170703] init: tty1 main process ended, respawning
+[  279.530944] init: tty1 main process ended, respawning
+[ 5822.253745] Hello, comp 630 world
+</code></pre>
+
+<h3>A note on VcXsrv:</h3>
+
+<p>
+For the Windows users, Rohan Wagle kindly shared the following notes on VcXsrv:</p>
+
+<p>
+After installing, to start VcXsrv for some reason it's called XLaunch in Windows search.
+Search for XLaunch and launch it, then click the option for "Multiple Windows". Keep Display Number set to -1. Then press Next.
+Choose "Start no client" and press Next. Then keep all the checkboxes selected on the next screen, including "Disable access control".
+Press Next and then Finish. The VcXsrv window will disappear, but it will be in your Windows taskbar tray. You can kill it later by right-clicking its tray icon and clicking Exit.
+</p>
+
+<p>
+Open Windows Terminal or Putty and ssh into the remote Linux machine, using the -X flag in the ssh command.
+Once you're logged into the Linux machine, set the DISPLAY environment variable to your Windows machine's ip address with ":0" at the end.
+For example, if my Windows machine's ip address on the network is 192.168.1.123, then I'd enter the following on the Linux machine ssh session:
+</p>
+
+<pre><code>export DISPLAY="192.168.1.123:0"
+</code></pre>
+
+<p>
+Then you should be able to open an Xwindow application in Windows coming from the Linux machine.
+</p>
+
+
+
+<h3>Debugging the kernel module</h3>
+
+<p>Similar to JOS, we can use gdb to attach to and debug the kernel and our module.  In one terminal instance, type:</p>
+
+<pre><code>$ ./startvm.sh -g
+gdb is listening on port 6000
+</code></pre>
+
+<p>Note that your gdbport will vary and may not be 6000 (each student should get a unique one).
+But you will need to note it for use below:</p>
+
+<p>In another terminal, type:</p>
+
+<pre><code>$ gdb ./linux-6.8.7/vmlinux
+GNU gdb (Ubuntu 12.1-0ubuntu1~22.04) 12.1
+Copyright (C) 2022 Free Software Foundation, Inc.
+License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>
+This is free software: you are free to change and redistribute it.
+There is NO WARRANTY, to the extent permitted by law.
+Type "show copying" and "show warranty" for details.
+This GDB was configured as "x86_64-linux-gnu".
+Type "show configuration" for configuration details.
+For bug reporting instructions, please see:
+<https://www.gnu.org/software/gdb/bugs/>.
+Find the GDB manual and other documentation resources online at:
+    <http://www.gnu.org/software/gdb/documentation/>.
+
+For help, type "help".
+Type "apropos word" to search for commands related to "word"...
+Reading symbols from ./linux-6.8.7/vmlinux...
+(gdb) target remote localhost:6000
+Remote debugging using localhost:6000
+0x000000000000fff0 in exception_stacks ()
+(gdb) c
+</code></pre>
+
+<p>Once you have the kernel running, you will need to load your module.  However,
+you need to know the base address for the symbols, which is determined dynamically.
+You can get this information from <code>/proc/modules</code>, but you must read this as root:
+</p>
+
+<pre><code>$insmod 630hax.ko
+$cat /proc/modules
+630hax   12288 0 - Live 0xffffffffc0118000 (0)
+</code></pre>
+
+<p>The value 0xffffffffc0118000 is the base address of the kernel module.
+This will change from run-to-run, unfortunately.  So you will need to get this value, and
+teach gdb where to find your module source.  In the gdb window:</p>
+
+<pre><code>(gdb) add-symbol-file 630hax.ko 0xffffffffc0118000
+add symbol table from file "630hax.ko" at
+	.text_addr = 0xffffffffc0118000
+(y or n) Y
+Reading symbols from 630hax.ko...
+(gdb) b exit_630hax
+Breakpoint 1 at 0xffffffffc0118280: exit_630hax.
+(gdb) c
+Continuing.
+</code></pre>
+
+<p>Once you unload the modulew with <kbd>rmmod 630hax</kbd>, you should get a breakpoint in gdb:
+</p>
+
+<pre><code>Thread 1 hit Breakpoint 1, exit_630hax () at /home/porter/comp630-s24/assignments/final/630hax.c:144
+144	{
+(gdb) bt
+#0  exit_630hax () at /home/porter/comp630-s24/assignments/final/630hax.c:144
+#1  0xffffffff81139ea2 in __do_sys_delete_module (name_user=<optimized out>, flags=<optimized out>)
+    at kernel/module/main.c:755
+#2  0xffffffff81139f97 in __se_sys_delete_module (flags=<optimized out>, name_user=<optimized out>)
+    at kernel/module/main.c:698
+#3  __x64_sys_delete_module (regs=<optimized out>) at kernel/module/main.c:698
+#4  0xffffffff81003c51 in x64_sys_call (regs=regs@entry=0xffffc900002f7f58, nr=<optimized out>)
+    at ./arch/x86/include/generated/asm/syscalls_64.h:177
+#5  0xffffffff81f3227b in do_syscall_x64 (nr=<optimized out>, regs=0xffffc900002f7f58) at arch/x86/entry/common.c:52
+#6  do_syscall_64 (regs=0xffffc900002f7f58, nr=<optimized out>) at arch/x86/entry/common.c:83
+#7  0xffffffff82000135 in entry_SYSCALL_64 () at arch/x86/entry/entry_64.S:121
+#8  0x00005644116df480 in ?? ()
+#9  0x00007ffe9290b89c in ?? ()
+#10 0x00005644116de2a0 in ?? ()
+#11 0x00007ffe9290a590 in ?? ()
+#12 0x0000000000000000 in ?? ()
+(gdb) c
+</code></pre>
+
+<p>And, from here, you can use gdb as with a user-space program --- setting break points, inspecting local variables, etc.</p>
+
+<h3>Understanding the Skeleton Code</h3>
+
+<p>All kernel modules provide an init and exit method, which are called when the module
+is loaded and unloaded, respectively.  This is currently all the 630hax module includes;
+many modules will create devices or register other callbacks.
+</p>
+
+<p>The 630hax module also provides examples of how to find kernel functions.
+Allowed functions are exported explicitly as symbols: a module can simply call these.
+</p>
+
+
+<p><b>Note:</b> You may not need the particular functions we provide or call in the starter code---don't feel
+like you are doing anything wrong if you don't use them.  These are provided only as examples
+of how to find functions you may need.</p>
+
+<h2>Helpful Resources</h2>
+
+<p>The best resource to finding kernel function is the Linux Cross-Reference (LXR),
+located at <a href="https://elixir.bootlin.com/">http://elixir.bootlin.com/</a>.
+This site includes a number of useful features that can help you
+find your way through the source code.</p>
+
+<p>These books (available through the campus Safari Online subscription), also
+are a helpful reference in understanding Linux kernel code:</p>
+<ul>
+<li>  <p>Daniel P. Bovet &amp; Marco Cesati<br/>
+	  <em>Understanding the Linux Kernel (3rd edition)</em><br/>
+	  O'Reilly &amp; Associates, Novemeber 2005.<br/>
+	  ISBN: 0596005652
+	</p>
+</li>
+<li> <p>Jonathan Corbet; Alessandro Rubini; Greg Kroah-Hartman<br/>
+     <em>Linux Device Drivers (3rd edition)</em><br/>
+     	  O'Reilly &amp; Associates, February 2005.<br/>
+	  ISBN-13: 978-0-596-00590-0
+	  <br/>
+     </p>
+  </li>
+</ul>
+
+<h2>Core Assignment</h2>
+
+<p>
+The first exercise will be to write a simple <code>/proc</code> file.  A proc file
+is a pseudo-file --- it is not persistent, and really just a file interface to some
+kernel variable or data structure.  The proc file system can also be thought of as an
+alternative system call interface.
+</p>
+
+<div class="required">
+<p><span class="header">Exercise 1.</span> (10 points)
+	 Create a file, <code>/proc/running_total</code> that implements
+	 a simple running total in the kernel.  When a user writes
+	 a number into this file, it is added to the running total.
+	 When a user reads the file, they should see the sum of all previous
+	 numbers written to the file.
+	 <br/>
+	 For example:
+<pre><code># echo 3 > /proc/running_total
+# echo 2 > /proc/running_total
+# cat /proc/running_total
+5
+# echo 0 > /proc/running_total
+# cat /proc/running_total
+5
+# echo -5 > /proc/running_total
+# cat /proc/running_total
+0
+</code></pre>
+	<br/>
+	We provide some starter code.  We suggest starting with
+	the read hook, which will initially just
+	return zero until the write hook is implemented.
+	 <br/>
+	Be sure to use a lock to properly synchronize accesses to the total.
+	We suggest using a spin_lock, since one can update this structure without
+	blocking.
+</p></div>
+
+<p>
+The second exercise will be a bit more complicated - requiring you to allocate
+linked list nodes to store data, iterate over them, and add entries in sorted order.
+</p>
+
+
+<div class="required">
+<p><span class="header">Exercise 2.</span> (15 points)
+	 Create a second file, <code>/proc/sorted_list</code> keeps
+	 a linked list of that implements a sorted list (ascending) of
+	 numbers written to the file.  When one reads it, they get a line-by-line
+	 listing of the numbers that were previously entered, in sorted order.
+
+	 <br/>
+	 For example:
+<pre><code># echo 4 > /proc/sorted_list
+# echo 0 > /proc/sorted_list
+# echo -3 > /proc/sorted_list
+# echo -3 > /proc/sorted_list
+# echo -2938 > /proc/sorted_list
+# echo 3934 > /proc/sorted_list
+# cat /proc/sorted_list
+-2938
+-3
+-3
+0
+4
+3934
+</code></pre>
+	 <br/>
+	As before, be sure to use a lock to protect the list!  You may use the
+	same spin lock as Exercise 1.  Also, be sure to free the list nodes
+	when the module exits.
+</p></div>
+
+<p>The final exercise will demonstrate the power of a kernel module
+in an unsafe language in one big address space: the ability to make
+unsanctioned changes to a data structure.  Here, we will get the
+current process's task struct (i.e., thread control block)
+and modify the current process's id, or pid.
+</p>
+
+<div class="required">
+<p><span class="header">Exercise 3.</span> (10 points)
+	 Create a third, write-only file, <code>/proc/set_pid</code> that
+	 allows the user to overwrite their pid(!!).  In other words,
+	 if my process is initially pid 400, and we write 390 into the
+	 file, subsequent calls to <code>getpid()</code> from the process should return
+	 390.
+	 <br/>
+
+	 Because the shell forks heavily, one cannot easily test this
+	 with shell commands.  We have provided a test utlity, called
+	 <code>pid_test</code> that prints the current pid, writes the new
+	 pid to the proc file for you, and prints the result of a
+	 subsequent getpid() call.
+<pre><code># ./pid_test 400
+Setting pid to 400
+My initial pid is 169
+My new pid is 400
+</code></pre>
+	Here, 400 is the desired pid.  169 is the original pid of
+	this process, and will change from run to run.
+	<br/> Note that Linux has some complexity around
+	 namespaces and pid sharing for threads.  We are also doing
+	 some things here that are not supported, in part by copying
+	 code from the kernel that is not exported as a module API.
+	 As a result the code has a few notes about how our style is
+	 not what you should do in real code.  Specifically, we just
+	 need to leak pid structures, and we abuse rcu_dereference()
+	 to write.  </p></div>
+
+
+
+<p> <b>This completes the take-home final.</b> As usual, hand in your
+work to gradescope.  Please be sure not to include the Linux source or
+kernel binary in your handin - we will use the same Linux kernel
+(6.8.7) and configuration file (qemu.config) for testing and grading.
+There is no auto-grader; these will be hand-graded.  </p>
+
+
+<hr />
+<p class="lastupdated">Last updated: 2025-05-13 10:27:34 -0500
+ [<a href="http://validator.w3.org/check?uri=referer">validate xhtml</a>]</p>
+</body>
+</html>

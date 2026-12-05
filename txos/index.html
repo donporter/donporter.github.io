@@ -1,0 +1,188 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html lang="en">
+<head>
+<link rel="stylesheet" href="home.css" type="text/css"/>
+<title>Operating System Transactions</title>
+</head>
+
+<body>
+
+<h1 style="letter-spacing: .1em;">Operating System Transactions</h1>
+
+<p>
+Operating systems manage resources, including files, memory mappings,
+pipes, and child processes, for applications, yet do not provide a
+mechanism for applications to ensure logically consistent updates.
+For instance, the file referred to by a path name may change between
+a <code>stat</code> system call and an <code>open</code>, allowing a malicious
+process to trick an honest one into opening an incorrect file (this
+race condition is commonly referred to as a
+Time-Of-Check-To-Time-Of-Use, or TOCCTOU race).  As multi-core chips
+and OS-level concurrency become widespread, race conditions in the
+system call API will become increasingly problematic.
+</p>
+
+<p>
+This research project aims to address this issue
+by adding transactions to the system call API.
+A <em>system transaction</em> executes a series of system calls in
+isolation from the rest of the system and atomically publishes the
+effects to the rest of the system.
+</p>
+
+<p>
+<b>TxOS</b> is a proof-of-concept implementation of system
+transactions in the Linux 2.6.22.6 kernel.  TxOS runs on commodity
+hardware and supports transactional semantics for 150 system calls.
+</p>
+
+<h2>Code Release</h2>
+
+<p> The TxOS source code is available <a
+href="https://github.com/ut-osa/txos">here</a>, by
+anonymous git or tar.bz2 download.</a>
+
+<!-- pubs -->
+<a name="pubs"></a>
+<h2>Publications</h2>
+<ul>
+	<li>
+	<a href="../pubs/sosp063-porter.pdf">
+	Operating Systems Transactions</a><br/>
+	Donald E. Porter, Owen S. Hofmann, Christopher J. Rossbach,
+	Alexander Benn, and Emmett Witchel. <br/>
+In the Proceedings of the 22nd ACM Symposium on Operating Systems
+Principles (<a href="http://www.sigops.org/sosp/sosp09/">SOSP
+'09</a>), Big Sky, MT, October 2009.
+	</li>
+<br>
+	<li>
+	<a href="../pubs/porter09hotos.pdf">
+	Operating System Should Provide Transactions Transactions</a><br/>
+	Donald E. Porter and Emmett Witchel. <br/>In Proceedings of the
+	12th Workshop on Hot Topics in Operating Systems (HotOS '09),
+	Monte Verita, Switzerland.  May 2009.
+	</li>
+<br>
+	<li>
+	<a href="../pubs/txos-osdi08poster.pdf">
+	Operating System Transactions</a>.<br/>
+	Donald E. Porter, Indrajit Roy, and Emmett Witchel.<br/>
+	Poster at (OSDI '08), San Diego, CA.  December 2008.
+	</li>
+
+</ul>
+
+<h2>Frequently Asked Questions</h2>
+<p/>
+
+<p>
+<b>What is the performance overhead of using transactions?</b><br/>
+It varies with workload, but for larger-scale benchmarks it in the
+very reasonable range of 1-2x overhead.
+
+<br/>While further engineering may lower these overheads, system
+transactions incur a certain amount of unavoidable overheads.  As a
+result, TxOS is designed to minimize the overhead for applications that
+do not use transactions.  Currently, the overhead for
+non-transactional system calls on on TxOS ranges from 0-50%.
+</p>
+
+<p>
+<b>Is TxOS a transactional file system?</b><br/>
+No, transactions in TxOS apply to <b>all</b> system-managed resources,
+not a single file system.  As a result, much of the functionality
+needed to implement a transactional file system, such as conflict
+detection and version management, is implemented in shared kernel
+code, rather than file system-specific modules.  This shared kernel code
+makes it fairly simple to convert a standard Linux file system, such
+as ext3 into a transactional file system.
+</p>
+
+<p>
+<b>What happens in TxOS if an application performs I/O in a transaction?</b><br/>
+
+When an application writes to a device or socket, the OS generally
+buffers the data in memory for a time so that it may optimally
+schedule device accesses.  TxOS leverages this buffering to hold
+writes in memory until a transaction commits.  This approach supports
+a fairly simple implementation and incremental adoption.
+<br>
+
+There are two limitations to this that will be explored in future
+work.  First, the amount of data that a transaction can access must
+fit in main memory.  This can be ameliorated by spilling data to
+swap or unused disk blocks.
+<br>
+The second problem is that this prevents an application from sending a
+request out on the network and receiving a response in the same
+transaction.  There are many network requests that are idempotent or
+protocols that could support transactions.
+</p>
+
+<p>
+<b>How do system transactions relate to transactional memory?</b><br/>
+
+Transactional memory (TM) provides the abstraction of atomic and isolated
+access to memory.  TM can be implemented in software or hardware, and
+generally targets user-level data structures.  A key problem for TM is
+that it does not isolate or atomically execute system calls.  <br/>
+
+System transactions can be integrated into TM systems to extend
+the ACID properties from user-level memory to include system calls.
+We have extended both a hardware TM system (MetaTM) and a software TM
+system (DATM-J) to use system transactions.
+</p>
+
+<p>
+<b>Do system transactions require transactional memory?</b></br>
+
+No.  Moreover, transactional memory applied by rote to the OS is
+insufficient to provide system transactions; OS extensions are
+required.  TxOS does apply techniques and insights from TM to
+implement system transactions.
+</p>
+
+<p>
+<b>How is TxOS related to TxLinux?</b></br>
+
+While both systems were built by many of the same researchers, the
+systems were built to explore completely unrelated questions<br/>
+
+TxLinux is a system that extended Linux to use hardware TM for
+synchronization within the kernel.  TxLinux does not change the
+API the OS presents to applications, and is insufficient to provide
+system transactions.  Moreover, TxLinux requires hardware that is not
+yet available, whereas TxOS runs on commodity hardware.
+
+</p>
+<p>
+<b>Can system transactions be implemented in other operating systems?</b><br/>
+
+Yes.  While our prototype implementation is on Linux, our techniques
+are sufficiently general that they could be adopted by other operating
+systems.
+</p>
+
+<!-- people -->
+<a name="people"></a>
+<h2>People</h2>
+<ul class="stufflist">
+	<li>Alexander Benn</li>
+	<li>Owen S. Hofmann</li>
+	<li>Donald
+	E. Porter</li>
+	<li><a href="http://www.cs.utexas.edu/~rossbach/">Christopher J. Rossbach</a></li>
+	<li><a href="http://www.cs.utexas.edu/~witchel">Emmett Witchel</a></li>
+</ul>
+
+<h3>Other contributors</h3>
+<ul class="stufflist">
+	<li>Andrew Matsuoka</li>
+	<li><a href="https://www.indrajitroy.com/">Indrajit Roy</a></li>
+
+</ul>
+
+
+</body>
+</html>

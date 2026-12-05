@@ -1,0 +1,729 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html 
+ PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+ "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>CSE 591: Lab 1: Paravirtual VMM</title>
+<link rel="stylesheet" type="text/css" href="style.css" />
+<meta http-equiv="Content-Script-Type" content="text/javascript" />
+<script type="text/javascript" src="/util.js">
+</script>
+</head>
+<body>
+<h1>CSE 591: Lab 1: Paravirtual VMM</h1>
+<div id="topnavbar">
+<ul class="topnavlist">
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Schedule</a></li>
+<li><a href="policies.html">Syllabus</a></li>
+<li><a href="labs.html">Labs</a></li>
+<li><a href="tools.html">Tools</a></li>
+<li><a href="reference.html">References</a></li>
+<li><a href="mailing.html">Mailing List</a></li>
+<!--<li><a href="tentativeschedule.html">Tentative schedule</a></li>-->
+<li><a href="announcements.html">Announcements</a></li>
+</ul>
+</div>
+
+<script type="text/javascript" src="labs.js"></script>
+
+<p>
+Due 11:59 PM, Friday, April 4, 2014</b>
+</p>
+
+<h2>Introduction</h2>
+<p>
+This lab will guide you through writing a basic paravirtual 
+hypervisor.
+We will use the bochs x86 emulator, which has support
+for Intel's VT-x hardware support.
+The main topics this lab will cover are:
+bootstrapping a guest OS, programming extended page tables,
+emulating privileged instructions, and using hypercalls to implement
+hard drive emulation over a disk image file.
+
+</p>
+
+<h3>Software Setup</h3>
+<p>
+The files you will need for this and subsequent lab assignments in this
+course are distributed using the <a href="http://git-scm.com/">Git</a>
+version control system.
+</p>
+
+<p>
+Git is a powerful, but tricky, version control system.
+We highly recommend taking time to understand git so that you will be comfortable using it during the 
+labs.
+We recommend the following resources to learn more about git:
+<ol>
+<li> <a href="http://www.sbf5.com/~cduan/technical/git/">Understanding git conceptually</a>
+This is a MUST READ if you want to work on git smoothly. (You may 
+skip the last part: Rebasing, for now)</li>
+<li> <a href="http://try.github.com/levels/1/challenges/1">Quick 15-20 mins online exercise to get to know git.</a></li>
+<li> <a href="http://www.kernel.org/pub/software/scm/git/docs/user-manual.html">Git
+user's manual</a></li>
+<li> If you are already familiar with other version control
+systems, you may find this
+<a href="http://eagain.net/articles/git-for-computer-scientists/">CS-oriented
+overview of Git</a> useful.</li>
+</ol>
+</p>
+
+<p>
+Each student (enrolled and on the waiting list) 
+will be given a virtual machine on the OS teaching cluster 
+with the basic required software installed.  
+You will have root access to this machine, and be able to install additional 
+tools (editors, debuggers, etc) as you see fit.
+</p>
+
+<p>
+You are also welcome to install the needed software on your own laptop.
+The course staff is not available to help you debug your personal
+laptop configuration.
+The <a href="tools.html">tools page</a>
+has directions on how to set up <tt>bochs</tt> and <tt>gcc</tt> for
+use with JOS.
+</p>
+
+<h3>VM Setup</h3>
+
+<p>Each student currently enrolled or on the waiting list will be
+assigned a VM, IP, and an initial password.  Newly enrolled students will 
+be assigned a VM within a few days of enrolling.</p>
+
+<p>
+To get started with your VM, you must do some system setup.  
+You must initially setup your VM via the vSphere client; after setup is complete
+you can use ssh to access your VM. </p>
+
+<p> Use a remote desktop client to connect to connect to ts1.cs.stonybrook.edu:22.
+Use <kbd>CS\userid</kbd> to log in, using the same username and password you use for department email.
+</p>
+
+<p>Start the vSphere client.  Select the vm server assigned to you, eg. <kbd>esx1sc.cs.stonybrook.edu</kbd> and again use your CS department credentials.  Your VM assignment should indicate which esx server 
+to log into.  Ignore the SSL warning.</p>
+
+<p>Once you have logged in, click on "Inventory", then select your VM from the list.  Right click on it, and select "Open Console."  Click the green "Play" button to start the VM.  You can log in with the provided account and initial password.  <b>Immediately change your password!</b></p>
+
+<!--
+<p>Make the following changes to your VM:</p>
+<ol>
+<li> Change the ethernet interface and IP address.
+     <pre> sudo vi /etc/network/interfaces</pre>
+     Change eth0 to eth1.
+     Change the IP address to your assigned IP.
+</li>
+<li> Change the hostname in /etc/hostname to your assigned hostname.</li>
+<li> Change the hostname and IP address in /etc/hosts to your assigned hostname and IP.</li>
+<li> Reboot.  <pre>sudo shutdown -r now</pre></li>
+</ol>
+--!>
+
+<p> After booting, the VM will be available via an ssh client on port 130 (use the -p option to specify a port, or add an entry to your .ssh/config file.).</p>
+
+<p> <b>Warning:</b> It is highly advisable that you take a checkpoint of your VM at this point, especially if you intend to modify packages on the VM.  This allows you to rollback the VM to a working state without CS department administrator help (which is not available on the weekends or late at night) if something goes horribly wrong.  The button to take a checkpoint in vSphere is next to the button you used to power on the VM.</p>
+
+<p> <b>Good citizenship.</b>  You have administrator access to this VM and can install anything you like.  That said, to keep load down, DO NOT INSTALL A GRAPHICAL DESKTOP on the VM.  You may tunnel the X protocol (ssh -X) to your local machine and display your editor in a window.</p>
+
+<h3>Intalling an X server</h3>
+
+<p>You can install a simple X server without a complete desktop, which will allow you to forward the bochs console window back to your desktop.</p>
+<pre>
+sudo apt-get install xorg
+sudo X
+</pre>
+
+<!--
+
+<h3>Updating qemu</h3>
+
+<p>Unfortunately, the version of qemu included in the lab VMs does not work properly with gdb and JOS.  Please update the installed qemu packages on your VM with these commands:</p>
+
+<pre>
+wget http://www.cs.stonybrook.edu/~porter/courses/cse591/s14/qemu/qemu_0.12.5+noroms-0ubuntu7.10_i386.deb
+
+wget http://www.cs.stonybrook.edu/~porter/courses/cse591/s14/qemu/qemu-common_0.12.5+noroms-0ubuntu7.10_all.deb
+
+wget http://www.cs.stonybrook.edu/~porter/courses/cse591/s14/qemu/qemu-kvm_0.12.5+noroms-0ubuntu7.10_i386.deb
+
+wget http://www.cs.stonybrook.edu/~porter/courses/cse591/s14/qemu/qemu-kvm-extras_0.12.5+noroms-0ubuntu7.10_i386.deb
+
+sudo dpkg -i qemu_0.12.5+noroms-0ubuntu7.10_i386.deb qemu-common_0.12.5+noroms-0ubuntu7.10_all.deb qemu-kvm_0.12.5+noroms-0ubuntu7.10_i386.deb qemu-kvm-extras_0.12.5+noroms-0ubuntu7.10_i386.deb
+</pre>
+
+--!>
+
+<h3>Picking your group</h3>
+
+<p>
+You may do the lab alone, or in a team of any size you like.  If you work as a team, you will continue working together all semester.  
+</p>
+
+<p>
+<b>Please email the instructor your group preference as soon as possible.</b>
+Once we have your group membership, we will create a git repository, which you will use to hand in the assignment.
+If you choose to work alone, please email this to the instructor.
+</b>
+
+<h3>Getting started with git</h3>
+
+<p>
+Once you have turned in your group selection, your group will be 
+assigned a private git repository initially
+populated with the lab 1 JOS skeleton code.  You will use this repository to turn in your code (see below).
+To download the files into your development environment, you need to <i>clone</i> the
+course repository, by running the commands below.  Substitute your group id GROUP and your CS netid for USER below.
+</p>
+
+<pre>
+kermit% <kbd>mkdir ~/cse591</kbd>
+kermit% <kbd>cd ~/cse591</kbd>
+kermit% <kbd>chmod 0700 .</kbd> # (sets appropriate permissions)
+kermit% <kbd>git clone ssh://USER@scm.cs.stonybrook.edu:130/scm/cse591git-s14/hw-GROUP lab</kbd>
+
+Initialized empty Git repository in ......./cse591/lab/.git/
+got f6ec6e08634de9b9c4d73ab5af92da16cc610f44
+walk f6ec6e08634de9b9c4d73ab5af92da16cc610f44
+got a8d9dd484df67d928a51127ce4c6d9f6d01c5a6a
+...
+got c9dab101498914dbdce377b89a6eb0f6a421d018
+Checking out files: 100% (44/44), done.
+kermit% <kbd>cd lab</kbd>
+kermit% 
+</pre>
+
+<p>
+Notice that each group will have their own git repository hosted on scm; your
+group ID should substituted in the URL above, and you will use your CS department account to log into scm.
+If you are in the course (not on the waitlist) and do not have a repository,
+please email the course staff with your group selection.
+</p>
+
+<p>
+For students that do not have a private git repository yet,
+you may use the read-only git repository on the course webpage, using the alternate command below:
+</p>
+<pre>
+kermit% <kbd>git clone http://www.cs.stonybrook.edu/~porter/courses/cse591/s14/jos.git lab</kbd>
+</pre>
+
+<p>
+Git allows you to keep track of the changes you make to the code.
+For example, if you are finished with one of the exercises, and want
+to checkpoint your progress, you can <i>commit</i> your changes
+by running:
+</p>
+<pre>
+kermit% <kbd>git commit -am 'my solution for lab1 exercise9'</kbd>
+Created commit 60d2135: my solution for lab1 exercise9
+ 1 files changed, 1 insertions(+), 0 deletions(-)
+kermit% 
+
+</pre>
+
+<p>
+You can keep track of your changes by using the <kbd>git diff</kbd> command.
+Running <kbd>git diff</kbd> will display the changes to your code since your
+last commit, and <kbd>git diff origin/lab1</kbd> will display the changes
+relative to the initial code supplied for this lab.
+Here, <tt>origin/lab1</tt> is the name of the git branch with the
+initial code you downloaded from our server for this assignment.
+</p>
+
+<p>We have set up the appropriate compilers and simulators for you on
+the CS lab machines.
+</p>
+
+<h3>Hand-In Procedure</h3>
+
+<p>Labs will be handed in using the <kbd>make handin</kbd> command.
+This creates a tag in git and pushes the tag and changes to the source repository.
+You must commit all changes you want included in the handin.
+</p>
+
+<p>
+When you are ready to hand in your lab, create a file <tt>slack.txt</tt> noting
+how many late hours you have used both for this assignment and in total.
+(This is to help us agree on the number that you have used.)
+This file should contain a single line formatted as follows (where n is the number of late hours):
+<pre>late hours taken: n</pre>
+Then run <kbd>make handin</kbd> in the <tt>lab</tt> directory.
+<i>If you submit multiple times, we will take the latest
+submission and count late hours accordingly.</i></p>
+
+<p>In this and all other labs, you may complete challenge problems for extra credit.
+If you do this, please create a file called challenge.txt, which includes 
+a short (e.g., one or two paragraph) description of what you did
+to solve your chosen challenge problem and how to test it.
+If you implement more than one challenge problem,
+you must describe each one.
+</p>
+
+<i>If you submit multiple times, we will take the latest
+submission and count late hours accordingly.</i>
+</p>
+
+<p>
+You do not need to turn in answers
+to any of the questions in the text of the lab.
+(Do answer them for yourself though!  They will help with the rest of the lab.)
+<b>Note, lab questions may reappear as exam questions!</b>
+</p>
+
+<p>
+We will be grading your solutions with a grading program.
+You can run <kbd>make grade</kbd>
+to test your solutions with the grading program.
+</p>
+
+<!--
+<h3>Updating GDB on your VM</h3>
+
+<p>
+Issue the following commands to install a patched version of GDB on your virtual machine.
+The <a href="tools.html">tools page</a> includes more details for installation on your personal machine.
+</p>
+<pre>
+# wget http://www.cs.stonybrook.edu/~porter/courses/cse591/s14/gdb_7.2-1ubuntu11jos_i386.deb 
+# wget http://www.cs.stonybrook.edu/~porter/courses/cse591/s14/gdb-multiarch_7.2-1ubuntu11jos_i386.deb
+# sudo dpkg -i gdb_7.2-1ubuntu11jos_i386.deb gdb-multiarch_7.2-1ubuntu11jos_i386.deb
+</pre>
+-->
+
+<h3>Migrating to your private repository</h3>
+
+<p>If you initially cloned the read-only (http) repository, 
+you must update your git configuration.  
+First, do a <kbd>git pull</kbd> to pull any changes from the read-only source.
+Once you have a private repository for handing in the labs, you should issue this 
+command to add the handin repository (substituting your user and group IDs appropriately):
+
+<pre>
+git remote add handin ssh://USER@scm.cs.stonybrook.edu:130/scm/cse591git-s14/GROUP
+</pre>
+
+You can double check the 
+<kbd>.git/config</kbd> file to verify the update was successul.
+Initially, the config will look something like this:</p>
+
+<pre>
+[core]
+	repositoryformatversion = 0
+	filemode = true
+	bare = false
+	logallrefupdates = true
+[remote "origin"]
+	fetch = +refs/heads/*:refs/remotes/origin/*
+	url = http://www.cs.stonybrook.edu/~porter/courses/cse591/s14/jos.git
+[branch "lab1"]
+	remote = origin
+	merge = refs/heads/lab1
+</pre>
+
+<p>There should now be a new remote entry like this:</p>
+
+<pre>
+[core]
+	repositoryformatversion = 0
+	filemode = true
+	bare = false
+	logallrefupdates = true
+[remote "origin"]
+	fetch = +refs/heads/*:refs/remotes/origin/*
+	url = http://www.cs.stonybrook.edu/~porter/courses/cse591/s14/jos.git
+[branch "lab1"]
+	remote = origin
+	merge = refs/heads/lab1
+[remote "handin"]
+	fetch = +refs/heads/*:refs/remotes/handin/*
+	url = ssh://USER@scm.cs.stonybrook.edu:130/scm/cse591git-s14/hw-GROUP
+</pre>
+
+<!--
+<p>
+
+The URL for the course Git repository is
+<a href="http://www.cs.stonybrook.edu/~porter/courses/cse591/s14/jos.git">http://www.cs.stonybrook.edu/~porter/courses/cse591/s14/jos.git</a>.
+To download the files into your development environment, you need to <i>clone</i> the
+course repository, by running the commands below.
+</p>
+
+<pre>
+kermit% <kbd>mkdir ~/cse591</kbd>
+
+kermit% <kbd>cd ~/cse591</kbd>
+kermit% <kbd>chmod 0700 .</kbd> # (sets appropriate permissions)
+kermit% <kbd>git clone http://www.cs.stonybrook.edu/~porter/courses/cse591/s14/jos.git lab</kbd>
+
+Initialized empty Git repository in ......./cse591/lab/.git/
+got f6ec6e08634de9b9c4d73ab5af92da16cc610f44
+walk f6ec6e08634de9b9c4d73ab5af92da16cc610f44
+got a8d9dd484df67d928a51127ce4c6d9f6d01c5a6a
+...
+got c9dab101498914dbdce377b89a6eb0f6a421d018
+Checking out files: 100% (44/44), done.
+kermit% <kbd>cd lab</kbd>
+kermit% 
+</pre>
+
+<p>
+
+Git allows you to keep track of the changes you make to the code.
+For example, if you are finished with one of the exercises, and want
+to checkpoint your progress, you can <i>commit</i> your changes
+by running:
+</p>
+<pre>
+kermit% <kbd>git commit -am 'my solution for lab1 exercise9'</kbd>
+Created commit 60d2135: my solution for lab1 exercise9
+ 1 files changed, 1 insertions(+), 0 deletions(-)
+kermit% 
+
+</pre>
+
+<p>
+You can keep track of your changes by using the <kbd>git diff</kbd> command.
+Running <kbd>git diff</kbd> will display the changes to your code since your
+last commit, and <kbd>git diff origin/lab1</kbd> will display the changes
+relative to the initial code supplied for this lab.
+Here, <tt>origin/lab1</tt> is the name of the git branch with the
+initial code you downloaded from our server for this assignment.
+
+</p>
+
+<p>We have set up the appropriate compilers and simulators for you on
+the CS lab machines.
+</p>
+
+<h3>Hand-In Procedure</h3>
+
+<p>
+
+When you are ready to hand in your lab, create a file <tt>slack.txt</tt> noting
+how many late hours you have used both for this assignment and in total.
+(This is to help us agree on the number that you have used.)
+</p>
+
+<p>In this and all other labs, you may complete challenge problems for extra credit.
+If you do this, please add a short (e.g., one or two paragraph) description of what you did
+to solve your chosen challenge problem in slack.txt.</p>
+
+<b>Turnin instruction TBD...</b>
+
+Then run <kbd>make turnin</kbd> in the <tt>lab</tt>
+directory. This will make a tar file for you, and run the CS
+<tt>turnin</tt> program, automatically submitting your work to be
+graded.
+<i>If you submit multiple times, we will take the latest
+submission and count late hours accordingly.</i>
+If you are submitting late, <tt>turnin</tt> will fail,
+and you will need to email <tt>lab1-handin.tar.gz</tt> to the TA.
+</p>
+
+<p>
+You do not need to turn in answers
+to any of the questions in the text of the lab.
+(Do answer them for yourself though!  They will help with the rest of the lab.)
+</p>
+
+<p>
+We will be grading your solutions with a grading program.
+You can run <kbd>make grade</kbd>
+
+to test your solutions with the grading program.
+</p>
+
+-->
+
+<h3>Launching the JOS environment</h3>
+
+<p>To start JOS inside bochs, simply type:</p>
+<pre>make bochs</pre>
+
+<h2>Part 0: Working JOS</h2>
+
+<p>When you check out the lab code, all of the JOS exercises 
+are not implemented.  Rather than spending the semester working
+the assignments that would be given in CSE 506, you may either use
+a solution from a previous 506 course, or a solution that is online,
+such as the ones
+ <a href="https://code.google.com/p/jos-zhongshu/source/checkout">here</a>
+or <a href="http://en.pudn.com/downloads170/sourcecode/os/detail783555_en.html">here</a>.
+In general, this would be expressly forbidden by the collaboration policy,
+but we will make an exception for <b>exercise 0 only!</b>.
+You may also work with any other students in the class to port one of these solutions
+to the base code.</p>
+
+<p><b>Important note:</b> The baseline code is for 64-bit x86 with some Stony Brook-specific
+changes to memory layout, whereas the solutions online are for the standard 32-bit MIT version
+of the code.  So you will need to adapt an online solution to this codebase.
+We will post hints here as issues arise, so be sure to check back.</p>
+
+<div class="required">
+<p><span class="header">Exercise 0.</span>
+Get the baseline JOS system working.
+You can refer to the instruction from the <a href="http://www.cs.stonybrook.edu/~porter/courses/cse506/f12/labs.html">last 506 course</a> for more details.
+You may skip lab 6, the network driver, but you will need a working file system and shell.
+</p>
+
+You can verify that your code works by running each of the grading scripts, such as
+<pre>
+./grade-lab1
+</pre>
+</div>
+
+
+<h2>Part 1: VMM Bootstrap </h2>
+
+<p>The JOS VMM is launched by a fairly simple program in <tt>user/vmm.c</tt>.
+This application calls a new system call to create an environment (similar to a process)
+that runs in guest mode instead of ring 3 (<tt>sys_env_mkguest</tt>).
+</p>
+
+<p>Once the guest is created, the VMM then copies the bootloader and kernel
+into the guest's physical address space,  marks the environment as runnable,
+and waits until the guest exits.
+</p>
+
+<p>
+You will need to implement key pieces of the supporting system calls
+for the VMM, as well as some of the copying functionality.</p>
+
+<p>You can try running the vmm from the shell in your guest by typing:</p>
+<pre>
+$ vmm
+</pre>
+<p>This will currently panic the kernel because the code to detect
+vmx and extended page table support is not implemented, but
+as you complete the lab, you will see this launch a JOS-in-JOS environment.</p>
+
+<h3>Making a guest environment</h3>
+
+<p>The JOS bookkeeping for <tt>sys_env_mkguest</tt> is already provided for you
+in <tt>kern/syscall.c</tt>.  Especially if you did not work the JOS labs,
+you may wish to skim this code, as well as the code in <tt>kern/env.c</tt> to understand
+how environments are managed.  A major difference between a guest and a regular environment
+is that a guest has its type set to <tt>ENV_TYPE_GUEST</tt> as well as a <tt>VmxGuestInfo</tt> structureand a <tt>vmcs</tt> structure associated with it.
+</p>
+
+<p>The <tt>vmm</tt> directory includes the kernel-level support needed for 
+the VMM---primarily extended page table support.</p>
+
+<p>Your first task will be to implement detection that the CPU supports vmx and extended paging.
+do this by checking the output of the <tt>cpuid</tt> instruction 
+and reading the values in certain model specific registers (MSRs).
+</p>
+
+<div class="required">
+<p><span class="header">Exercise 1.</span>
+Read Chapters 23.6, 24.6.2, and  Appendices A.3.2-3 from the <a href="ref/vmx/64-ia-32-architectures-software-developer-vol-3c-part-3-manual.pdf">Intel manual</a> to 
+learn how to discover if the CPU supports vmx and extended paging.
+</p>
+<p>Once you have read these sections, implement the <tt>vmx_check_support()</tt>
+and <tt>vmx_check_ept()</tt> functions in <tt>vmm/vmx.c</tt>.  You will also need to add support to <tt>sched_yield()</tt> to call <tt>vmxon()</tt> when launcing a guest environment.
+</p>
+<p>If these functions are properly implemented, an attempt to start the VMM
+will not panic the kernel, but will fail because the vmm can't map 
+guest bootloader and kernel into the VM.
+</p>
+</div>
+
+<h3>Mapping in the guest bootloder and kernel</h3>
+
+<p>In <tt>user/vmm.c</tt> we have provided the structure of the code to 
+set up the guest and bootloader.  However, you must implement the
+memory manipulation code to copy the guest kernel and bootloader 
+into the VM.</p>
+
+<p>Like any other user application in JOS, the vmm has the ability to open files, read pages,
+and map pages into other
+environments via IPC.  One difference is that we've added a new system call <tt>sys_ept_map</tt>,
+which you must implement.  The high-level difference between <tt>sys_ept_map</tt> and <tt>sys_page_map</tt>
+is whether the page is added using extended page tables or regular page tables.
+
+<div class="required">
+<p><span class="header">Exercise 2.</span>
+Skim Chapter 28.2 of the <a href="ref/vmx/64-ia-32-architectures-software-developer-vol-3c-part-3-manual.pdf">Intel manual</a> to 
+familiarize yourself with low-level EPT programming.  Several helpful definitions have been provided
+in <tt>vmm/ept.h</tt>.
+</p>
+<p>
+Implement <tt>sys_ept_map</tt> in <tt>kern/syscall.c</tt>, as well as
+<tt>ept_lookup_gpa</tt> and <tt>ept_map_hva2gpa</tt> in <tt>vmm/ept.c</tt>.
+Once this is complete, you should have complete support for nested paging.
+</p>
+<p>Note: you will need to write your own test cases for these functions
+to verify that they work properly.</p>
+</div>
+
+<p>
+At this point, you have enough host-level support function to map the guest bootloader
+and kernel into the guest VM.
+You will need to read the kernel's ELF headers and copy the segments into the guest.
+</p>
+
+<div class="required">
+<p><span class="header">Exercise 3.</span>
+Implement <tt>copy_guest_kern_gpa()</tt> and <tt>map_in_guest()</tt> in <tt>user/vmm.c</tt>.
+For the bootloader, we use <tt>map_in_guest</tt> directly, since the bootloader is only 512 bytes,
+whereas the kernel's ELF header must be read by <tt>copy_guest_kern_gpa</tt>, which should then call
+<tt>map_in_guest</tt> for each segment.
+</p>
+<p>Once this is complete, the kernel will attempt to run the guest, and will panic because <tt>asm_vmrun</tt> is incomplete.</p>
+</div>
+
+<div class="challenge">
+<p><span class="header">Challenge</span> (20 bonus points, or part of the final project)
+One way this VMM paravirtualizes JOS is to map the kernel into the guest and use a simpler, modified bootloader.
+Replace our modified bootloader in <tt>vmm/jos_boot.S</tt> with the unmodified bootloader in
+<tt>boot/boot.S</tt>, and eliminate the need to map the kernel for the guest in the VMM.
+</p>
+<p>This will require trapping accesses to the I/O ports to detect disk reads, and possibly trapping other operations.</p>
+</div>
+
+<h3>Implementing vmlaunch and vmresume.</h3>
+
+<p>
+In this exercise, you will need to write some assembly to launch the VM.
+Although much of the VMCS setup is completed for you, this exercise will
+require you to use the <tt>vmwrite</tt> instruction to set the host stack pointer,
+as well as the <tt>vmlaunch</tt> and <tt>vmresume</tt> instructions to
+start the VM.
+</p>
+
+<p>
+In order to facilitate interaction between the guest and the JOS host kernel,
+we copy the guest register state into the environment's Trapframe structure.
+Thus, you will also write assembly to copy the relevant guest registers to and 
+from this trapframe struct.
+</p>
+
+<div class="required">
+<p><span class="header">Exercise 4.</span>
+Skim Chapter 26 of the <a href="ref/vmx/64-ia-32-architectures-software-developer-vol-3c-part-3-manual.pdf">Intel manual</a> to 
+familiarize yourself with the vmlaunch and vmresume instructions. 
+Complete the assembly code in <tt>asm_vmrun</tt> in <tt>vmm/vmx.c</tt>.
+</p>
+<p>Once this is complete, you should be able to run the VM until the guest attempts a <tt>vmcall</tt> instruction, which traps to the host kernel.
+Because the host isn't handling traps from the guest yet, the VM will be terminated.
+</p>
+</div>
+
+<h2>Part 2: Handling VM exits</h2>
+
+<p>
+The equivalent event to a trap from an application to the operating system is called a VM <i>exit</i>.
+We have provided some skeleton code to dispatch the major types of exits we expect our guest to provide in the <tt>vmm/vmx.c</tt> function <tt>vmexit()</tt>.
+You will need to identify the reason for the exit from the VMCS, as well as implement handler functions for certain events in 
+<tt>vmm/vmexits.c</tt>.
+</p>
+
+<p>
+Similar to issuing a system call (e.g., using the <tt>int</tt> or <tt>syscall</tt> instruction),
+a guest can programmatically trap to the host using the <tt>vmcall</tt> instruction (sometimes called hypercalls).
+The current JOS guest uses three hypercalls: one to read the e820 map, which specifies the 
+physical memory layout to the OS; and two to use host-level IPC, discussed below.</p>
+
+<h3>Multi-boot map (aka e820)</h3>
+
+<p>
+    JOS is "told" the amount of physical memory it has by the
+    bootloader. JOS's bootloader passes the kernel a multiboot info
+    structure which possibly contains the physical memory map of the
+    system. The memory map may exclude regions of memory that are in use
+    for reasons including IO mappings for devices (e.g., the "memory hole"), space
+    reserved for the BIOS, or physically damaged memory.
+    For more details on how this structure looks and what it
+    contains, refer to the <a
+    href="http://www.gnu.org/software/grub/manual/multiboot/multiboot.html">specification</a>. A
+    typical physical memory map for a PC with 10 GB of memory looks
+    like below.
+
+    <pre>
+        e820 MEMORY MAP
+            address: 0x0000000000000000, length: 0x000000000009f400, type: USABLE
+            address: 0x000000000009f400, length: 0x0000000000000c00, type: RESERVED
+            address: 0x00000000000f0000, length: 0x0000000000010000, type: RESERVED
+            address: 0x0000000000100000, length: 0x00000000dfefd000, type: USABLE
+            address: 0x00000000dfffd000, length: 0x0000000000003000, type: RESERVED
+            address: 0x00000000fffc0000, length: 0x0000000000040000, type: RESERVED
+            address: 0x0000000100000000, length: 0x00000001a0000000, type: USABLE
+    </pre>
+</p>
+
+<p>For the JOS guest, rather than emulate a BIOS, we will simply use a vmcall
+to request a "fake" memory map.  Complete emulation of this feature
+would be an excellent bonus task, or part of a final project.
+</p>
+
+<div class="required">
+<p><span class="header">Exercise 5.</span>
+Complete the implementation of <tt>vmexit()</tt> by identifying the reason for the exit from
+the VMCS.  You may need to search Chapter 27 of the 
+<a href="ref/vmx/64-ia-32-architectures-software-developer-vol-3c-part-3-manual.pdf">Intel manual</a> to 
+solve this part of the exercise.
+</p>
+<p>
+Implement the <tt>VMX_VMCALL_MBMAP</tt> case of the function <tt>handle_vmcall()</tt> in <tt>vmm/vmexits.c</tt>.
+Also, be sure to advance the instruction pointer so that the guest doesn't get in an infinite loop.
+</p>
+</div>
+
+<p>Once the guest gets a little further in boot, it will attempt to discover whether the 
+CPU supports long mode, using the <tt>cpuid</tt> instruction.
+Our VMCS is configured to trap on this instruction, so that we can emulate it---hiding the 
+presence of vmx, since we have not implemented emulation of vmx in software.
+</p>
+
+<div class="required">
+<p><span class="header">Exercise 6.</span>
+Once this is complete, implement <tt>handle_cpuid()</tt> in <tt>vmm/vmexits.c</tt>.
+</p>
+<p>
+When the host can emulate the <tt>cpuid</tt> instruction, your guest should run until it 
+attempts to perform disk I/O.
+</p>
+</div>
+
+<p>Recall that JOS has a user-level file system server daemon, similar to a microkernel.
+We place the guest's disk image as a file on the host file system server.
+When the guest file system daemon requests disk reads, rather than issuing ide-level commands, we will instead
+use vmcalls to ask the host file system daemon for regions of the disk image file.
+This is depicted in the image below.</p>
+
+<img src="disk-architecture.jpg"/>
+
+<div class="required">
+<p><span class="header">Exercise 7.</span>
+Modify <tt>bc_pgfault</tt> amd <tt>flush_block</tt> in <tt>fs/bc.c</tt> to issue 
+I/O requests using the <tt>host_read</tt> and <tt>host_write</tt> hypercalls.
+Use the macro <tt>VMM_GUEST</tt> to select different behavior for the guest and host OS.
+</p>
+<p>
+Once this is complete, you will need to implement the IPC send and receive hypercalls in <tt>handle_vmcall</tt>,
+as well as the client code to issue <tt>ipc_host_send</tt> and <tt>ipc_host_recv</tt> vmcalls in <tt>lib/ipc.c></tt>.
+</p>
+<p>Finally, you will need to extend the <tt>sys_ipc_try_send</tt> and <tt>sys_ipc_recv</tt> calls to 
+detect whether the environment is of type <tt>ENV_TYPE_GUEST</tt> or not, and replace the pmap functions with ept calls.
+You will also need to implement the <tt>ept_page_insert</tt> function.
+</div>
+
+<p>
+Once these steps are complete, you should have a fully running JOS-on-JOS.</p>
+
+<p>
+<b>This completes the lab.</b>
+Type <kbd>make handin</kbd> in the <tt>lab</tt> directory.
+This will only work after submitting your partner selection to the instructor.
+After successful submission, you should receive a confirmation email (although you may need to try twice to get the email).
+If submission fails, double check that you have committed all of your changes, and read any error messages carefully before emailing the TAs for help.
+</p>
+
+<hr />
+<p class="lastupdated">Last updated: 2014-03-30 09:33:32 -0400
+ [<a href="http://validator.w3.org/check?uri=referer">validate xhtml</a>]</p>
+</body>
+</html>

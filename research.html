@@ -1,0 +1,1860 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+   "http://www.w3.org/TR/html4/loose.dtd">
+<html lang=en>
+<head><title>Donald E. Porter</title>
+  <link rel="stylesheet" type="text/css"
+  href="home.css" />
+</head>
+<body>
+<table cellpadding=10 class="sidebar">
+<tr>
+<td width="10%" valign="top">
+<p>Research</p>
+<p><a href="software.html">Software</a></p>
+<br>
+<p><a href="index.html">Home</a></p>
+</td>
+<td valign="top">
+<h3>Current Projects</h3>
+
+My research develops better abstractions for managing concurrency and
+security, primarily in the operating system, and extending these abstractions to other portions of the
+technology stack as appropriate.
+<br/>
+
+<h3>Projects</h3>
+
+<ul>
+<li><a href="http://betrfs.org">BetrFS</a> -
+A write-optimized, general purpose Linux file system.</li>
+<li><a href="hoss">HOSS</a> -
+A pedagogical hypervisor.</li>
+<li><a href="http://gramineproject.io">Gramine (formerly Graphene)</a> -
+A rich Linux library OS, including support for multi-process applications.</li>
+<li><a href="https://oscarlab.github.io/projects/protego/">Protego</a> -
+Practical techniques to obviate setuid-to-root binaries on Linux.</li>
+<li><a href="txos">TxOS</a> -
+Adding transactions to the system call API.</li>
+<li><a href="http://z.cs.utexas.edu/users/osa/laminar">Laminar</a> -
+Practical, fine-grained decentralized information flow control (DIFC)
+support in both the JVM and Linux kernel.</li>
+<li><a href="syncchar">Syncchar</a> -
+Analyzing and tuning the performance of transactional memory workloads.</li>
+<li><a href="http://z.cs.utexas.edu/users/osa/metatm/">MetaTM/TxLinux</a>
+- Using hardware transactional memory in the OS kernel.
+</ul>
+
+<h3><a name="publications">Publications</a></h3>
+(Presented in reverse chronological order, horizonal lines separate
+years).
+<ul>
+
+  <li>
+<b>Don't Melt Your Cache: Low-Associativity with Heat-Sink</b><br/>
+<a href="http://www.cs.stonybrook.edu/~bender/">Michael Bender</a>,
+<a href="https://ajhconway.com/">Alex Conway</a>,
+Daniel DeLayo,
+<a href="https://engineering.nyu.edu/faculty/martin-farach-colton">Martin
+  Farach-Colton</a>,
+Jaehyun Han,
+Linfeng He,
+<a href="https://research.vmware.com/researchers/rob-johnson">Rob
+  Johnson</a>,
+<a href="https://people.cs.rutgers.edu/~sk2113/">Sudarsun Kannan</a>,
+<a href="https://sites.google.com/site/williamkuszmaul">William Kuszmaul</a>,
+Donald E. Porter,
+and
+Evan West,
+<br/>
+(<a href=" https://dl.acm.org/doi/10.1145/3694906.3743303?cid=81100437540"
+    aria-label="ACM digital library version of spaa 25 paper">ACM</a>,
+<a href="pubs/spaa25.pdf"
+   aria-label="PDF of spaa 25 paper">PDF</a>)
+<br/>Proceedings of the 37th ACM Symposium on Parallelism in
+Algorithms and Architectures
+  (<a href="https://spaa.acm.org/2025/">SPAA '25</a>), Portland, Orgeon, August 2025.
+</li>
+<br/>
+
+
+  <li>
+    <b>Leveraging Software Fault Tolerance for Longer Flash Hardware Lifespan</b><br/>
+    <a href="https://aviadz.cswp.cs.technion.ac.il/">Aviad Zuck</a>,
+<a href="https://research.vmware.com/researchers/rob-johnson">Rob
+  Johnson</a>,
+Donald E. Porter, and
+<a href="http://www.cs.technion.ac.il/~dan/">Dan Tsafrir</a>
+<br/>
+(<a href="https://dl.acm.org/doi/10.1145/3713082.3730386?cid=81100437540"
+    aria-label="ACM digital library version of hotos 25 paper">ACM</a>,
+<a href="pubs/zuck25.pdf"
+   aria-label="PDF of hotos 25 paper">PDF</a>)
+<br/>Proceedings of the 20th ACM Workshop on Hot Topics in Operating
+Systems (<a href="https://sigops.org/s/conferences/hotos/2025/">HotOS
+  '25</a>), Banff, Alberta, Canada, May 2025.
+</li>
+
+<hr/>
+
+<li>
+<b>Rapid Deployment of Confidential Cloud Applications with Gramine</b><br/>
+<a href="https://github.com/mkow">Micha&#322; Kowalczyk</a>,
+<a href="https://dimakuv.github.io/">Dmitrii Kuvaiskii</a>,
+Pawe&#322; Marczewski, Borys
+Pop&#322;awski, Donald E. Porter, Kailun Qin,
+<a href="https://www.chiachetsai.com/">Chia-Che Tsai</a>,
+<a href="https://www.intel.com/content/www/us/en/research/researchers/mona-vij.html">Mona Vij</a>,
+and Isaku Yamahata.
+<br/>
+(<a href="pubs/gramine-acsac.pdf" aria-label="PDF of gramine acsac 24 paper">PDF</a>)
+<br/><a href="https://www.acsac.org/2024/program/artifacts_competition/">
+2024 Cybersecurity Artifacts Competition</a> at
+the <a href="https://www.acsac.org/2024/">40th Annual Computer
+  Security Applications Conference</a> (ACSAC '24), Honolulu, Hawaii,
+December 2024.
+</li>
+
+<hr/>
+
+<li>
+<b> Mosaic Pages: Big TLB Reach with Small Pages</b><br/>
+    Jaehyun Han,
+Krishnan Gosakan,
+    <a href="https://sites.google.com/site/williamkuszmaul">William Kuszmaul</a>,
+    Ibrahim Nael Mubarek,
+    Nirjhar Mukherjee,
+    Karthik Sriram,
+    Guido Tagliavini,
+    Evan West,
+    <a href="http://www.cs.stonybrook.edu/~bender/">Michael
+      A. Bender</a>,
+    <a href="https://www.cs.yale.edu/homes/abhishek/">Abhishek Bhattacharjee</a>,
+    <a href="https://ajhconway.com/">Alex Conway</a>,
+    <a href="https://engineering.nyu.edu/faculty/martin-farach-colton">Martin Farach-Colton</a>,
+    <a href="https://pages.cs.wisc.edu/~jayneel/">Jayneel Gandhi</a>,
+<a href="https://research.vmware.com/researchers/rob-johnson">Rob
+  Johnson</a>,
+<a href="https://people.cs.rutgers.edu/~sk2113/">Sudarsun Kannan</a>,
+and Donald E. Porter
+<br/>
+(<a href="https://ieeexplore.ieee.org/abstract/document/10550929">IEEE</a>, <a href="pubs/mosaic-toppicks.pdf
+										     aria-label="PDF of mosaic toppics 23 paper">PDF</a>)
+
+<br/>
+2023 IEEE/Micro Top Picks in Computer Architecture, IEEE Micro.
+</li>
+
+
+<hr/>
+
+  <li>
+    <b>Degrading Data to Save the Planet</b><br/>
+    <a href="https://aviadz.cswp.cs.technion.ac.il/">Aviad Zuck</a>,
+Donald E. Porter, and
+<a href="http://www.cs.technion.ac.il/~dan/">Dan Tsafrir</a>
+<br/>
+(<a href="https://dl.acm.org/doi/10.1145/3593856.3595896?cid=81100437540"
+	aria-label="ACM digital library version of hotos 23 paper">ACM</a>,
+<a href="pubs/hotos23-zuck.pdf"
+   aria-label="PDF of hotos 23 paper">PDF</a>)
+<br/>Proceedings of the 19th ACM Workshop on Hot Topics in Operating
+Systems (<a href="https://sigops.org/s/conferences/hotos/2023/">HotOS
+  '23</a>), Providence, Rhode Island, June 2023.
+</li>
+
+<li>
+<b>A Probabilistic Model and Metrics for Estimating Perceived Accessibility of Desktop Applications in Keystroke-Based Non-Visual Interactions</b><br/>
+<a href="https://sites.google.com/view/tshohan">Md Touhidul Islam</a>,
+Donald E. Porter,
+and <a href="https://ist.psu.edu/directory/skb5969">Syed Masum Billah</a>,
+<br/>
+(<a href="https://dl.acm.org/doi/10.1145/3544548.3581400?cid=81100437540"
+	aria-label="ACM digital library version of CHI 23 paper">ACM</a>,
+<a href="pubs/chi23.pdf"
+   aria-label="PDF of CHI 23 paper">PDF</a>)
+<br/>
+In the Proceedings of the 2023 CHI Conference on Human Factors in
+Computing Systems
+(<a href="https://chi2023.acm.org/">CHI '23</a>), Hamburg, Germany, March 2023.
+</li>
+
+<li>
+<b> Mosaic Pages: Big TLB Reach with Small Pages</b><br/>
+    Krishnan Gosakan,
+    Jaehyun Han,
+    <a href="https://sites.google.com/site/williamkuszmaul">William Kuszmaul</a>,
+    Ibrahim Nael Mubarek,
+    Nirjhar Mukherjee,
+      Karthik Sriram,
+    Guido Tagliavini,
+    Evan West,
+    <a href="http://www.cs.stonybrook.edu/~bender/">Michael
+      A. Bender</a>,
+    <a href="https://www.cs.yale.edu/homes/abhishek/">Abhishek Bhattacharjee</a>,
+    <a href="https://ajhconway.com/">Alex Conway</a>,
+    <a href="https://engineering.nyu.edu/faculty/martin-farach-colton">Martin Farach-Colton</a>,
+    <a href="https://pages.cs.wisc.edu/~jayneel/">Jayneel Gandhi</a>,
+<a href="https://research.vmware.com/researchers/rob-johnson">Rob
+  Johnson</a>,
+<a href="https://people.cs.rutgers.edu/~sk2113/">Sudarsun Kannan</a>,
+and Donald E. Porter
+<br/>
+(<a href="https://dl.acm.org/doi/10.1145/3582016.3582021?cid=81100437540"
+	aria-label="ACM digital library version of asplos 23 paper">ACM</a>,
+<a href="pubs/mosaic.pdf"
+   aria-label="PDF of asplos 23 paper">PDF</a>)
+<br/>
+In the Proceedings of the 28th International Conference on Architectural Support for Programming Languages and Operating Systems
+(<a href="https://asplos-conference.org/2023">ASPLOS '23</a>), Vancouver, BC, Canada, March 2023.
+</li>
+
+<hr/>
+    <li>
+      <b>BetrFS: A Compleat File System For Commodity SSDs</b><br/>
+<a href="https://sites.google.com/site/jyizheng/">Yizheng Jiao</a>,
+      Simon Bertron,
+      Sagar Patel,
+      Luke Zeller,
+Rory Bennett,
+Nirjhar Mukherjee,
+<a href="http://www.cs.stonybrook.edu/~bender/">Michael Bender</a>,
+Michael Condict,
+<a href="https://ajhconway.com/">Alex Conway</a>,
+    <a href="https://engineering.nyu.edu/faculty/martin-farach-colton">Martin Farach-Colton</a>,
+Xiongzi Ge,
+<a href="http://www.cs.williams.edu/~jannen/">William Jannen</a>,
+<a href="https://research.vmware.com/researchers/rob-johnson">Rob
+  Johnson</a>,
+Donald E. Porter,
+and
+<a href="https://www.linkedin.com/in/jun-yuan-092224ab/">Jun Yuan</a>,
+<br/>
+(<a href="https://dl.acm.org/doi/10.1145/3492321.3519571?cid=81100437540"
+	aria-label="ACM digital library version of eurosys 22 paper">ACM</a>,
+<a href="pubs/betrfs-eurosys22.pdf"
+   aria-label="PDF of eurosys 22 paper">PDF</a>)
+<br/>Proceedings of the 17th ACM
+  European Conference on Computer
+Systems (<a href="https://2022.eurosys.org/">EuroSys '22)</a>, Rennes,
+France, April 2022.
+</li>
+<br/>
+
+<hr/>
+  <li>
+    <b>Sensor Virtualization for Efficient Sharing of Mobile and
+      Wearaable Sensors</b><br/>
+    <a href="https://jianxux.github.io/">Jian Xu</a>,
+    <a href="https://faculty.iiitd.ac.in/~arani/">Arani Bhattacharya</a>
+    <a href="http://www.cs.stonybrook.edu/~arunab/">Aruna Balasubramanian</a>,
+    and Donald E. Porter
+    <br/>
+    (<a href="https://dl.acm.org/doi/10.1145/3485730.3493451?cid=81100437540"
+	aria-label="ACM digital library version of aichallengeiot 21 paper">ACM</a>,
+    <a href="pubs/Xu_et_al_AIChallengeIoT.pdf"
+       aria-label="PDF
+		   of aichallengeiot 21 paper">PDF</a>)
+    <br/>
+    Proceedings of the 3rd International Workshop on Challenges in
+    Artificial Intelligence and Machine Learning for Internet of
+    Things (<a href="https://aichallengeiot.github.io/">AIChallengeIoT
+      '21</a>), Coimbra, Portugal, November 2021.
+    </li>
+<br/>
+
+  <li>
+<b>External-memory Dictionaries in the Affine and PDAM Models</b><br/>
+<a href="http://www.cs.stonybrook.edu/~bender/">Michael Bender</a>,
+<a href="https://ajhconway.com/">Alex Conway</a>,
+<a href="https://engineering.nyu.edu/faculty/martin-farach-colton">Martin Farach-Colton</a>,
+<a href="http://www.cs.williams.edu/~jannen/">William Jannen</a>,
+<a href="https://sites.google.com/site/jyizheng/">Yizheng Jiao</a>,
+<a href="https://research.vmware.com/researchers/rob-johnson">Rob
+  Johnson</a>,
+    Eric Knorr,
+<a href="https://saramcallister.github.io/">Sara McAllister</a>,
+Nirjhar Mukherjee,
+<a href="https://prashantpandey.github.io/">Prashant Pandey</a>,
+Donald E. Porter,
+<a href="https://www.linkedin.com/in/jun-yuan-092224ab/">Jun Yuan</a>,
+and
+Yang Zhan.
+<br/>
+(<a href="https://dl.acm.org/doi/10.1145/3465332.3470871?cid=81100437540"
+    aria-label="ACM digital library version of hotstorage 21 paper">ACM</a>,
+<a href="pubs/topc-2021-bender.pdf"
+   aria-label="PDF of topc 21 paper">PDF</a>)
+<br/><a href="https://dl.acm.org/journal/topc">ACM Transactions on
+  Parallel Computing</a>, Volume 8, Issue 3, Article 15, September 2021.
+</li>
+<br/>
+
+
+  <li>
+<b>Rowhammering Storage Devices</b><br/>
+<a href="http://www.cs.unc.edu/~zhtao/">Tao Zhang</a>,
+<a href="https://borispis.github.io/">Boris Pismenny</a>,
+    <a href="https://aviadz.cswp.cs.technion.ac.il/">Aviad Zuck</a>,
+<a href="http://www.cs.technion.ac.il/~dan/">Dan Tsafrir</a>,
+and
+Donald E. Porter
+<br/>
+(<a href="https://dl.acm.org/doi/10.1145/3465332.3470871?cid=81100437540"
+    aria-label="ACM digital library version of hotstorage 21 paper">ACM</a>,
+<a href="pubs/hotstorage21.pdf"
+   aria-label="PDF of hotstorage 21 paper">PDF</a>)
+<br/>Proceedings of the 13th ACM Workshop on Hot Topics in Storage and
+File Systems (<a href="https://www.hotstorage.org/2021">HotStorage
+  '21</a>), Virtual, July 2021.
+</li>
+<br/>
+
+
+  <li>
+<b>Paging and the Address Translation Problem</b><br/>
+<a href="http://www.cs.stonybrook.edu/~bender/">Michael Bender</a>,
+<a href="http://www.cs.yale.edu/homes/abhishek/">Abhishek Bhattacharjee</a>,
+<a href="https://ajhconway.com/">Alex Conway</a>,
+<a href="https://engineering.nyu.edu/faculty/martin-farach-colton">Martin Farach-Colton</a>,
+<a href="https://research.vmware.com/researchers/rob-johnson">Rob
+  Johnson</a>,
+<a href="https://people.cs.rutgers.edu/~sk2113/">Sudarsun Kannan</a>,
+<a href="https://sites.google.com/site/williamkuszmaul">William Kuszmaul</a>,
+Nirjhar Mukherjee,
+Donald E. Porter,
+Guido Tagliavini,
+Janet Vorobyeva,
+and
+Evan West,
+<br/>
+(<a href="https://dl.acm.org/doi/10.1145/3409964.3461814?cid=81100437540"
+    aria-label="ACM digital library version of spaa 21 paper">ACM</a>,
+<a href="pubs/guido-spaa21.pdf"
+   aria-label="PDF of spaa 21 paper">PDF</a>)
+<br/>Proceedings of the 33rd ACM Symposium on Parallelism in
+Algorithms and Architectures
+  (<a href="https://spaa.acm.org/2021/">SPAA '21</a>), Virtual Conference, June 2021.
+</li>
+<br/>
+
+
+<li>
+<b>Copy-on-Abundant-Write for Nimble File System Clones</b><br/>
+Yang Zhan,
+<a href="https://ajhconway.com/">Alex Conway</a>,
+<a href="https://sites.google.com/site/jyizheng/">Yizheng Jiao</a>,
+    Nirjhar Mukherjee,
+    Ian Groombridge,
+    <a href="http://www.cs.stonybrook.edu/~bender/">Michael Bender</a>,
+<a href="https://engineering.nyu.edu/faculty/martin-farach-colton">Martin Farach-Colton</a>,
+<a href="http://cs.williams.edu/~jannen/">William Jannen</a>,
+<a href="https://research.vmware.com/researchers/rob-johnson">Rob Johnson</a>,
+ Donald E. Porter, and
+    <a href="http://www.linkedin.com/in/jun-yuan-092224ab/">Jun Yuan</a>,
+<br/>
+(<a href="https://dl.acm.org/doi/10.1145/3423495?cid=81100437540"
+    aria-label="ACM digital library version of tos 21 paper">ACM</a>,
+<a href="pubs/tos21.pdf"
+   aria-label="PDF of tos 21 paper">PDF</a>)
+<br/><a href="http://tos.acm.org">ACM Transactions on Storage</a>, Volume 17, No 1, Article 5, January 2021.
+<br/>
+</li>
+<br/>
+
+
+<hr/>
+
+  <li>
+    <b>On the Effectiveness of Behavior-based Ransomware Detection</b><br/>
+    Jaehyun Han,
+    <a href="https://zhiqlin.github.io/">Zhiqiang Lin</a>,
+    and Donald E. Porter
+    <br/>
+    (<a href="pubs/SECURECOMM20c.pdf"
+	aria-label="PDF of securecomm 20 paper">PDF</a>)
+<br/>Proceedings of the 16th EAI International Conference on Security and Privacy in
+    Communication Networks
+    (<a href="https://securecomm.eai-conferences.org/2020/">SecureComm
+  '20</a>),
+Washington, DC, October 2020.
+  </li>
+<br/>
+
+  <li>
+    <b>A Survey of Patterns for Adapting Smartphone App UIs to Smart
+      Watches</b><br/>
+    Zhilan Zhou,
+    <a href="https://jianxux.github.io/">Jian Xu</a>,
+    <a href="http://www.cs.stonybrook.edu/~arunab/">Aruna Balasubramanian</a>,
+    and Donald E. Porter
+    <br/>
+    (<a href="https://dl.acm.org/doi/10.1145/3379503.3403564?cid=81100437540"
+    aria-label="ACM digital library version of mobilechi 20 paper">ACM</a>,
+    <a href="pubs/mobilehci20-34.pdf"
+       aria-label="PDF of mobilechi 20 paper">PDF</a>)
+<br/>
+Proceedings of the 22nd International Conference on Human-Computer
+    Interaction with Mobile Devices and Services
+(<a href="https://mobilehci.acm.org/2020/">MobileHCI '20</a>), Oldenburg, Germany, October 2020.
+  </li>
+<br/>
+
+  <li>
+    <b>Supporting I/O and IPC via Fine-Grained OS Isolation for
+Mixed-Criticality Real-Time Tasks</b><br/>
+    <a href="http://www.cs.unc.edu/~namhoonk/">Namhoon Kim</a>,
+    Stephen Tang,
+    Nathan Otterness,
+    <a href="http://www.cs.unc.edu/~anderson/">James H. Anderson</a>,
+    <a href="http://www.cs.unc.edu/~smithfd/">F. Donelson Smith</a>,
+    and Donald E. Porter
+<br/>
+(<a href="pubs/rtsj20b.pdf" aria-label="PDF of rts 20 paper">PDF</a>)
+<br/>
+ Real-Time Systems, special issue of outstanding papers from the 26th
+    International Conference on Real-Time Networks and Systems (RTNS
+    2018). Volume 56, Issue 4.
+<br/>
+</li>
+<br/>
+
+  <li>
+    <b>A Praise for Defensive Programming: Leveraging Uncertainty for Effective Malware Mitigation.</b><br/>
+    <a href="https://www.ruiminsun.com/">Ruimin Sun</a>,
+    <a href="https://github.com/marcusbotacin">Marcus Botacin</a>,
+    <a href="https://sites.google.com/site/sapountzisnikolaos/home">Nikolaos Sapountzis</a>,
+    <a href="https://www.mtu.edu/applied-computing/about/faculty/ac-faculty/yuan/">Xiaoyong Yuan</a>,
+    <a href="http://nob.cs.ucdavis.edu/bishop/">Matt Bishop</a>,
+    Donald E. Porter,
+      Xiaolin Li,
+    <a href="https://sites.google.com/view/andregregio/">Andre Gregio</a>,
+    and
+    <a href="https://danielaseabraoliveira.com">Daniela Oliveira</a>
+<br/>
+(<a href="pubs/chameleon.pdf" aria-label="PDF of tdsc 20 paper">PDF</a>)
+<br/>
+<a href="https://www.computer.org/csdl/journal/tq">IEEE Transactions on Dependable and Secure Computing (TDSC)</a>, Early Access, 2020.
+</li>
+<br/>
+
+<li>
+<b>How to Not Copy Files</b><br/>
+Yang Zhan,
+<a href="https://ajhconway.com/">Alex Conway</a>,
+<a href="https://sites.google.com/site/jyizheng/">Yizheng Jiao</a>,
+    Nirjhar Mukherjee,
+    Ian Groombridge,
+    <a href="http://www.cs.stonybrook.edu/~bender/">Michael
+      Bender</a>,
+<a href="https://engineering.nyu.edu/faculty/martin-farach-colton">Martin Farach-Colton</a>,
+<a href="http://cs.williams.edu/~jannen/">William Jannen</a>,
+<a href="https://research.vmware.com/researchers/rob-johnson">Rob Johnson</a>,
+ Donald E. Porter, and
+    <a href="http://www.linkedin.com/in/jun-yuan-092224ab/">Jun Yuan</a>,
+<br/>
+(<a href="https://www.usenix.org/system/files/login/articles/login_fall20_03_zhan.pdf">USENIX</a>, <a href="pubs/login_fall20_03_zhan.pdf"
+												      aria-label="PDF
+														  of
+														  login
+														  fall
+														  20
+														  article">PDF</a>)
+<br/>
+In <a href="https://www.usenix.org/publications/login">&#58;login&#59; magazine</a>, Volume 45, Number 3, pages 12--17, Fall 2020.
+<br/>
+</li>
+<br/>
+
+
+<li>
+<b>Civet: An Efficient Java Partitioning Framework for Hardware
+              Enclaves</b>
+<br/>
+<a href="https://www.chiachetsai.com">Chia-Che Tsai</a>,
+<a href="https://people.eecs.berkeley.edu/~json/">Jeongsok Son</a>
+<a href="http://www.cs.unc.edu/~bhushan/">Bhushan Jain</a>,
+John McAvey,
+<a href="https://people.eecs.berkeley.edu/~raluca/">Raluca Ada Popa</a>
+and Donald E. Porter
+<br/>
+(<a href="pubs/sec20spring_tsai_prepub.pdf" aria-label="PDF of usenix security 20 paper">PDF</a>)
+<br/>
+Proceedings of the 29th USENIX Security Symposium
+(<a href="https://www.usenix.org/conference/usenixsecurity20">USENIX
+  Security '20</a>), Boston, MA, August 2020.
+</li>
+<br/>
+
+<li>
+<b>How to Copy Files</b><br/>
+Yang Zhan,
+<a href="https://ajhconway.com/">Alex Conway</a>,
+<a href="https://sites.google.com/site/jyizheng/">Yizheng Jiao</a>,
+    Nirjhar Mukherjee,
+    Ian Groombridge,
+    <a href="http://www.cs.stonybrook.edu/~bender/">Michael
+      Bender</a>,
+<a href="https://engineering.nyu.edu/faculty/martin-farach-colton">Martin Farach-Colton</a>,
+<a href="http://cs.williams.edu/~jannen/">William Jannen</a>,
+<a href="https://research.vmware.com/researchers/rob-johnson">Rob Johnson</a>,
+ Donald E. Porter, and
+    <a href="http://www.linkedin.com/in/jun-yuan-092224ab/">Jun Yuan</a>,
+<br/>
+(<a href="pubs/fast20-zhan.pdf" aria-label="PDF of fast 20 paper">PDF</a>)
+<br/>Proceedings of the 18th USENIX Conference on File and Storage
+Technologies (<a href="https://www.usenix.org/conference/fast20">FAST
+  '20</a>), Santa Clara, CA, February 2020.
+<br/>
+</li>
+<br/>
+
+
+<hr/>
+
+  <li>
+    <b>Filesystem Aging: It’s more Usage than Fullness</b><br/>
+    <a href="https://ajhconway.com/">Alex Conway</a>,
+    Eric Knorr,
+    <a href="https://sites.google.com/site/jyizheng/">Yizheng Jiao</a>,
+<a href="http://www.cs.stonybrook.edu/~bender/">Michael Bender</a>,
+<a href="http://www.cs.williams.edu/~jannen/">William Jannen</a>,
+<a href="https://research.vmware.com/researchers/rob-johnson">Rob
+  Johnson</a>,
+Donald E. Porter,
+and
+<a href="https://engineering.nyu.edu/faculty/martin-farach-colton">Martin Farach-Colton</a>,
+<br/>
+(<a href="pubs/hotstorage19-paper-conway.pdf" aria-label="PDF of hotstorage 19 paper">PDF</a>)
+<br/>Proceedings of the 11th USENIX Workshop on Hot Topics in Storage and File Systems (<a href="https://www.usenix.org/conference/hotstorage19">HotStorage '19</a>), Renton, WA, July 2019.
+</li>
+<br/>
+
+  <li>
+<b>Apps Can Quickly Destroy Your Mobile's Flash: Why They Don't, and
+  How to Keep It That Way</b><br/>
+<a href="http://www.cs.unc.edu/~zhtao/">Tao Zhang</a>,
+<a href="https://aviadz.cswp.cs.technion.ac.il/">Aviad Zuck</a>,
+Donald E. Porter, and
+<a href="http://www.cs.technion.ac.il/~dan/">Dan Tsafrir</a>
+<br/>
+(<a href="pubs/fbrick-mobisys-2019.pdf" aria-label="PDF of mobisys 19 paper">PDF</a>)
+<br/>Proceedings of the 17th ACM International Conference on Mobile
+Systems, Applications, and Services (<a href="https://www.sigmobile.org/mobisys/2019/">MobiSys
+  '19</a>), Seoul, South Korea, June 2019.
+</li>
+<br/>
+
+  <li>
+<b>Small Refinements to the DAM Can Have Big Consequences for Data-Structure Design</b><br/>
+<a href="http://www.cs.stonybrook.edu/~bender/">Michael Bender</a>,
+<a href="https://ajhconway.com/">Alex Conway</a>,
+<a href="https://engineering.nyu.edu/faculty/martin-farach-colton">Martin Farach-Colton</a>,
+<a href="http://www.cs.williams.edu/~jannen/">William Jannen</a>,
+<a href="https://sites.google.com/site/jyizheng/">Yizheng Jiao</a>,
+<a href="https://research.vmware.com/researchers/rob-johnson">Rob
+  Johnson</a>,
+    Eric Knorr,
+<a href="https://saramcallister.github.io/">Sara McAllister</a>,
+Nirjhar Mukherjee,
+<a href="https://prashantpandey.github.io/">Prashant Pandey</a>,
+Donald E. Porter,
+<a href="https://www.linkedin.com/in/jun-yuan-092224ab/">Jun Yuan</a>,
+and
+Yang Zhan.
+<br/>
+(<a href="https://dl.acm.org/doi/10.1145/3323165.3323210?cid=81100437540"
+    aria-label="ACM digital library version of spaa 19 paper">ACM</a>,
+<a href="pubs/spaa19.pdf"
+   aria-label="PDF
+	       of
+	       spaa
+	       19
+	       paper">PDF</a>)
+<br/>Proceedings of the 31st ACM Symposium on Parallelism in
+Algorithms and Architectures (<a href="https://spaa.acm.org/2019/">SPAA '19</a>), Phoenix, AZ, June 2019.
+</li>
+<br/>
+
+  <li>
+<b>x86-64 Instruction Usage among C/C++ Applications</b><br/>
+<a href="http://aakshintala.com/">Amogh Akshintala</a>,
+<a href="http://www.cs.unc.edu/~bhushan/">Bhushan Jain</a>,
+<a href="http://chiachetsai.com/">Chia-Che Tsai</a>,
+<a href="http://www.cs.stonybrook.edu/~mferdman/">Michael Ferdman</a>,
+and Donald E. Porter,
+<br/>
+(<a href="http://dl.acm.org/authorize?N680545" aria-label="ACM digital
+							  library
+							  version of
+							  systor 19 paper">ACM</a>, <a href="pubs/instrpop-systor19.pdf"
+							   aria-label="PDF
+								       of
+								       systor
+								       19 paper">PDF</a>)
+<br/>Proceedings of the 12th ACM International Systems and Storage Conference (<a href="http://www.systor.org/2019">SYSTOR '19</a>), Haifa, Israel, June 2019.
+</li>
+<br/>
+
+
+
+  <li>
+<b> Why and How to Increase SSD Performance Transparency</b><br/>
+<a href="https://aviadz.cswp.cs.technion.ac.il/">Aviad Zuck</a>,
+<a href="http://www.futureware.at/ephilipp.htm">Philipp G&uuml;hring</a>,
+    <a href="http://www.cs.unc.edu/~zhtao/">Tao Zhang</a>,
+Donald E. Porter, and
+<a href="http://www.cs.technion.ac.il/~dan/">Dan Tsafrir</a>
+<br/>
+(<a href="pubs/frvrs-hotos-2019.pdf" aria-label="PDF of hotos 19 paper">PDF</a>)
+<br/>Proceedings of the 17th ACM Workshop on Hot Topics in Operating
+Systems (<a href="https://sigops.org/s/conferences/hotos/2019/">HotOS
+  '19</a>), Bertinoro, Italy, May 2019.
+</li>
+<br/>
+
+
+  <li>
+<b> Theoretical Foundations of Storage Systems (Dagstuhl Seminar 19111)</b><br/>
+<a href="https://engineering.nyu.edu/faculty/martin-farach-colton">Martin Farach-Colton</a>,
+<a href="http://www.imm.dtu.dk/~inge/">Inge Li G&oslash;rtz</a>,
+<a href="https://research.vmware.com/researchers/rob-johnson">Rob
+  Johnson</a>,
+and Donald E. Porter
+<br/>Dagstuhl Reports, Volume 9, Issue 3, March 2019.
+</li>
+<br/>
+
+
+<hr/>
+
+<li>
+  <b>
+    Efficient Directory Mutations in a Full-Path-Indexed File System
+  </b><br/>
+Yang Zhan,
+<a href="https://sites.google.com/site/jyizheng/">Yizheng Jiao</a>,
+Donald E. Porter,
+<a href="https://ajhconway.com/">Alex Conway</a>,
+Eric Knorr,
+<a href="https://engineering.nyu.edu/faculty/martin-farach-colton">Martin Farach-Colton</a>,
+<a href="http://www.cs.stonybrook.edu/~bender/">Michael A. Bender</a>,
+    <a href="http://www.linkedin.com/in/jun-yuan-092224ab/">Jun
+      Yuan</a>,
+<a href="http://www.cs.williams.edu/~jannen/">William Jannen</a>,
+    and
+<a href="https://research.vmware.com/researchers/rob-johnson">Rob Johnson</a>,
+<br/>
+(<a href="pubs/tos18.pdf" aria-label="PDF of TOS 19 paper">PDF</a>)
+<br/><a href="http://tos.acm.org">ACM Transactions on Storage</a>, Volume 14, No 3, Article 22, November 2018.
+<br/>
+</li>
+<br/>
+
+
+
+  <li>
+    <b>Supporting I/O and IPC via Fine-Grained OS Isolation for
+Mixed-Criticality Real-Time Tasks</b><br/>
+    <a href="http://www.cs.unc.edu/~namhoonk/">Namhoon Kim</a>,
+    Stephen Tang,
+    Nathan Otterness,
+    <a href="http://www.cs.unc.edu/~anderson/">James H. Anderson</a>,
+    <a href="http://www.cs.unc.edu/~smithfd/">F. Donelson Smith</a>,
+    and Donald E. Porter
+<br/>
+(<a href="pubs/rtns18a.pdf" aria-label="PDF of rtns 18 paper">PDF</a>)
+<br/>
+Proceedings of the 26th
+International Conference on Real-Time Networks and Systems (<a href="https://rtns2018.ensma.fr/">RTNS '18</a>),
+Poitiers, France, October 2018.
+<br/>
+<b>Awarded Best Paper</b>
+</li>
+<br/>
+
+
+<li>
+<b> Talk to My Neighbors Transport: Decentralized Data Transfer and
+  Scheduling Among Accelerators</b><br/>
+<a href="http://aakshintala.com/">Amogh Akshintala</a>,
+  Vance Miller,
+Donald E. Porter, and
+<a href="http://www.cs.utexas.edu/~rossbach/">Christopher J. Rossbach</a>
+<br/>
+(<a href="pubs/tmnt-sfma18.pdf" aria-label="PDF of sfma 18 paper">PDF</a>)
+<br/>Proceedings of the 9th Workshop on Systems for Multi-core and
+Heterogeneous Architectures
+(<a href="https://sites.google.com/site/sfma2018eurosys/">SFMA
+  '18</a>), Porto, Portugal, April 2018.
+</li>
+<br/>
+
+
+<li>
+<b> SteeringWheel: A Locality-Preserving Magnification Interface for
+  Low Vision Web Browsing</b><br/>
+<a href="https://ist.psu.edu/directory/skb5969">Syed Masum Billah</a>,
+<a href="https://www.cs.odu.edu/~vashok/">Vikas Ashok</a>,
+Donald E. Porter, and
+<a href="http://www.cs.stonybrook.edu/~ram/">I.V. Ramakrishnan</a>
+<br/>
+(ACM, <a href="pubs/pn1132-billahA.pdf" aria-label="PDF of chi 18 paper">PDF</a>)
+<br/>Proceedings of the ACM CHI Conference on Human Factors in
+Computing Systems (<a href="https://chi2018.acm.org/">CHI '18</a>), Montreal, Canada, April 2018.
+</li>
+<br/>
+
+<li>
+<b>The Full Path to Full-Path Indexing</b><br/>
+Yang Zhan,
+<a href="https://ajhconway.com/">Alex Conway</a>,
+    <a href="https://sites.google.com/site/jyizheng/">Yizheng Jiao</a>,
+    Eric Knorr,
+    <a href="http://www.cs.stonybrook.edu/~bender/">Michael
+      Bender</a>,
+<a href="https://engineering.nyu.edu/faculty/martin-farach-colton">Martin
+  Farach-Colton</a>,
+<a href="http://www.cs.williams.edu/~jannen/">William Jannen</a>,
+<a href="https://research.vmware.com/researchers/rob-johnson">Rob Johnson</a>,
+ Donald E. Porter, and
+    <a href="http://www.linkedin.com/in/jun-yuan-092224ab/">Jun Yuan</a>,
+<br/>
+(<a href="pubs/fast18-final129.pdf" aria-label="PDF of FAST 18 paper
+						on betrfs">PDF</a>)
+<br/>Proceedings of the 16th USENIX Conference on File and Storage Technologies (<a href="https://www.usenix.org/conference/fast18">FAST '18</a>), Oakland, CA, February 2018.
+<br/>
+<b>Nominated for Best Paper</b>
+</li>
+<br/>
+
+<li>
+  <b>Stash in a Flash</b><br/>
+    <a href="https://aviadz.cswp.cs.technion.ac.il/">Aviad Zuck</a>,
+    <a href="http://www.paradise.caltech.edu/~yli/">Yue Li</a>
+    <a href="http://www.paradise.caltech.edu/bruck.html">Jehoshua
+      Bruck</a>,
+    Donald E. Porter, and
+    <a href="http://www.cs.technion.ac.il/~dan/">Dan Tsafrir</a>
+<br/>
+(<a href="pubs/fast18-final52.pdf" aria-label="PDF of FAST 18 paper on
+					       flash">PDF</a>)
+<br/>Proceedings of the 16th USENIX Conference on File and Storage Technologies (<a href="https://www.usenix.org/conference/fast18">FAST '18</a>), Oakland, CA, February 2018.
+</li>
+<br/>
+
+
+<hr/>
+
+<li>
+<b> Challenges For Scaling Applications Across Enclaves</b><br/>
+<a href="https://jbeekman.nl/">Jethro G. Beekman</a>
+and Donald E. Porter
+<br/>
+(<a href="pubs/systex17-final.pdf" aria-label="PDF of systex 17 paper">PDF</a>)
+<br/>Proceedings of the 2nd Workshop on System Software for Trusted
+Execution (SysTEX '17),
+	      Shanghai, China, October 2017.
+</li>
+<br/>
+
+
+<li>
+<b> Speed-Dial: A Surrogate Mouse for Non-Visual Web Browsing</b><br/>
+<a href="https://ist.psu.edu/directory/skb5969">Syed Masum Billah</a>,
+<a href="https://www.cs.odu.edu/~vashok/">Vikas Ashok</a>,
+Donald E. Porter, and
+<a href="http://www.cs.stonybrook.edu/~ram/">I.V. Ramakrishnan</a>
+<br/>
+(<a href="http://dl.acm.org/authorize?N41468" aria-label="ACM digital
+							  library
+							  version of
+							  assets 17 sinter paper">ACM</a>, <a href="pubs/p110-billah.pdf"
+							  aria-label="PDF of assets 17 paper">PDF</a>)
+<br/>Proceedings of the 19th International ACM SIGACCESS Conference on Computers and Accessibility (<a href="http://assets17.sigaccess.org/">ASSETS '17</a>), Baltimore, Maryland, October 2017.
+</li>
+<br/>
+
+
+  <li>
+    <b>UIWear: Easily Adapting User Interfaces for Wearable Devices</b><br/>
+    <a href="https://jianxux.github.io/">Jian Xu</a>,
+    Qingqing Cao,
+    Aditya Prakash,
+    <a href="http://www.cs.stonybrook.edu/~arunab/">Aruna Balasubramanian</a>,
+    and Donald E. Porter
+<br/>
+(<a href="pubs/uiwear.pdf" aria-label="PDF of mobicom 17 paper">PDF</a>)
+<br/>
+Proceedings of the 23rd Annual International Conference on Mobile
+    Computing and Networking (<a href="https://www.sigmobile.org/mobicom/2017/">MobiCom '17</a>),
+Snowbird, Utah, October 2017.
+</li>
+<br/>
+
+  <li>
+    <b>Supporting Mode Changes while Providing Hardware Isolation in
+      Mixed-Criticality Multicore Systems</b><br/>
+    Micaiah Chisholm
+    <a href="http://www.cs.unc.edu/~namhoonk/">Namhoon Kim</a>,
+    Stephen Tang,
+    Nathan Otterness,
+    <a href="http://www.cs.unc.edu/~anderson/">James H. Anderson</a>,
+    <a href="http://www.cs.unc.edu/~smithfd/">F. Donelson Smith</a>,
+    and Donald E. Porter
+<br/>
+(<a href="pubs/rtns17a.pdf" aria-label="PDF of rtns 17 paper">PDF</a>)
+<br/>
+Proceedings of the 25th
+International Conference on Real-Time Networks and Systems (<a href="http://www.rtns17.org/">RTNS '17</a>),
+Grenoble, France, October 2017.
+</li>
+<br/>
+
+
+  <li>
+    <b>Building a Security OS With Software Defined Infrastructure</b><br/>
+    <a href="http://faculty.cs.tamu.edu/guofei/">Guofei Gu</a>,
+    <a href="https://cse.buffalo.edu/~hongxinh/">Hongxin Hu</a>,
+    <a href="https://eric-keller.github.io/">Eric Keller</a>,
+    <a href="https://zhiqlin.github.io/">Zhiqiang Lin</a>,
+    and Donald E. Porter
+<br/>
+(<a href="http://dl.acm.org/authorize?N41467" aria-label="ACM digital
+							  library
+							  version of
+							  apsys 17 s2os paper">ACM</a>, <a href="pubs/a4-Gu.pdf"
+    aria-label="PDF of apsys 17 paper">PDF</a>)
+<br/>
+Proceedings of the 2017 ACM Asia-Pacific Workshop on Systems
+(<a href="http://ap-sys.org/apsys2017">APSys '17</a>),
+Mumbai, India, September 2017.
+</li>
+<br/>
+
+  <li>
+    <b>dm-x: Protecting Volume-level Integrity for Cloud Volumes and
+    Local Block Devices</b><br/>
+    Anrin Chakraborti,
+    <a href="http://www.cs.unc.edu/~bhushan/">Bhushan Jain</a>,
+    Jan Kasiak,
+    <a href="http://www.cs.unc.edu/~zhtao/">Tao Zhang</a>,
+    Donald E. Porter,
+    and
+    <a href="https://zxr.io/">Radu Sion</a>
+<br/>
+(<a href="http://dl.acm.org/authorize?N41466" aria-label="ACM digital
+							  library
+							  version of
+							  apsys 17
+							  dm-x paper">ACM</a>, <a href="pubs/a16-Chakraborti.pdf"
+							  aria-label="PDF
+								      of
+								      apsys
+								      17
+								      dm-x
+								      paper">PDF</a>)
+<br/>
+Proceedings of the 2017 ACM Asia-Pacific Workshop on Systems
+(<a href="http://ap-sys.org/apsys2017">APSys '17</a>),
+Mumbai, India, September 2017.
+</li>
+<br/>
+
+
+  <li>
+    <b>The Dose Makes the Poison---Leveraging Uncertainty for
+      Effective Malware Detection</b><br/>
+    <a href="https://www.ruiminsun.com/">Ruimin Sun</a>,
+    Xiaoyong Yuan,
+Andrew Lee,
+<a href="http://nob.cs.ucdavis.edu/bishop/">Matt Bishop</a>,
+Donald E. Porter,
+Xiaolin Li, Andre Gregio,
+and
+<a href="https://danielaseabraoliveira.com">Daniela Oliveira</a>
+<br/>
+(<a href="pubs/DSC-no-copyright.pdf" aria-label="PDF of dsc 17 paper">PDF</a>)
+<br/>
+Proceedings of the 2017 IEEE Conference on Dependable and Secure
+Computing (DSC '17),
+Taipei, Taiwan, August 2017.
+</li>
+<br/>
+
+
+<li>
+<b>Graphene-SGX: A Practical Library OS for Unmodified Applications
+  on SGX</b><br/>
+<a href="http://www.chiachetsai.com/">Chia-Che Tsai</a>,
+Donald E. Porter, and Mona Vij
+<br/>
+(<a href="pubs/graphene-sgx.pdf" aria-label="PDF of gramine atc 17 paper">PDF</a>)
+<br/>Proceedings of the 2017 USENIX Annual Technical Conference
+(<a href="https://www.usenix.org/conference/atc17">ATC
+  '17</a>), Santa Clara, California, July 2017.
+</li>
+<br/>
+
+<li>
+  <b>How to Age Your File System</b><br>
+<a href="https://ajhconway.com/">Alex Conway</a>,
+    <a href="http://aineshbakshi.com/">Ainesh Bakshi</a>,
+    <a href="https://sites.google.com/site/jyizheng/">Yizheng Jiao</a>,
+    Yang Zhan,
+    <a href="http://www.cs.stonybrook.edu/~bender/">Michael
+      Bender</a>,
+    <a href="http://www.cs.williams.edu/~jannen/">William Jannen</a>,
+<a href="https://research.vmware.com/researchers/rob-johnson">Rob Johnson</a>,
+<a href="http://people.csail.mit.edu/bradley/">Bradley C. Kuszmaul</a>,
+ Donald E. Porter,
+    <a href="http://www.linkedin.com/in/jun-yuan-092224ab/">Jun Yuan</a>,
+    and
+<a href="https://engineering.nyu.edu/faculty/martin-farach-colton">Martin Farach-Colton</a>
+<br>
+(<a href="https://www.usenix.org/system/files/login/articles/login_summer17_02_conway.pdf"
+    aria-label="USENIX site version of login article, summer 17">USENIX
+  Site</a>, <a href="pubs/login_summer17_02_conway.pdf">Local PDF</a>)
+<br>
+In <a href="https://www.usenix.org/publications/login">&#58;login&#59; magazine</a>, Volume 42, Number 2, pages 6--11, Summer 2017.
+</li>
+<br/>
+
+<li>
+<b> A Clairvoyant Approach to Evaluating Software (In)security</b><br/>
+<a href="http://www.cs.unc.edu/~bhushan/">Bhushan Jain</a>,
+<a href="http://www.chiachetsai.com/">Chia-Che Tsai</a>,
+and Donald E. Porter
+<br/>
+(<a href="pubs/hotos17-final38.pdf" aria-label="PDF of hotos 17 metric paper" >PDF</a>)
+<br/>Proceedings of the 16th ACM Workshop on Hot Topics in Operating
+Systems (<a href="https://www.sigops.org/hotos/hotos17/">HotOS
+  '17</a>), Whistler, British Columbia, Canada, May 2017.
+</li>
+<br/>
+
+
+<li>
+<b> Preserving Hidden Data with an Ever-Changing Disk</b><br/>
+<a href="https://aviadz.cswp.cs.technion.ac.il/">Aviad Zuck</a>,
+Udi Shriki,
+Donald E. Porter, and
+<a href="http://www.cs.technion.ac.il/~dan/">Dan Tsafrir</a>
+<br/>
+(<a href="pubs/hotos17-final30.pdf" aria-label="PDF of hotos 17
+						ever-changing disk  paper">PDF</a>)
+<br/>Proceedings of the 16th ACM Workshop on Hot Topics in Operating
+Systems (<a href="https://www.sigops.org/hotos/hotos17/">HotOS
+  '17</a>), Whistler, British Columbia, Canada, May 2017.
+</li>
+<br/>
+
+
+<li>
+<b> Flash Lifespan *is* a Problem</b><br/>
+<a href="http://www.cs.unc.edu/~zhtao/">Tao Zhang</a>,
+<a href="https://aviadz.cswp.cs.technion.ac.il/">Aviad Zuck</a>,
+Donald E. Porter, and
+<a href="http://www.cs.technion.ac.il/~dan/">Dan Tsafrir</a>
+<br/>
+(<a href="pubs/hotos17-final29.pdf" aria-label="PDF of hotos 17 flash lifespan paper">PDF</a>)
+<br/>Proceedings of the 16th ACM Workshop on Hot Topics in Operating
+Systems (<a href="https://www.sigops.org/hotos/hotos17/">HotOS
+  '17</a>), Whistler, British Columbia, Canada, May 2017.
+</li>
+<br/>
+
+
+<li>
+<b> Ubiquitous Accessibility for Users with Visual Impairments: Are
+  We There Yet?</b><br/>
+<a href="https://ist.psu.edu/directory/skb5969">Syed Masum Billah</a>,
+<a href="https://www.cs.odu.edu/~vashok/">Vikas Ashok</a>,
+Donald E. Porter, and
+<a href="http://www.cs.stonybrook.edu/~ram/">I.V. Ramakrishnan</a>
+<br/>
+(<a href="http://dl.acm.org/authorize?N30182" aria-label="ACM digital
+							  library
+							  version of
+							  chi 17 paper">ACM</a>, <a href="pubs/p5862-billah.pdf"
+							  aria-label="PDF
+								      of
+								      CHI
+								      17paper">PDF</a>)
+<br/>Proceedings of the ACM CHI Conference on Human Factors in
+Computing Systems (<a href="https://chi2017.acm.org/">CHI '17</a> (Note)), Denver, Colorado, May 2017.
+</li>
+<br/>
+
+<li>
+<b> Writes Wrought Right, and Other Adventures in File System
+  Optimization</b><br/>
+<a href="http://www.linkedin.com/in/jun-yuan-092224ab/">Jun Yuan</a>,
+Yang Zhan,
+<a href="http://www.cs.williams.edu/~jannen/">William Jannen</a>,
+<a href="https://prashantpandey.github.io/">Prashant Pandey</a>,
+<a href="https://aakshintala.com/">Amogh Akshintala</a>,
+<a href="http://www.linkedin.com/in/kanchan-chandnani/">Kanchan Chandnani</a>,
+<a href="https://sites.google.com/site/poojadeo1991/">Pooja Deo</a>,
+Zardosht Kasheff,
+Leif Walsh,
+<a href="http://www.cs.stonybrook.edu/~bender/">Michael Bender</a>,
+<a href="https://engineering.nyu.edu/faculty/martin-farach-colton">Martin Farach-Colton</a>,
+<a href="https://research.vmware.com/researchers/rob-johnson">Rob Johnson</a>,
+<a href="http://people.csail.mit.edu/bradley/">Bradley C. Kuszmaul</a>,
+and Donald E. Porter
+<br/>
+(<a href="http://dl.acm.org/authorize?N30181" aria-label="ACM digital
+							  library
+							  version of
+							  tos 17  paper">ACM</a>, <a href="pubs/a3-yuan.pdf"
+							  aria-label="PDF of TOS 17 paper">PDF</a>)
+<br/><a href="http://tos.acm.org">ACM Transactions on Storage</a>, Volume 13, No 1, Article 3, March 2017.
+</li>
+<br/>
+
+
+<li>
+<b> File Systems Fated for Senescence?  Nonsense, Says Science!</b><br/>
+<a href="https://ajhconway.com/">Alex Conway</a>,
+    <a href="http://aineshbakshi.com/">Ainesh Bakshi</a>,
+    <a href="https://sites.google.com/site/jyizheng/">Yizheng Jiao</a>,
+    Yang Zhan,
+    <a href="http://www.cs.stonybrook.edu/~bender/">Michael
+      Bender</a>,
+<a href="http://www.cs.williams.edu/~jannen/">William Jannen</a>,
+<a href="https://research.vmware.com/researchers/rob-johnson">Rob Johnson</a>,
+<a href="http://people.csail.mit.edu/bradley/">Bradley C. Kuszmaul</a>,
+ Donald E. Porter,
+    <a href="http://www.linkedin.com/in/jun-yuan-092224ab/">Jun Yuan</a>,
+    and
+<a href="https://engineering.nyu.edu/faculty/martin-farach-colton">Martin Farach-Colton</a>
+<br/>
+(<a href="pubs/fast17.pdf" aria-label="PDF of FAST 17 paper">PDF</a>, <a href="https://www.usenix.org/conference/fast17/technical-sessions/presentation/conway">Presentation</a>)
+<br/>Proceedings of the 15th USENIX Conference on File and Storage Technologies (<a href="https://www.usenix.org/conference/fast17">FAST '17</a>), Santa Clara, CA, February 2017.
+</li>
+<br/>
+
+<hr>
+
+<li>
+<b> A Platform Agnostic Remote Desktop System for Screen Reading</b><br/>
+<a href="https://ist.psu.edu/directory/skb5969/">Syed Masum Billah</a>,
+<a href="https://www.cs.odu.edu/~vashok/">Vikas Ashok</a>,
+Donald E. Porter, and
+<a href="http://www.cs.stonybrook.edu/~ram/">I.V. Ramakrishnan</a>
+<br/>
+(<a href="pubs/sinter_asset_demo_final_16.pdf" aria-label="PDF of
+							   assets 16 paper">PDF</a>)
+<br/>Proceedings of the 18th International ACM SIGACCESS Conference on Computers and Accessibility (<a href="http://assets16.sigaccess.org/">ASSETS '16</a> (Demo Paper)), Reno, Nevada, October 2016.
+</li>
+<br/>
+
+
+<li>
+<b>Bear: A Framework for Understanding Application Sensitivity to OS (Mis)Behavior</b><br/>
+    <a href="https://www.ruiminsun.com/">Ruimin Sun</a>,
+Andrew Lee,
+Aokun Chen,
+Natalie Ebner,
+Donald E. Porter,
+<a href="http://nob.cs.ucdavis.edu/bishop/">Matt Bishop</a>,
+and
+<a href="https://danielaseabraoliveira.com">Daniela Oliveira</a>
+<br/>
+(<a href="pubs/issre-camera-ready.pdf" aria-label="PDF of issre 16 paper">PDF</a>)
+<br/>Proceedings of the 27th IEEE International Symposium on Software Reliability Engineering (<a href="http://issre.net/">ISSRE '16</a>), Ottawa, Canada, October 2016.
+</li>
+<br/>
+
+
+<li>
+    <b>What to Support when You're Supporting: A Study of Linux API Usage and Compatibility</b><br>
+<a href="http://www.chiachetsai.com/">Chia-Che Tsai</a>,
+<a href="http://www.cs.unc.edu/~bhushan/">Bhushan Jain</a>,
+Nafees Ahmed Abdul,
+and Donald E. Porter
+<br>
+(<a href="https://www.usenix.org/publications/login/fall2016/tsai"
+    aria-label="USENIX site version of login article, fall 16">USENIX
+  Site</a>, <a href="pubs/login-fall16.pdf" aria-label="PDF of login
+  fall 16 article">PDF</a>)
+<br>
+In <a href="https://www.usenix.org/publications/login">&#58;login&#59; magazine</a>, Volume 41, Number 3, pages 13--19, Fall 2016.
+</li>
+<br/>
+
+
+
+<li>
+  <b> Lazy Analytics: Let Other Queries Do the Work For You</b><br/>
+<a href="http://www.cs.williams.edu/~jannen/">William Jannen</a>,
+<a href="http://www.cs.stonybrook.edu/~bender/">Michael Bender</a>,
+<a href="https://engineering.nyu.edu/faculty/martin-farach-colton">Martin Farach-Colton</a>
+<a href="https://research.vmware.com/researchers/rob-johnson">Rob Johnson</a>,
+<a href="http://people.csail.mit.edu/bradley/">Bradley C. Kuszmaul</a>,
+and Donald E. Porter
+<br/>
+(<a href="pubs/hotstorage16-final30.pdf" aria-label="PDF of hotstorage
+						     16 paper">PDF</a>)
+<br/>Proceedings of the 8th USENIX Workshop on Hot Topics in Storage and File Systems (<a href="https://www.usenix.org/conference/hotstorage16">HotStorage '16</a>), Denver, CO, June 2016.
+</li>
+<br/>
+
+
+
+<li>
+<b> Versioned programming: A simple technique
+for implementing efficient, lock-free, and composable data structures.</b><br/>
+Yang Zhan and
+Donald E. Porter
+<br/>
+(<a href="http://dl.acm.org/authorize?N15279" aria-label="ACM digital
+							  library
+							  version of
+							  systor 16 paper">ACM</a>, <a href="pubs/systor16-final.pdf"
+							  aria-label="PDF
+								      of
+								      systor
+								      16
+								      paper">PDF</a>)
+<br/>Proceedings of the 9th ACM International Systems and Storage Conference (<a href="http://www.systor.org/2016/index.html">SYSTOR '16</a>), Haifa, Israel, June 2016.
+</li>
+
+
+<br/>
+<li>
+<b> Sinter: Low-Bandwidth Remote Access for the Visually-Impaired</b><br/>
+<a href="https://ist.psu.edu/directory/skb5969/">Syed Masum Billah</a>,
+Donald E. Porter, and
+<a href="http://www.cs.stonybrook.edu/~ram/">I.V. Ramakrishnan</a>
+<br/>
+(<a href="http://dl.acm.org/authorize?N15271" aria-label="ACM digital
+							  library
+							  version of
+							  eurosys 16 sinter paper">ACM</a>, <a href="pubs/sinter16.pdf"
+							  aria-label="PDF
+								      of
+								      eurosys
+								      16
+								      sinter paper">PDF</a>)
+<br/>Proceedings of the 11th ACM European Conference on Computer Systems (<a href="http://eurosys16.doc.ic.ac.uk/">EuroSys '16</a>), London, UK, April 2016.
+</li>
+<br/>
+
+<li>
+<b>A Study of Modern Linux API Usage and Compatibility: What to Support When You're Supporting</b><br/>
+<a href="http://www.chiachetsai.com/">Chia-Che Tsai</a>,
+<a href="http://www.cs.unc.edu/~bhushan/">Bhushan Jain</a>,
+Nafees Ahmed Abdul,
+and Donald E. Porter
+<br/>
+(<a href="http://dl.acm.org/authorize?N15270" aria-label="ACM digital
+							  library
+							  version of
+							  eurosys 16 paper">ACM</a>, <a href="pubs/syspop16.pdf"
+							  aria-label="PDF
+								      of
+								      eurosys
+								      16
+								      system
+								      call popularity
+								      paper">PDF</a>)
+<br/>Proceedings of the 11th ACM European Conference on Computer Systems (<a href="http://eurosys16.doc.ic.ac.uk/">EuroSys '16</a>), London, UK, April 2016.
+</li>
+<br/>
+
+<li>
+<b> Optimizing Every Operation in a Write-Optimized File System</b><br/>
+<a href="http://www.linkedin.com/in/jun-yuan-092224ab/">Jun Yuan</a>,
+Yang Zhan,
+<a href="http://www.cs.williams.edu/~jannen/">William Jannen</a>,
+<a href="https://prashantpandey.github.io/">Prashant Pandey</a>,
+<a href="https://aakshintala.com/">Amogh Akshintala</a>,
+<a href="http://www.linkedin.com/in/kanchan-chandnani/">Kanchan Chandnani</a>,
+<a href="https://sites.google.com/site/poojadeo1991/">Pooja Deo</a>,
+Zardosht Kasheff,
+Leif Walsh,
+<a href="http://www.cs.stonybrook.edu/~bender/">Michael Bender</a>,
+<a href="https://engineering.nyu.edu/faculty/martin-farach-colton">Martin Farach-Colton</a>
+<a href="https://research.vmware.com/researchers/rob-johnson">Rob Johnson</a>,
+<a href="http://people.csail.mit.edu/bradley/">Bradley C. Kuszmaul</a>,
+and Donald E. Porter
+<br/>
+(<a href="pubs/fast16-final.pdf" aria-label="PDF of fast 16 paper">PDF</a>)
+<br/>Proceedings of the 14th USENIX Conference on File and Storage Technologies (<a href="https://www.usenix.org/conference/fast16">FAST '16</a>), Santa Clara, CA, February 2016.
+</li>
+<br/>
+
+
+<hr>
+<br>
+
+
+<li>
+  <b> BetrFS: Write-Optimization in a Kernel File System</b><br/>
+<a href="http://www.cs.williams.edu/~jannen/">William Jannen</a>,
+<a href="http://www.linkedin.com/in/jun-yuan-092224ab/">Jun Yuan</a>,
+Yang Zhan,
+<a href="https://aakshintala.com/">Amogh Akshintala</a>,
+John Esmet,
+<a href="https://sites.google.com/site/jyizheng/">Yizheng Jiao</a>,
+Ankur Mittal,
+<a href="https://prashantpandey.github.io/">Prashant Pandey</a>,
+Phaneendra Reddy,
+Leif Walsh,
+<a href="http://www.cs.stonybrook.edu/~bender/">Michael Bender</a>,
+<a href="https://engineering.nyu.edu/faculty/martin-farach-colton">Martin Farach-Colton</a>
+<a href="https://research.vmware.com/researchers/rob-johnson">Rob
+  Johnson</a>,
+<a href="http://people.csail.mit.edu/bradley/">Bradley C. Kuszmaul</a>,
+and Donald E. Porter
+<br/>
+(<a href="http://dl.acm.org/authorize?N07768" aria-label="ACM digital
+							  library
+							  version of
+							  tos 15 paper">ACM</a>, <a href="pubs/a18-jannen.pdf"
+							  aria-label="PDF of tos 15 paper">PDF</a>)
+<br/><a href="http://tos.acm.org">ACM Transactions on Storage</a>, Volume 11, No 4, Article 18, October 2015.
+</li>
+<br/>
+
+<li>
+    <b>How to Get More Value From Your File System Directory Cache </b><br>
+<a href="http://www.chiachetsai.com/">Chia-Che Tsai</a>,
+Yang Zhan,
+Jayashree Reddy,
+<a href="https://sites.google.com/site/jyizheng/">Yizheng Jiao</a>,
+<a href="http://www.cs.unc.edu/~zhtao/">Tao Zhang</a>,
+and Donald E. Porter
+<br/>
+(<a href="http://dl.acm.org/authorize?N15272" aria-label="ACM digital
+							  library
+							  version of sosp15 paper">ACM</a>, <a href="pubs/sosp15-final.pdf"
+							  aria-label="PDF of sosp15 paper">PDF</a>, <a href="pubs/sosp15-final-onecol.pdf">Single Column PDF</a>)
+<br/>Proceedings of the 25th ACM Symposium on Operating Systems Principles (SOSP '15), Monterey, CA, October 2015.
+</li>
+<br/>
+
+
+<li>
+    <b>An Introduction to B<sup>&#949</sup>-Trees and Write-Optimization</b><br>
+    <a href="http://www.cs.stonybrook.edu/~bender/">Michael Bender</a>,
+<a href="https://engineering.nyu.edu/faculty/martin-farach-colton">Martin
+  Farach-Colton</a>
+<a href="http://www.cs.williams.edu/~jannen/">William Jannen</a>,
+<a href="https://research.vmware.com/researchers/rob-johnson">Rob Johnson</a>,
+<a href="http://people.csail.mit.edu/bradley/">Bradley C. Kuszmaul</a>,
+Donald E. Porter,
+<a href="http://www.linkedin.com/in/jun-yuan-092224ab/">Jun Yuan</a>,
+and
+Yang Zhan
+<br>
+(<a href="https://www.usenix.org/publications/login/oct15/bender"
+    aria-label="USENIX site version of login article, oct 15">USENIX Site</a>)
+<br>
+In <a href="https://www.usenix.org/publications/login">&#58;login&#59; magazine</a>, Volume 40, Number 5, pages 22--28, October 2015.
+</li>
+<br/>
+
+
+<li>
+    <b>The Case for Unpredictability and Deception as OS Features</b><br>
+    <a href="https://www.ruiminsun.com/">Ruimin Sun</a>,
+<a href="http://nob.cs.ucdavis.edu/bishop/">Matt Bishop</a>,
+  Natalie C. Ebner,
+<a href="https://danielaseabraoliveira.com">Daniela Oliveira</a>,
+and
+Donald E. Porter
+<br>
+(<a href="https://www.usenix.org/publications/login/aug15/sun"
+    aria-label="USENIX site for login article, august 15">USENIX Site</a>)
+<br>
+In <a href="https://www.usenix.org/publications/login">&#58;login&#59; magazine</a>, Volume 40, Number 4, pages 12--17, August 2015.
+</li>
+<br/>
+
+
+<li>
+    <b>Containing the Hype</b><br>
+Kavita Agarwal,
+<a href="http://www.cs.unc.edu/~bhushan/">Bhushan Jain</a>,
+and Donald E. Porter
+<br/>
+(<a href="pubs/APSys-CameraReady-v2.pdf" aria-label="PDF of apsys 15 paper">PDF</a>)
+<br>
+In Proceedings of the
+<a href="http://www.sslab.ics.keio.ac.jp/apsys2015/">
+6th ACM SIGOPS Asia-Pacific Workshop on Systems (APSys '15)</a>,
+Tokyo, Japan, July
+2015.</li>
+<br/>
+
+<li>
+    <b>The Case for Less Predictable Operating System Behavior</b><br>
+    <a href="https://www.ruiminsun.com/">Ruimin Sun</a>,
+Donald E. Porter
+<a href="https://danielaseabraoliveira.com">Daniela Oliveira</a>,
+and
+<a href="http://nob.cs.ucdavis.edu/bishop/">Matt Bishop</a>
+<br>
+(<a href="pubs/hotos15-final.pdf" aria-label="PDF of hotos 15 paper">PDF</a>)
+<br>
+In Proceedings of the
+<a href="http://www.usenix.org/conference/hotos15/">
+15th Workshop on Hot Topics in Operating Systems (HotOS '15)</a>,
+Kartause Ittingen, Switzerland, May
+2015.</li>
+<br/>
+
+
+<li>
+    <b>Introspections on the Semantic Gap</b><br>
+<a href="http://www.cs.unc.edu/~bhushan/">Bhushan Jain</a>,
+Mirza Basim Baig,
+Dongli Zhang,
+Donald E. Porter,
+and    <a href="https://zxr.io/">Radu Sion</a>
+<br>
+In <a href="http://www.computer.org/web/computingnow/securityandprivacy">IEEE Security and Privacy</a>, March/April 2015, Volume 13, No. 2, pages 48--55.
+</li>
+<br/>
+
+
+<li>
+    <b>Teaching Virtualization by Building a Hypervisor</b><br>
+Abhinand Palicherla,
+<a href="http://www.cs.unc.edu/~zhtao/">Tao Zhang</a>,
+and Donald E. Porter
+<br>
+(<a href="pubs/jos-vm.pdf" aria-label="PDF of sigsce 15 paper">PDF</a>)
+<br>
+In the Proceedings of the <a
+href="http://sigcse2015.sigcse.org"> 46th SIGCSE Technical Symposium on Computer
+Science Education</a></i>, Kansas City, Missouri, March 2015.
+</li>
+<br/>
+
+<li>
+<b> BetrFS: A Right-Optimized Write-Optimized File System</b><br/>
+<a href="http://www.cs.williams.edu/~jannen/">William Jannen</a>,
+<a href="http://www.linkedin.com/in/jun-yuan-092224ab/">Jun Yuan</a>,
+Yang Zhan,
+<a href="https://aakshintala.com/">Amogh Akshintala</a>,
+John Esmet,
+<a href="https://sites.google.com/site/jyizheng/">Yizheng Jiao</a>,
+Ankur Mittal,
+<a href="https://prashantpandey.github.io/">Prashant Pandey</a>,
+Phaneendra Reddy,
+Leif Walsh,
+<a href="http://www.cs.stonybrook.edu/~bender/">Michael Bender</a>,
+<a href="https://engineering.nyu.edu/faculty/martin-farach-colton">Martin Farach-Colton</a>
+<a href="https://research.vmware.com/researchers/rob-johnson">Rob Johnson</a>,
+<a href="http://people.csail.mit.edu/bradley/">Bradley C. Kuszmaul</a>,
+and Donald E. Porter
+<br/>
+(<a href="pubs/fast15-final.pdf" aria-label="PDF of fast 15 paper">PDF</a>)
+<br/>Proceedings of the 13th USENIX Conference on File and Storage Technologies (<a href="https://www.usenix.org/conference/fast15">FAST '15</a>), Santa Clara, CA, February 2015.
+</li>
+
+<br>
+<hr>
+<br>
+
+<li>
+    <b>Practical Fine-Grained Information Flow Control Using Laminar</b><br>
+Donald E. Porter,
+<a href="https://mdbond.github.io/">Michael D. Bond</a>,
+<a href="https://www.indrajitroy.com/">Indrajit Roy</a>,
+<a href="http://www.cs.utexas.edu/users/mckinley/">Kathryn S. McKinley</a>
+and <a href="http://www.cs.utexas.edu/~witchel/">Emmett Witchel</a>
+<br>
+(<a href="pubs/laminar-toplas.pdf" aria-label="PDF of toplas 14 paper">PDF</a>)
+<br>
+<a href="http://toplas.acm.org">ACM Transactions on Programming Languages and Systems</a>, Volume 37, Issue 1, November 2014.
+</li>
+<br/>
+
+
+<li>
+    <b>SoK: Introspections on Trust and the Semantic Gap</b><br>
+<a href="http://www.cs.unc.edu/~bhushan/">Bhushan Jain</a>,
+Mirza Basim Baig,
+Dongli Zhang,
+Donald E. Porter,
+and   <a href="https://zxr.io/">Radu Sion</a>
+<br>
+(<a href="pubs/sok14.pdf" aria-label="PDF of oakland 14 paper">PDF</a>)
+<br>
+In the Proceedings of the 2014 IEEE Symposium on Security and Privacy (<a href="http://www.ieee-security.org/TC/SP2014/index.html">Oakland '14</a>), San Jose, CA, May 2014.
+</li>
+<br/>
+
+<li>
+    <b>Cooperation and Security Isolation of Library OSes for Multi-Process Applications</b><br>
+<a href="http://www.chiachetsai.com/">Chia-Che Tsai</a>,
+Kumar Saurabh Arora,
+Nehal Bandi,
+<a href="http://www.cs.unc.edu/~bhushan/">Bhushan Jain</a>,
+<a href="http://www.cs.williams.edu/~jannen/">William Jannen</a>,
+Jitin John,
+Harry A. Kalodner,
+Vrushali Kulkarni,
+<a href="https://danielaseabraoliveira.com">Daniela Oliveira</a>,
+and Donald E. Porter
+<br>
+(<a href="pubs/tsai14graphene.pdf" aria-label="PDF of graphene eurosys
+					       14 paper">PDF</a>)
+<br>
+In Proceedings of the
+9th European Conference on Computer Systems (EuroSys '14),
+Amsterdam, The Netherlands,
+April 2014.</li>
+
+<br/>
+
+<li>
+    <b>Practical Techniques to Obviate Setuid-to-Root Binaries</b><br>
+<a href="http://www.cs.unc.edu/~bhushan/">Bhushan Jain</a>,
+<a href="http://www.chiachetsai.com/">Chia-Che Tsai</a>,
+Jitin John,
+and Donald E. Porter
+<br>
+(<a href="pubs/jain-setuid.pdf" aria-label="PDF of setuid eurosys 24 paper">PDF</a>)
+<br>
+In Proceedings of the
+9th European Conference on Computer Systems (EuroSys '14),
+Amsterdam, The Netherlands,
+April 2014.</li>
+
+<br/>
+<li>
+    <b>CloudFlow: Cloud-wide policy enforcement using fast VM introspection</b><br>
+Mirza Basim Baig,
+Connor Fitzsimons,
+    Suryanarayanan Balasubramanian,
+    <a href="https://zxr.io/">Radu Sion</a>
+and Donald E. Porter
+<br>
+(<a
+ href="pubs/cloudflow.pdf" aria-label="PDF of ic2e 14 paper">PDF</a>)
+<br>
+In Proceedings of the
+IEEE International Conference on Cloud Engineering (IC2E '14),
+Boston, Massachusetts, March
+2014.</li>
+
+<br>
+<hr>
+<br>
+
+
+<li>
+    <b>Efficiently Retrieving Function Dependencies in the Linux Kernel using XSB</b><br>
+      Spyros Hadjichristodoulou,
+Donald E. Porter, and
+<a href="http://www.cs.stonybrook.edu/~warren/">David S. Warren</a>
+<br>
+(<a
+ href="pubs/kerfdep.pdf" aria-label="PDF of wlpe 13 paper">PDF</a>)
+<br>
+In Proceedings of the
+<a href="http://clip.dia.fi.upm.es/Conferences/WLPE13">
+23rd Workshop on Logic-based methods in Programming Environments (WLPE '13)</a>,
+Istanbul, Turkey,
+2013.</li>
+<br/>
+
+<li>
+  <b>Virtualize Storage, Not Disks</b><br>
+<a href="http://www.cs.williams.edu/~jannen/">William Jannen</a>,
+<a href="http://www.chiachetsai.com/">Chia-Che Tsai</a>,
+and Donald E. Porter
+<br>
+(<a
+ href="pubs/hotos13-final.pdf" aria-label="PDF of hotos 13 paper">PDF</a>)
+<br>
+In Proceedings of the
+<a href="http://www.usenix.org/conference/hotos13/">
+14th Workshop on Hot Topics in Operating Systems (HotOS '13)</a>,
+Santa Ana Pueblo, New Mexico, May
+2013.</li>
+
+<br>
+<hr>
+<br>
+
+<li>
+    <b>Improving Server Applications with System Transactions</b><br>
+Sangman Kim,
+Michael Z. Lee,
+Alan M. Dunn,
+Owen S. Hofmann,
+Xuan Wang,
+<a href="http://www.cs.utexas.edu/~witchel/">Emmett Witchel</a>,
+Donald E. Porter
+<br>
+(<a
+ href="pubs/kim12eurosys-txos+.pdf" aria-label="PDF of eurosys 12 paper">PDF</a>)
+<br>
+
+In the <i>Proceedings of the 7th ACM European Conference on Computer Systems
+(EuroSys '12)</i>, Bern, Switzerland, April 2012. <br>
+
+  </li>
+
+<br>
+<hr>
+<br>
+
+<li style="margin-bottom:.5em;">
+<b> TxBox: Building Secure, Efficient Sandboxes with System Transactions</b><br>
+<a href="http://www.cs.columbia.edu/~suman">Suman Jana</a>,
+Donald E. Porter,
+and <a href="http://www.cs.utexas.edu/~shmat/">Vitaly Shmatikov</a><br>
+(<a href="pubs/shmat_oak11txbox.pdf" aria-label="PDF of oakland 11 paper">PDF</a>)
+<br>
+In the Proceedings of the 2011 IEEE Symposium on Security and Privacy (<a href="http://www.ieee-security.org/TC/SP2011/index.html">Oakland '11</a>), Oakland, CA, May 2011.
+</li>
+<li style="margin-bottom:.5em;">
+<b>Rethinking the Library OS from the Top Down</b><br>
+Donald E. Porter,&nbsp;
+<a href="http://pdos.csail.mit.edu/~sbw">Silas Boyd-Wickizer</a>,
+<a href="http://research.microsoft.com/en-us/people/howell">Jon Howell</a>,
+<a href="http://research.microsoft.com/en-us/people/reubeno">Reuben Olinsky</a>,
+ and <a href="http://research.microsoft.com/en-us/people/galenh">Galen Hunt</a><br>
+(<a href="pubs/p291-porter.pdf" aria-label="PDF of asplos 11 paper">PDF</a>)
+<br>
+In the Proceedings of the 16th International Conference on Architectural Support for Programming Languages and Operating Systems
+(<a href="http://asplos11.cs.ucr.edu/">ASPLOS
+'11</a>), Newport Beach, CA, March 2011.
+</li>
+
+
+<br>
+<hr>
+<br>
+
+<li style="margin-bottom:.5em;">
+<b>Operating System Transactions</b><br>
+Donald E. Porter
+<br>
+(<a
+href="pubs/thesis-final.pdf" aria-label="PDF of dissertation">PDF</a>)
+<br>
+Ph.D. dissertation, The University of Texas at Austin, December 2010.
+</li>
+
+<li style="margin-bottom:.5em;">
+<b>Transactional System Calls on Linux</b><br>
+Donald E. Porter&nbsp;
+ and <a href="http://www.cs.utexas.edu/~witchel/">Emmett
+Witchel</a><br>
+(<a
+href="pubs/ols10.pdf" aria-label="PDF of ols 10 paper">PDF</a>)
+<br>
+In the Proceedings of the
+  2010 Linux Symposium,
+Ottawa, Canada, July 2010.
+</li>
+
+
+
+<li style="margin-bottom:.5em;">
+<b>Understanding Transactional Memory Performance</b><br>
+Donald E. Porter&nbsp;
+ and <a href="http://www.cs.utexas.edu/~witchel/">Emmett
+Witchel</a><br>
+(<a
+href="pubs/ispass10-final.pdf" aria-label="PDF of ispass 10 paper">PDF</a>)
+<br>
+In the Proceedings of the
+2010 IEEE International Symposium on Performance Analysis of Systems
+and Software (<a href="http://ispass.org/ispass2010">ISPASS '10</a>),
+White Plains, NY, March 2010.
+</li>
+
+<br>
+<hr>
+<br>
+
+<li style="margin-bottom:.5em;">
+<b>Operating System Transactions</b><br>
+Donald E. Porter,&nbsp;
+Owen S. Hofmann,
+<a href="http://www.cs.utexas.edu/~rossbach/">Christopher J Rossbach</a>,
+Alexander Benn,
+<a href="http://www.cs.utexas.edu/~witchel/">Emmett
+Witchel</a><br>
+(<a
+href="pubs/sosp063-porter.pdf" aria-label="PDF of sosp 09 paper">PDF</a>,
+<a
+href="pubs/txos-sosp09poster.pdf">Poster
+PDF</a>)
+<br>
+In the Proceedings of the 22nd ACM Symposium on Operating Systems
+Principles (<a href="http://www.sigops.org/sosp/sosp09/">SOSP
+'09</a>), Big Sky, MT, October 2009.
+</li>
+
+<li style="margin-bottom:.5em;">
+<b>Laminar: Practical Fine-Grained Decentralized Information Flow
+Control</b><br>
+<a href="https://www.indrajitroy.com/">Indrajit Roy</a>,
+Donald E. Porter,&nbsp;
+<a href="https://mdbond.github.io/">Michael D. Bond</a>
+<a href="http://www.cs.utexas.edu/users/mckinley/">Kathryn S. McKinley</a>
+<a href="http://www.cs.utexas.edu/~witchel/">Emmett
+Witchel</a><br>
+(<a href="pubs/roy09pldi.pdf" aria-label="PDF of pldi 09 paper">PDF</a>)
+<br>
+In Proceedings of the
+2009 ACM SIGPLAN conference on Programming
+language design and implementation (PLDI '09), Dublin, Ireland, June
+2009.</li>
+
+<li style="margin-bottom:.5em;">
+<b>Operating Systems Should Provide Transactions</b><br>
+Donald E. Porter,&nbsp;
+<a href="http://www.cs.utexas.edu/~witchel/">Emmett
+Witchel</a><br>
+(<a
+href="pubs/porter09hotos.pdf" aria-label="PDF of hotos 09 paper">PDF</a>,
+<a href="pubs/porter09hotos.html" aria-label="HTML version of hotos 09 paper">HTML</a>)
+<br>
+In Proceedings of the
+<a href="http://www.usenix.org/events/hotos09/">
+12th Workshop on Hot Topics in Operating Systems (HotOS '09)</a>,
+Monte Verita, Switzerland, May
+2009.</li>
+
+<br>
+<hr>
+<br>
+
+<li style="margin-bottom:.5em;">
+<b>Privacy-Preserving Remote Diagnostics</b>
+<br>
+  Justin
+Brickell,&nbsp;
+Donald
+E. Porter, &nbsp;<a href="http://www.cs.utexas.edu/~shmat/">Vitaly
+Shmatikov</a>, &nbsp;<a href="http://www.cs.utexas.edu/~witchel/">Emmett Witchel</a>
+<br>
+(<a href="pubs/ccs034-brickell.pdf" aria-label="PDF of ccs 07 paper">PDF</a>)<br>
+<em>In
+<a href="http://www.acm.org/sigs/sigsac/ccs/CCS2007/">Proceedings of the 14th ACM Conference on Computer and Communications
+Security (CCS '07)</a></em>, Alexandria, VA October 2007.</li>
+
+<li style="margin-bottom:.5em;">
+<b>TxLinux: Using and Managing Transactional Memory in an Operating System</b><br>
+<a href="http://www.cs.utexas.edu/~rossbach/">Christopher
+J. Rossbach</a>,&nbsp;
+Owen S. Hofmann,
+Donald E. Porter,
+Hany E. Ramadan,&nbsp;
+<a
+  Aditya
+Bhandari,&nbsp;
+<a href="http://www.cs.utexas.edu/users/witchel/">Emmett
+Witchel</a><br>
+
+(<a href="pubs/sosp2007-fp56-rossbach.pdf" aria-label="PDF of sosp 07 paper">PDF</a>)<br>
+<em>In
+Proceedings of the 21st ACM Symposium on Operating
+ Systems Principles (SOSP '07)
+</em>, Stevenson, WA
+October 2007.
+<br> Audience Choice Award.
+<br>
+<a href="http://www.cs.utexas.edu/users/witchel/pubs/rossbach08cacm.pdf">A
+version of this paper also appeared in the September 2008 Issue of
+Communications of the ACM.</a>
+</li>
+
+
+<li style="margin-bottom:.5em;">
+<b>Solving Difficult HTM Problems Without Difficult Hardware</b><br>
+Owen S. Hofmann,
+Donald E. Porter,
+<a href="http://www.cs.utexas.edu/~rossbach/">Christopher
+J. Rossbach</a>,&nbsp;
+Hany E. Ramadan,&nbsp;
+<a href="http://www.cs.utexas.edu/users/witchel/">Emmett
+Witchel</a><br>
+(<a href="pubs/hofmann07transact-simple_htm.pdf" aria-label="PDF of transact 07 paper">PDF</a>)<br>
+<em>In
+Proceedings of the 2nd <a
+ href="http://www.cs.rochester.edu/meetings/TRANSACT07/">Workshop on
+ Transactional Computing (TRANSACT '07)
+</a></em>, Portland, OR
+August 2007.</li>
+
+
+
+<li style="margin-bottom:.5em;">
+<b>MetaTM/TxLinux: Transactional Memory For An Operating System</b><br>
+Hany E. Ramadan,&nbsp;
+<a href="http://www.cs.utexas.edu/~rossbach/">Christopher
+J. Rossbach</a>,&nbsp;
+Donald E. Porter,
+Owen S. Hofmann,
+  Aditya
+Bhandari, <a href="http://www.cs.utexas.edu/users/witchel/">Emmett
+Witchel</a><br>
+
+(<a
+href="pubs/isca07ramadan.pdf" aria-label="PDF of isca 07 paper">PDF</a>)<br>
+<em>In
+Proceedings of the 34th <a
+ href="http://www.cse.ucsd.edu/isca2007/">International
+Symposium on Computer Architecture (ISCA '07)</a></em>, San Diego, CA
+June 2007.
+<br>
+<a href="http://www.cs.utexas.edu/users/witchel/pubs/micro-final-ramadan.pdf">
+A version of this paper also appeared in the 2007 IEEE/Micro Top
+Picks from Computer Architecture Conferences of 2007.</a>
+</li>
+
+
+<li style="margin-bottom:.5em;">
+<b>Improved Error Reporting for
+Software that Uses Black Box Components</b><br>
+Jungwoo Ha,
+<a href="http://www.cs.utexas.edu/~rossbach/">Christopher J. Rossbach</a>,&nbsp; <a
+Jason V. Davis,&nbsp;<a
+ href="https://www.indrajitroy.com/">Indrajit Roy</a>,
+Hany E. Ramadan,&nbsp;
+Donald E. Porter, &nbsp;
+David L. Chen, &nbsp;
+    <a href="http://www.cs.utexas.edu/users/witchel/">Emmett
+Witchel</a><br>
+(<a
+href="pubs/clarify-pldi07.pdf" aria-label="PDF of pldi 07 paper">PDF</a>)<br>
+<em>In
+Proceedings of the ACM
+SIGPLAN 2007 Conference on Programming
+Language Design and
+Implementation (PLDI '07),</em> San Diego, CA
+June 2007.</li>
+
+
+<li style="margin-bottom:.5em;">
+<b>Is the Optimism in Optimistic Concurrency Warranted?</b><br>
+Donald E. Porter,&nbsp;
+Owen S. Hofmann,
+<a href="http://www.cs.utexas.edu/users/witchel/">Emmett
+Witchel</a><br>
+
+(<a
+href="pubs/hotos07.pdf" aria-label="PDF of hotos 07 paper">PDF</a>,
+<a href="pubs/hotos07.html" aria-label="HTML version of hotos 07 paper">HTML</a>)<br>
+<em>In Proceedings of the 11th Workshop on <a href="http://www.usenix.org/events/hotos07">Hot Topics in Operating Systems (HotOS '07)</a></em> San
+Diego, CA, May 2007.
+</li>
+
+
+<br>
+<hr>
+<br>
+
+<li style="margin-bottom:.5em;">
+<b>Using Java to teach networking concepts with a programmable network
+sniffer</b><br>
+<a href="https://hope.edu/directory/people/jipping-michael/index.html">
+Michael J. Jipping</a>,
+Agata Bugaj,
+Lilyana
+Mihalkova, and
+Donald
+E. Porter<br>
+(<a href="pubs/sigcse03.pdf" aria-label="PDF of sigcse 03 paper">PDF</a>)<br>
+<i>In Proceedings of the  34th SIGCSE Technical Symposium on Computer
+Science Education</i>, Reno, Nevada, February 2003.
+</li>
+</ul>
+
+<h3>Posters</h3>
+<ul>
+
+<li style="margin-bottom:.5em;">
+<b>Modeling Transactional Memory Workload Performance</b><br>
+Donald E. Porter&nbsp;
+ and <a href="http://www.cs.utexas.edu/users/witchel/">Emmett
+Witchel</a><br>
+(<a
+href="pubs/ppopp133-porter.pdf">Summary
+PDF</a>, Poster PDF)<br>
+In the Proceedings of the 15th ACM Annual Symposium on Principles and
+Practice of Parallel Programming (PPoPP '10), Bangalore,
+India, January 2010.
+</li>
+
+<li style="margin-bottom:.5em;">
+<b>Operating System Transactions</b><br>
+Donald E. Porter,&nbsp;
+<a href="https://www.indrajitroy.com/">Indrajit Roy</a>,
+ and <a href="http://www.cs.utexas.edu/users/witchel/">Emmett
+Witchel</a><br>
+(<a href="pubs/txos-osdi08poster.pdf" aria-label="PDF of osdi 08 poster">PDF</a>)<br>
+Appeared at the 8th USENIX Symposium on Operating Systems Design and
+Implementation (<a href="http://www.usenix.org/event/osdi08/">OSDI
+'08</a>), San Diego, CA, December 2008.
+</li>
+</ul>
+
+<h3>Technical Reports and other non-reviewed publications</h3>
+<ul>
+
+<li style="margin-bottom:.5em;">
+<b>Living Dangerously: A Survey of Software Download Practices</b><br>
+<a href="http://research.microsoft.com/en-us/people/howell">Jon Howell</a>,
+<a href="http://research.microsoft.com/en-us/people/galenh">Galen Hunt</a>,
+<a href="http://research.microsoft.com/en-us/people/dmolnar">David Molnar</a>,
+and Donald E. Porter.<br>
+(<a
+href="pubs/vmsurvey2.pdf" aria-label="PDF of MSR tech report">PDF</a>)
+<br>
+Microsoft Research Technical Report, Number <a href="http://research.microsoft.com/apps/pubs/default.aspx?id=131156">MSR-TR-2010-51</a>.
+</li>
+
+<li style="margin-bottom:.5em;">
+  <b>Predicting and Tuning the Performance of Multicore Systems</b><br>
+  Donald E. Porter,
+Owen S. Hofmann,
+  <a href="http://www.cs.utexas.edu/users/witchel/">Emmett
+Witchel</a><br>
+(<a
+href="http://www.cs.utexas.edu/ftp/techreports/tr08-10.pdf"
+   aria-label="PDF of UT CS technical report 08-10">PDF</a>)
+<br>
+The University of Texas at Austin Computer Science Technical Report, Number 08-10.
+</li>
+
+<li style="margin-bottom:.5em;">
+  <b>Contemplating Navel: Improving Software Error Reporting by Classifying Program Behavior</b><br>
+    Jungwoo Ha,
+Hany E. Ramadan,&nbsp;
+Jason V. Davis,&nbsp;
+
+<a href="http://www.cs.utexas.edu/~rossbach/">Christopher
+  J. Rossbach</a>,&nbsp;
+<a
+ href="https://www.indrajitroy.com/">Indrajit Roy</a>,
+Donald E. Porter,
+and <a href="http://www.cs.utexas.edu/users/witchel/">Emmett
+Witchel</a><br>
+(<a
+href="http://www.cs.utexas.edu/ftp/techreports/tr06-11.pdf"
+ aria-label="PDF of UT CS technical report 06-11">PDF</a>)
+<br>
+The University of Texas at Austin Computer Science Technical Report, Number 06-11.
+</li>
+
+
+</ul>
+
+</td>
+</tr>
+</table>
+</body>
+</html>

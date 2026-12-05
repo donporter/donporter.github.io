@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html 
+ PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+ "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>COMP 411, Lab 6: Basic MIPS Assembly Programming</title>
+<link rel="stylesheet" type="text/css" href="style.css" />
+<meta http-equiv="Content-Script-Type" content="text/javascript" />
+<script type="text/javascript" src="/util.js">
+</script>
+</head>
+<body>
+<h1>COMP 411, Lab 6: Basic MIPS Assembly Programming</h1>
+<div id="topnavbar">
+<ul class="topnavlist">
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Schedule</a></li>
+<li><a href="policies.html">Syllabus</a></li>
+<!--<li><a href="tentativeschedule.html">Tentative schedule</a></li>-->
+<li><a href="labs.html">Labs</a></li>
+<li><a href="reference.html">Reference</a></li>
+<li><a href="announcements.html">Announcements</a></li>
+<li><a href="mailing.html">Mailing List</a></li>
+</ul>
+</div>
+
+<script type="text/javascript" src="labs.js"></script>
+
+<p>
+<b>
+Due Sunday, February 25, 2018, 11:59 PM<br/>
+</b>
+</p>
+
+<h2>Exercise 0</h2>
+
+<p> For this exercise, you will download the MARS assembler, and run a few simple MIPS assembly programs from the course website.
+
+<p> First, download MARS (link on course website, under <a href="reference.html">Reference Materials</a>).  Launch it by double-clicking the .jar file.  Familiarize yourself with the menu.</p>
+
+<p><strong>Configure it as follows:</strong>  
+
+<i>Settings->Permit extended (pseudo) instructions and formats</i> is enabled, and <i>Settings->Memory Configuration->Compact, Data at Address 0</i> is selected.  The first setting allows us to use pseudo-instructions when convenient, and the second setting tells the assembler where it can expect to place data and code in memory.
+
+<p> Download three assembly files from the course website:  <a href="lab6/Sum.asm"><tt><bb>Sum.asm</bb></tt></a>, <a href="lab6/SumArray.asm"><tt><bb>SumArray.asm</bb></tt></a> and <a href="lab6/Fibonacci.asm"><tt><bb>Fibonacci.asm</bb></tt></a>.
+
+<p> Use the <i>File->Open</i> menu to open one of these programs.  Assemble (i.e., compile) the program by hitting <i>Run->Assemble</i>, or by hitting the screwdriver/wrench icon, or by pressing F3.  Run the program by hitting <i>Run->Go</i>, or by hitting the icon with the play button.  You may single-step through the program by hitting <i>Run->Step</i>, or hitting the icon with the '1' to the right of the play button.  You can also set one or more breakpoints by checking the box to the left of the instructions where you want execution to break, and then hit <i>Run</i>.
+
+<p> The bottom pane has two tabs:  <i>Mars Messages</i> shows errors or warnings during assembly; <i>Run I/O</i> is the input/output.
+
+<p> Run each of the three programs.  Make sure you understand every single line of code.  Here is what to expect for each:
+
+<ul>
+<li style="margin-top:0.5em"> <samp>Sum.asm</samp>:  Single-step through the program, and observe that the result (i.e., sum of numbers 0..4) will be in register $8 at the end of execution.
+<li style="margin-top:0.5em"> <samp>SumArray.asm</samp>:  Single-step through it, and observe that the result (sum of 7, 8, 9, 10 and 8) will be in the <samp>sum</samp> variable (at data address 0x0 in the memory).
+<li style="margin-top:0.5em"> <samp>Fibonacci.asm</samp>:  Single-step through it.  This program computes the largest Fibonacci number that is less than 100.  Follow the logic of the program and see where the Fibonacci numbers are stored.  See where the final answer (largest Fibonacci less than 100) is stored in data memory.
+</ul>
+
+
+
+<h3>MARS <samp>syscall</samp></h3>
+
+<p> There are several library routines provided by MARS that an assembly program can use.  These are called <i>system calls</i>, or <samp>syscall</samp>.  These services include support for printing integers and strings (similar to the <samp>printf()</samp> function in C), reading integers and strings from the keyboard (similar to <samp>scanf()</samp> in C), memory allocation (similar to <samp>malloc()</samp> in C), exiting from a program (similar to return from <samp>main()</samp> in C), etc.
+
+<p> An assembly program accesses those services using the <samp>syscall</samp> command.  There is only one <samp>syscall</samp> command for all these services, but which service is requested is determined by the values provided in certain registers.  The value in register <samp>$v0</samp> determines which service is requested, and often parameters are passed to the service using registers <samp>$a0</samp>, <samp>$a1</samp>, <samp>$a2</samp> and <samp>$a3</samp>.  If a value needs to be returned to the program (e.g., reading an integer from keyboard), it is typically returned in register <samp>$v0</samp>.
+
+<p> For a full listing of system calls available in MARS, please refer to <a href="http://courses.missouristate.edu/kenvollmar/mars/help/syscallhelp.html">http://courses.missouristate.edu/kenvollmar/mars/help/syscallhelp.html</a>.  We will mostly be using system calls numbered 1 to 17.
+
+<p> For example, to exit a program, you would use <samp>syscall</samp> with 10 in <samp>$v0</samp>:
+<pre>
+	addi $v0, $0, 10			# system call 10 for exit
+	syscall					# exit the program
+</pre>
+
+<h3>The <samp>li</samp> pseudoinstruction</h3>
+
+<p>Sometimes the instruction <tt>addi $v0, $0, 10</tt> is shortened to the more readable pseudo-instruction <tt>li $v0, 10</tt>, which stands for ("<b>l</b>oad the <b>i</b>mmediate value 10 into $v0").</p>
+
+<h3>The <samp>la</samp> pseudoinstruction</h3>
+
+<p>As another example, suppose you want to print a string labeled <samp>myString</samp>.  Remember that <samp>myString</samp> is simply a location in memory starting where the contents of the string are stored.  You would use <samp>syscall</samp> with 4 in <samp>$v0</samp> for printing strings.  This system call expects the register $a0 to contain the address of the starting memory location where the string is stored.  An easy way to put that address in register $a0 is to use the <samp>la</samp> pseudo-instruction.  It stands for "<b>l</b>oad the <b>a</b>ddress of".  Here is a code fragment that prints the string labeled <samp>myString</samp>:</p>
+
+<pre>
+	li $v0, 4				# system call 4 for printing a string
+	la $a0, myString 			# put the address of string in $a0
+	syscall					# print the string
+</pre>
+
+<p> Study all of the system calls from 1 to 17.</p>
+
+
+<p>
+<hr> 
+
+<h2>Exercise 1</h2>
+
+<p>You are given a program in MIPS assembly language that computes the area of a rectangle given the width and the height (<a href="lab6/ex1.asm" target=_blank><samp>ex1.asm</samp></a>).  The width and height are read from the standard input after prompting the user, and then the program computes the area and prints it on the standard output.  Here's an example scenario:</p>
+
+<pre style="color:blue;">Enter width (integer):
+<span style="color:red;">2</span>
+Enter height (integer):
+<span style="color:red;">4</span>
+Rectangle's area is 8</pre>
+
+<p>Modify the program so that it also calculates and prints the perimeter (i.e., sum of all sides) of the rectangle.  Thus, after modification, the example scenario would become:</p>
+
+<pre style="color:blue;">Enter width (integer):
+<span style="color:red;">2</span>
+Enter height (integer):
+<span style="color:red;">4</span>
+Rectangle's area is 8
+Its perimeter is 12</pre>
+
+<p>Test your program in MARS on a few different inputs to verify that it is working correctly.  You can simply enter the inputs within the MARS "Run I/O" window.  Once you are satisfied that the program is working fine within MARS, follow the directions below to copy it to <samp>classroom.cs.unc.edu</samp>, and then run the self-checking script.  Make sure that the program passes the self-checker.  If you see errors, you can open the program in pico and edit on the server, or you can edit on the laptop and then copy again to <samp>classroom</samp>.  When you are done with all the exercises, use the submit script to submit your work.</p>
+
+
+<hr size="2" width="100%" align="center">
+
+
+
+<h2>Exercise 2</h2>
+
+<p>Copy the file <samp>ex1.asm</samp> to <samp>ex2.asm</samp>.  Modify the program in <samp>ex2.asm</samp> to make it work on multiple inputs.  In particular, it should repeatedly ask for width and height values, and print the corresponding area and perimeter, until the user enters the value <samp>0</samp> for width.  At that point, the program should terminate.  Here's an execution scenario:</p>
+
+<pre style="color:blue;">Enter width (integer):
+<span style="color:red;">2</span>
+Enter height (integer):
+<span style="color:red;">4</span>
+Rectangle's area is 8
+Its perimeter is 12
+Enter width (integer):
+<span style="color:red;">5</span>
+Enter height (integer):
+<span style="color:red;">6</span>
+Rectangle's area is 30
+Its perimeter is 22
+Enter width (integer):
+<span style="color:red;">0</span></pre>
+
+
+<p>Essentially, this exercise involves introducing a loop around the main code of Exercise 1.  As long as width is not equal to 0, the program repeats by looping back to the top of the loop.  If width is 0, the program breaks out of the loop.  The key instructions for forming such loops are:  <samp>beq</samp>, <samp>bne</samp> and <samp>j</samp>.  You may need one or more of these, depending on how you construct your loop.</p>
+
+<p>Test your program in MARS, and once you are satisfied that it is working properly, follow the directions below to copy it to <samp>classroom.cs.unc.edu</samp>, and then run the self-checking and submit scripts.</p>
+
+
+<hr size="2" width="100%" align="center">
+
+
+
+<h2>Exercise 3</h2>
+
+<p> For this exercise, you are to write an assembly program to convert red-green-blue (RGB) values for a set of pixels into a single <i>gray</i> value per pixel.  First, study the C version of the program (<a href="lab6/ex3.c" target=_blank><samp>ex3.c</samp></a>), and compile and run it.  Your task is to convert this C program into an equivalent MIPS assembly program.</p>
+
+<p>For writing the MIPS assembly version, use the starter file <a href="lab6/ex3.asm" target=_blank> <samp>ex3.asm</samp></a>.  Your code must strictly follow these specifications:</p>
+
+<p> You are given an array called <samp>pixels</samp>, each element of which is a 32-bit word representing a color value.  The lowest significant 8 bits of each color value denote an unsigned integer (from 0 to 255) representing the color's "blue" value, the next 8 bits are the "green" value, the next 8 bits are the "red" value, and the most significant 8 bits are all zeroes.  For example, the pixel with value 0x0001ff22 has color components: red = 1 (or 0x01),  green = 255 (or 0xff),  blue = 34 or (0x22).</p>
+
+<p> For this programming assignment, you will read through this array of pixels, and for each pixel, convert the color pixel into a grayscale pixel using a simple formula: gray value = (red + green + blue) / 3.  Note the division is integer divide and truncate (i.e., no rounding needed).  For the above example, the gray value would be (1+255+34) / 3 or 96.</p>
+
+<p>The calculation of the gray value should be done in a separate procedure called <samp>rgb_to_gray</samp>.  (Note:  For this simple task, there is no need to create and use a stack.  This is because there are no nested procedure calls, and the calculation is fairly trivial, so no sophisticated management of register saves/restores is needed.)  We simply use the <samp>jal</samp> instruction to call a procedure, and the <samp>jr</samp> instruction to return from that procedure.</p>
+
+<p> After calculating the gray value for a pixel, print it out to the console (only one element per line). The program keeps reading RGB values and printing the corresponding gray value, until it encounters an input of -1.  The expected output format is given in the comments in the starter file on the course website.</p>
+
+<p> Hint:  Study and understand the divide instruction thoroughly before attempting to use it!</p>
+
+<p> Name the file containing your code <samp>ex3.asm</samp>.  Assemble and run your program in MARS, and make sure it produces the correct output (see near the top of the starter file).  You do not need to enter any inputs; all the data is embedded within the program as the array called <samp>pixels</samp>.</p>
+
+<hr size="2" width="100%" align="center">
+
+<h2>Test Inputs, Due Date and Submission Procedure</h2>
+
+<p>Your assignment must be submitted electronically by <strong>11:59pm on Sunday, February 25</strong>.</p>
+
+<p>Sample input and output files are provided for Exercises 1 and 2 on the <samp>classroom</samp> server at <samp>/home/porter/comp411/samples/lab6</samp>.  There is no input file needed for Exercise 3; the input data is embedded within the assembly file.  The expected output for Exercise 3 is available under the sample folder, but it is also specified as a comment at the top of the provided assembly file.</p>
+
+<p>Once you are satisfied that your assembly programs are running fine within MARS on your laptop, copy the files <samp>ex1.asm</samp>, <samp>ex2.asm</samp> and <samp>ex3.asm</samp> to the server (<samp>classroom</samp>) under the appropriate folder in your home directory (e.g., <samp>comp411lab/lab6</samp>).  Here is a reminder on how to transfer files between your personal computer and the server:</p>
+
+<ul>
+    <li style="margin-top:0.5em"><b>Windows users:</b> You should use WinSCP (<a href="https://winscp.net/eng/download.php#download2" target=_blank>download for free</a>).  Use <samp>classroom.cs.unc.edu</samp> for host and your CS user id, just as you do for logging in.  Drag and drop to copy files between your laptop and the server.</li>
+    <li style="margin-top:0.5em"><b>Mac / Linux users:</b>  You may download a user-friendly tool such as Cyberduck, FileZilla and Macfusion (all free).  Or, you may use the terminal/shell application and the <samp>scp</samp> command.  The examples below assume you are running the <samp>scp</samp> command after changing into the correct directory/folder (using <samp>cd</samp>).</li>
+
+<p>To copy a file from a Mac/Linux laptop to server, execute the following command <em>in a shell on your laptop:</em></p>
+
+<pre>scp file_on_laptop yourlogin@classroom.cs.unc.edu:comp411lab/</pre>
+
+<p>To copy a file from server to a Mac/Linux laptop, execute the following command <em>in a shell on your laptop:</em></p>
+
+<pre>scp yourlogin@classroom.cs.unc.edu:comp411lab/file_on_server ./</pre>
+
+</ul>
+
+<p>Then, log in to classroom, and run the self-checking and submit scripts as you normally do:</p>
+
+<pre> % cd ~/comp411lab/lab6
+ % /home/porter/comp411/bin/selfchecklab6
+ % /home/porter/comp411/bin/submitlab6</pre>
+
+
+<p>In case of any problems, please contact the instructor or the TAs.</p>
+
+<hr size="2" width="100%" align="center">
+
+<address> 18 October 2017, Montek Singh, montek@cs.unc.edu </address>
+<address> Modified 15 February 2018, Montek Singh, montek@cs.unc.edu </address>
+
+<hr />
+<p class="lastupdated">Last updated: 2018-02-17 12:08:17 -0500
+ [<a href="http://validator.w3.org/check?uri=referer">validate xhtml</a>]</p>
+</body>
+</html>

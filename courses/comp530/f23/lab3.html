@@ -1,0 +1,449 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html 
+ PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+ "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>COMP 530: Lab 3: Malloc/Free</title>
+<link rel="stylesheet" type="text/css" href="style.css" />
+<meta http-equiv="Content-Script-Type" content="text/javascript" />
+<script type="text/javascript" src="/util.js">
+</script>
+</head>
+<body>
+<h1>COMP 530: Lab 3: Malloc/Free</h1>
+<div id="topnavbar">
+<ul class="topnavlist">
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Schedule</a></li>
+<li><a href="policies.html">Syllabus</a></li>
+<!--<li><a href="tentativeschedule.html">Tentative schedule</a></li>-->
+<li><a href="labs.html">Labs</a></li>
+<li><a href="tools.html">Tools</a></li>
+<li><a href="reference.html">Reference</a></li>
+<li><a href="announcements.html">Announcements</a></li>
+<li><a href="mailing.html">Mailing List</a></li>
+</ul>
+</div>
+
+<script type="text/javascript" src="labs.js"></script>
+
+<p>
+<b>Due 11:59 PM, Thursday, November 2, 2023</b>
+</p>
+
+
+<h2>Introduction</h2>
+
+
+<p>
+In this homework, you will become familiar with how memory allocators, such as <tt>malloc</tt> and <tt>free</tt>
+work.
+You will implement a simple, single-threaded malloc and free, for small objects.
+This will be a real implementation, in that it will actually work as a drop-in replacement
+for the libc malloc and free implementations on a real Linux system (at least for some programs).
+</p>
+
+<p>This assignment does not involve writing that many lines of code (probably hundreds),
+but the hard part is figuring out the few lines of delicate code to write, as well as writing careful unit tests for each
+step.  We strongly recommend starting early and writing many test cases.</p>
+
+<h3>Picking your group</h3>
+
+<p>
+You may do the lab alone, or in a group.  You can complete this lab with a different team than the previous lab, if you prefer.
+If you work in a group, please submit one assignment to Gradescope, and list all group members in the code comments.
+</p>
+
+
+<h3>Getting the starter code </h3>
+
+<p>You will need to click on <a href="https://classroom.github.com/a/lfuvMZSW">
+this link</a>
+to create a private repository for your
+code.</p>
+
+<p>Once you have a repository, you will need to clone your private repository (see the URL under the green "Clone or Download" button, after selecting "Use SSH".  For instance, if your private repo is called lab3-team-don:</p>
+
+<pre>
+git clone git@github.com:comp530-f23/lab3-team-don.git
+</pre>
+
+<p>
+We provided you with some "skeleton code" for the malloc and free implementation.
+The baseline code defines all of the data structures you will need to implement malloc/free,
+as well as provides an outline of how you might implement these functions.
+Note that you may, of course, start from scratch or use any structure you like; however,
+you will probably find following this skeleton to be more productive.
+</p>
+
+<p>To build the code, and a very, very simple test case, type <tt>make</tt>.
+The compiler will generate two binary files: <tt>th_alloc.so</tt> (the "Tar Heel Allocator", i.e., your malloc and
+free implementations), and <tt>test</tt>, a simple demo application.</p>
+
+<p>To use your <tt>th_alloc.so</tt> library, we will use a directive called <tt>LD_PRELOAD</tt>,
+which basically steals spots in your application's dynamic linking jump tables before libc is loaded.
+The other functions will still use libc as normal.
+We provide <tt>test</tt> to illustrate how this should be used.  It attempts to malloc one buffer,
+and then print the address of the buffer.  In <tt>th_alloc.c</tt>, malloc is not implemented,
+and returns NULL.  In libc, malloc returns a sensible buffer address.</p>
+
+<pre>
+porter@comp530fa20:~/lab2$ ./test
+Hello 0x1dcb010
+porter@comp530fa20:~/lab2$ LD_PRELOAD=./th_alloc.so ./test
+Hello (nil)
+</pre>
+
+<p>In principle, th_alloc should be usable with <i>any</i> Linux application.
+In practice, once finished, it will work with a limited range of applications.
+In the interest of keeping the assignment simple, we are not going to support:
+multiple threads (there is a bogus stub for <tt>pthread_create</tt> to make any threaded
+application die immediately), allocations larger than 2K, and several variants of
+malloc that some applications use.  Nonetheless, this lab should at least work
+with a wide range of test cases you write, as well as, some simple Linux applications.
+As a challenge problem, you are welcome to make this library more robust.</p>
+
+<h2>Helpful References</h2>
+
+<p>This skeleton code is a very simplified version of the design behind the <a href="https://www.hoard.org/">Hoard
+memory allocator</a>.  We will read and discuss <a href="papers/hoard.pdf">this paper</a> (<a href="http://www.cs.utexas.edu/users/mckinley/papers/asplos-2000.pdf">off-campus link</a>) describing Hoard in class.
+</p>
+
+<div class="required">
+<p><span class="header">Exercise 0.</span> (0 points)
+
+Read <a href="papers/hoard.pdf">this paper</a> (<a href="http://www.cs.utexas.edu/users/mckinley/papers/asplos-2000.pdf">off-campus link</a>) describing Hoard.  Don't be discouraged if you don't understand
+all aspects of the paper just yet.  But a general sense of their design will be useful in understanding
+the C code provided to you.  You may also find the lecture video and slides on Hoard helpful.</p>
+
+</div>
+
+
+<h2>Debugging</h2>
+
+<p>Now is probably a very good time to familiarize yourself with gdb, or another C debugger.
+The problem with malloc and free is that they are a foundation for other common C libraries.
+For instance, <tt>printf</tt> may allocate memory to interpret a pattern. Where is this memory going to
+come from?  And what will happen if printf calls malloc, calls printfs, calls malloc, ...?</p>
+
+<p>To debug a test program, say <tt>test</tt>, using your custom allocator, take the following steps:</p>
+
+<pre>
+$ gdb ./test
+</pre>
+
+<p>We provided some useful settings with the starter code, in a file called <tt>.gdbinit</tt>.
+For security, gdb does not automatically load .gdbinit files.  Instead, you will need to add an entry to your home directory's
+<tt>.gdbinit</tt> file (or create one if it doesn not exist).  Suppose your
+lab is checked out at <tt>/home/porter/malloc</tt> and your <tt>$HOME</tt> directory is <tt>/home/porter</tt>, then you would add an entry to <tt>/home/porter/.gdbinit</tt> as follows:</p>
+
+<pre>add-auto-load-safe-path /home/porter/malloc
+</pre>
+
+<p>This tells gdb that you trust and accept the settings in the starter code's <tt>.gdbinit</tt> file.</p>
+
+<p>For some comic relief during this assignment,
+<a href="http://mickens.seas.harvard.edu/">Professor James Mickens</a>
+has
+thoroughly-bemoaned
+this aspect of systems work
+<a href="http://scholar.harvard.edu/files/mickens/files/thenightwatch.pdf">in this article</a>.
+(e.g., "I HAVE NO TOOLS BECAUSE I'VE DESTROYED MY TOOLS WITH MY TOOLS.").</p>
+
+
+<h2>Core assignment</h2>
+
+<p>
+You will first complete the implementation of malloc.  We will begin
+by explaining some of the data structures provided to you for organization,
+and then sketch the procedure to follow.</p>
+
+<h3>Data Structures</h3>
+
+<p>The data structures are illustrated in the picture and text below.</p>
+
+<img src="malloc.png" alt="malloc bookkeeping"/>
+
+<p>Like Hoard, we will allocate objects from a <b>superblock</b>.
+In th_alloc, a superblock is one 4KB page, divided into equal-sized
+objects.  The space for the first object in each page is reserved for some bookkeeping
+(see the <tt> struct superblock_bookkeeping</tt>).
+The rest of the space in the page will be kept on a free list (<tt>superblock->bkeep->free_list</tt>),
+until a call to <tt>malloc()</tt> removes it from the free list and returns it.
+A call to <tt>free()</tt> will return this object to the free list.</p>
+
+<p>Each superblock only allocates objects of a given power of two.
+We will support object allocations up to 2KB; any allocation smaller than
+32 bytes will be rounded up to 32 bytes.  Any allocation that is not a
+power of two will be rounded up to the next-largest power of two.</p>
+
+<p>Thus, we will have a <i>pool</i> of superblocks for each power of two,
+from 32 to 2048 (see the <tt>levels</tt> array in the code).
+Each level tracks the total number of free objects, how many superblocks
+have no allocated objects (for Exercise 4), and a pointer to a list of
+superblocks.</p>
+
+<p>Initially, your allocator will have no superblocks allocated.
+So, a considerable part of  your malloc implementation will involve
+populating the superblock pools, as well as traversing them
+
+<p><b>Note:</b> This lab will require some clever use of casting and pointer math.
+This is fundamental to taking a blob of memory and turning it into
+subdivided, typed objects you are used to using.
+We have tried to give you some helper functions and boilerplate
+code for the nastier bits of this pointer-casting melee,
+but feel free to ask questions on CampusWire or during office hours
+if you do not understand the provided code.
+</p>
+
+
+<h3>Implementing Malloc</h3>
+
+<div class="required">
+<p><span class="header">Exercise 1.</span> (9 points)
+
+Complete the implementation of malloc.
+</p>
+<p>For the moment, you do not need to implement free().</p>
+
+</div>
+
+
+<p>The first step you need to do is complete the <tt>size2level</tt>
+function, which converts an allocation size to the correct
+power of two, and then maps it onto the correct index
+into the <tt>levels</tt> table.  <b>Important note</b>:
+remember that level 0 is 32.</p>
+
+<p>The second step will be to complete the <tt>alloc_super</tt>
+helper function.  You will need to allocate one 4KB page
+of anonymous memory.  We provide code to put this
+superblock on the superblock pool for the correct level,
+and initialize the free list.  You will need to
+make sure the bookkeeping for the free object counts
+is correct, and, in general, make sure all of the bookkeeping
+fields are appropriately initialized.
+</p>
+
+<p>We initialize the free list for you. Each object in the superblock
+is actually represented with a <tt>union</tt>
+of a singly-linked list pointer and a raw data pointer.
+What is going on here is that the free list is actually stored <i>inside</i>
+the free object, saving a bit of space.
+You will want to understand that code, so that you can complete the final
+step.
+</p>
+
+<p>The final step is to complete the malloc implementation.
+Here, you will need to remove an entry from the free list,
+as well as decrement any appropriate counters.
+<b>One important note</b>: if you take the first object from an otherwise
+completely-free super block, decrement the <tt>whole_superblocks</tt>
+count.  This will be useful for Exercise 4.
+</p>
+
+<p>At this point, you should have a working malloc.  We strongly
+recommend testing what you have up to this point thoroughly before
+moving on.</p>
+
+
+<h3>Implementing Free</h3>
+
+<div class="required">
+<p><span class="header">Exercise 2.</span> (6 points)
+
+Complete the implementation of free().
+</div>
+
+<p>The main job of free() is to place an object back on the
+free list.  We have, again provided a helper function to do
+the pointer math (<tt>obj2bkeep()</tt>) to map an object
+back to a superblock.  The key idea is that we place the
+bookkeeping at the beginning of the page, so we just need
+to drop the "low order" bits to get the starting address
+of the page.</p>
+
+<p>In addition to adding the object back to the free list,
+you will also need to be sure to update the statistics in the
+superblock and level about how many objects are free and how many
+superblocks have all objects free.</p>
+
+<p><b>Note: </b> The specification for <tt>free()</tt> allows the
+application to pass <tt>NULL</tt> to <tt>free()</tt>.  It is ok to just
+ignore a free of a null pointer.</p>
+
+<h3>Memory Poisoning</h3>
+
+<p>An abundantly common source of errors have to do with
+   dangling application pointers.  These errors include
+   using an object that has been freed, or using a field of
+   an object without properly initializing it (inadvertently
+   using an old value).
+</p>
+
+<p>One common debugging technique to combat these types of errors
+       is called <b>memory poisoning</b>.  The basic idea
+       is to fill newly-allocated, or newly-freed objects
+       with a value that is unlikely to be mapped (other than 0).
+       If this value is read, you will get a page fault;
+       you can determine the type of bug by looking at the faulting
+       address.  If it looks like a poison value, you know you
+       tried to follow a pointer in a freed data structure.
+</p>
+
+<div class="required">
+<p><span class="header">Exercise 3.</span> (3 points)
+	 Implement memory poisoning in malloc and free,
+	 using the FREE_POISON and ALLOC_POISON patterns.
+	 Hint, check out memset().  These patterns should
+	 not just be for a single byte, but all bytes in the
+	 free area (except for the free list pointer).	 </p>
+	 <p>Be sure to write some test cases for poisoning.</p>
+</p></div>
+
+
+<h3>Returning Pages to the OS</h3>
+
+
+<p>Sometimes programs allocate many objects,
+then free many objects, but continue executing.
+In these cases, a well-behaved allocator will eventually
+return superblocks to the OS.
+Here, we define a number of free superblocks to keep (2, or <tt>RESERVE_SUPERBLOCK_THRESHOLD</tt>).
+Your job will be to extend free() to release superblocks
+if more <i>entire</i> superblocks are available
+than this threshold.
+</p>
+
+<div class="required">
+<p><span class="header">Exercise 4.</span> (7 points)
+	 When more than 2 superblocks in a level
+	 are completely free, release them back
+	 to the OS, using <tt>munmap</tt>,
+	 and update the appropriate bookkeeping
+	 in your allocator.
+	 </p>
+	 <p>Be sure to write a test case or two that ensure that
+	 super blocks are actually being freed when appropriate,
+	 and that only free memory is being unmapped.</p>
+</p></div>
+
+
+<div class="challenge">
+<p><span class="header">Challenge!</span> (2 bonus points)
+	 Handle allocations larger than 4KB.
+</p>
+<p><b>Note: </b> The current skeleton code provides an implementation of this.
+  Bonus points are only available for significantly better implementations
+  than the starter code.</p>
+</div>
+
+<div class="challenge">
+<p><span class="header">Challenge!</span> (5 bonus points)
+	 Implement thread safety, by locking the relevant
+	 data structures during allocation and free.
+	 This will be very challenging, as we have not covered
+	 this in class.  Consider reserving this challenge for after
+	 lab 3.  In short, though, the tricky issue is that you may
+	 not want to use libpthread (to avoid
+	 circular dependencies), but write your own spinlock.
+</p>
+</div>
+
+<div class="challenge">
+<p><span class="header">Challenge!</span> (5+ bonus points)
+	 Implement additional allocator functions, such as
+	 calloc, realloc, and friends.  Credit varies based on
+	 how many additional functions are implemented,
+	 how clean the implementations are, and how well-tested.
+</p>
+</div>
+
+<h3>Coda</h3>
+
+<p>If your malloc implementation is robust, it should work
+to preload this with real applications.  Many applications may allocate
+larger regions of memory, use unimplemented functions (like realloc),
+or may use threads.  It is ok
+if this doesn't work for all applications, but you may want to
+try your malloc with a few simple command-line utilities, just for
+the pride of accomplishment.</p>
+
+<p>You can use the LD_PRELOAD directive on any command, such as:</p>
+<pre>
+$ LD_PRELOAD=./th_alloc.so ls
+</pre>
+
+
+<h2>Style and More</h2>
+
+<p>
+To be sure your code is very clean, it must compile with <kbd>make</kbd>
+without any errors or warnings!
+</p>
+
+<p>
+If the various sources you use require common definitions, then do not
+duplicate the definitions.  Make use of C's code-sharing facilities.
+</p>
+
+<!--
+<p>
+You must include a README file with this and any assignment.  The README
+file should describe what you did, what approach you took, results of any
+measurements you made, which files are included in your submission and what
+they are for, etc.  Feel free to include any other information you think is
+helpful to us in this README; it can only help your grade.
+</p>
+-->
+
+
+<h3>Hand-In Procedure</h3>
+
+<p>You will be handing in the code via Gradescope.  You should have been added to the class;
+if not, please contact the instructors as soon as possible.
+<b>If you work in a team, you should only submit one copy of your code in Gradescope; you can add your teammates to the handin.</b>
+We recommend handing in directly from your github repository to the assignment.
+Gradescope will run the autograding program, giving you immediate feedback on the assignment.
+You may hand in more than once and we will take the most recent, applying lateness penalties as appropriate (out-of-band).
+</p>
+
+<p>
+In the event of any discrepancies with the autograder environment, please contact course staff as soon as possible.
+</p>
+
+<p>
+Generally,  unless  the  homework  assignment  specifies  otherwise,
+you  should  compile  your  program using the provided Makefile (e.g., by just typing <kbd>make</kbd> on the console).
+Do not add any special command line arguments ("flags") or compiler options to the Makefile. </p>
+
+<p><b>Note:</b> We do not have an automated way to calculate late penalties.  These will be applied manually at the end of the semester.</p>
+
+<p>
+The program should be neatly formatted (i.e., easy to read) and well-documented.
+The <a href="style.html">Style Guide</a> gives additional guidance on lab code style.</p>
+
+<p>
+Make sure you put your name(s) in a header comment in every file you submit. </p>
+
+<p>If you complete any challenge problems, please describe the solution and how to demonstrate it in <tt>challenge.txt</tt>.
+Note that we have a separate submission option in Gradescope for submitting challenge problems, in order to accommodate later submissions without charging late hours.
+Even if you are submitting on time, please submit your challenge problems a second time through the appropriate challenge assignment --- we will only manually
+grade assignments handed in through the challenge option.</p>
+
+
+<p>
+<b>This completes the lab.</b>
+</p>
+
+<h3>Acknowledgments</h3>
+
+<p>The current lab includes helpful contributions from Rhea Gupta.</p>
+
+
+<hr />
+<p class="lastupdated">Last updated: 2023-12-13 08:56:35 -0500
+ [<a href="http://validator.w3.org/check?uri=referer">validate xhtml</a>]</p>
+</body>
+</html>

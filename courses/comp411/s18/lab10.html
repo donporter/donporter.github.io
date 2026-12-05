@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html 
+ PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+ "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>COMP 411: Lab 10: More Procedure Calls and Recursion</title>
+<link rel="stylesheet" type="text/css" href="style.css" />
+<meta http-equiv="Content-Script-Type" content="text/javascript" />
+<script type="text/javascript" src="/util.js">
+</script>
+</head>
+<body>
+<h1>COMP 411: Lab 10: More Procedure Calls and Recursion</h1>
+<div id="topnavbar">
+<ul class="topnavlist">
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Schedule</a></li>
+<li><a href="policies.html">Syllabus</a></li>
+<!--<li><a href="tentativeschedule.html">Tentative schedule</a></li>-->
+<li><a href="labs.html">Labs</a></li>
+<li><a href="reference.html">Reference</a></li>
+<li><a href="announcements.html">Announcements</a></li>
+<li><a href="mailing.html">Mailing List</a></li>
+</ul>
+</div>
+
+<script type="text/javascript" src="labs.js"></script>
+<script src="https://cdn.mathjax.org/mathjax/latest/MathJax.js?config=AM_HTMLorMML"></script>
+
+<p>
+<b>
+Due Wednesday, April 4, 2018, 11:59 PM
+</b>
+</p>
+
+<h2>Exercise 1</h2>
+
+<p>This assignment introduces you to writing MIPS assembly code using multiple files, one procedure per file.  By specifying such a decomposition, the idea is to give you more practice with writing modular code.  All of the MIPS calling conventions discussed in class must be adhered to.  The exercise involves assembly coding of 5 distinct procedures.  However, assembly code of two of those procedures is given to you.  Your task is to write the other three assembly procedures in a robust manner, following calling conventions and with appropriate stack management, so your code can work properly with the code provided.</p>
+
+<p>A full C program is provided to you for this exercise (<a href="lab10/ex1.c" target=_blank>ex1.c</a>).  Your task is to write the equivalent MIPS assembly program.  Exactly like the C program, your MIPS program should consist of the following procedures, and they should be in separate files as indicated:</p>
+
+<ul>
+  <li><samp>main</samp>, in file <samp>ex1_main.asm</samp></li>
+  <li><samp>do_task</samp>, in file <samp>ex1_dotask.asm</samp></li>
+  <li><samp>NchooseK</samp>, in file <samp>ex1_nchoosek.asm</samp></li>
+  <li><samp>Fibonacci</samp>, in file <samp>ex1_fib.asm</samp></li>
+  <li><samp>print_it</samp>, in file <samp>ex1_printit.asm</samp></li>
+</ul>
+
+<p>Note:  Please use the names of the procedures and files exactly as specified above (including upper/lower case).  The files <a href="lab10/ex1_main.asm" target=_blank>ex1_main.asm</a> and <a href="lab10/ex1_printit.asm" target=_blank>ex1_printit.asm</a> are provided.  Please use them <i>without making any modifications.</i></p>
+
+<p>Here is some explanation of the code.  Procedure <samp>main</samp> repeatedly reads a pair of integers (<tt>a</tt>, <tt>b</tt>) from the terminal, and then calls <samp>do_task(a, b)</samp>.  If a value of 0 was read for <tt>a</tt> by <samp>main</samp>, then it terminates the program without reading <tt>b</tt>.  The procedure <samp>do_task(a, b)</samp> computes two mathematical functions and prints their results.  First, it calls <samp>NchooseK(n, k)</samp> but with <tt>n = a+b</tt> and <tt>k = a</tt>, i.e., <samp>NchooseK(a+b, a)</samp>, and prints its result.  Next, it calls <samp>Fibonacci(b)</samp>, and prints its result.  To print both these results, procedure <samp>print_it()</samp> is used.</p>
+
+<p><samp>NchooseK</samp>:  You need to use a <i>recursive implementation</i> of this function, exactly as in Exercise 3 of Lab 8.  If your code in Lab 8 was recursive and worked correctly, you can simply use it here.  If not, you will have to fix it first.  No points will be given if your implementation is not recursive.  A template is provided (<a href="lab10/ex1_nchoosek.asm" target=_blank>ex1_nchoosek.asm</a>).</p>
+
+<p><samp>Fibonacci:</samp> Write a <i>recursive implementation</i> of a function that computes the <i>N-</i>th Fibonacci number, i.e., <i>Fibonacci(N)</i>, using the following definition:
+
+<ul>
+<li> <i>Fibonacci(0) = 0, Fibonacci(1) = 1</i>
+<li> <i>Fibonacci(N) = Fibonacci(N-1) + Fibonacci (N-2)</i>
+</ul>
+
+<p><i>A non-recursive implementation of the function will receive zero credit.</i>  A template is provided (<a href="lab10/ex1_fib.asm" target=_blank>ex1_fib.asm</a>)</p>
+
+<p><samp>do_task:</samp> Write the assembly code for the <samp>do_task</samp> procedure, closely following the C code.  A template is provided (<a href="lab10/ex1_dotask.asm" target=_blank>ex1_dotask.asm</a>)</p>
+
+<p><samp>main:</samp> Use the code provided, without making any changes.  In addition to performing the tasks described, our implementation of <samp>main</samp> "stress tests" your code by reading in initial values of registers $s0-$s7 before calling your functions.  At the end, it prints the final values of registers $s0-$s7.  These final values should be the same as the initial values because none of your procedures should tamper with the values of these saved registers, i.e., if your procedures modify any of these registers, they will save and restore them by appropriately using the stack.</p>
+
+<p><samp>print_it:</samp> Use the code provided, and as indicated in the C source, without making any changes.  This procedure also "stress tests" your code by destroying the values of temporary registers:  $a0-$a3, $v0-$v1, and $t0-$t9.  Since these are scratch registers, our procedure is free to modify them without saving and restoring them, so your code cannot rely on these registers being preserved by our code.</p>
+
+
+<h3>Splitting up assembly code into separate files</h3>
+
+<p>Your assembly code <i>must be split</i> into separate files as follows:</p>
+<ul>
+<li style="margin-top:0.25em">Name the 5 separate files with the five procedures as described above.</li>
+<li style="margin-top:0.5em">Change the setting in MARS to allow compilations of multiple files (<i>Settings --> Assemble all files in directory</i>).</li>
+<li style="margin-top:0.5em">Make sure there are no other assembly files in the folder containing these five files.</li>
+<li style="margin-top:0.5em">Make sure that the file with the <tt>main</tt> procedure is selected in the MARS editor; then press the assemble button.</li>
+</ul>
+
+<p>Once you are confident your program is working properly in MARS, copy your three source files (<samp>ex1_dotask.asm</samp>, <samp>ex1_nchoosek.asm</samp> and <samp>ex1_fib.asm</samp>) to <samp>classroom.cs.unc.edu</samp> under the appropriate folder in your home directory (e.g., <samp>comp411lab/lab10</samp>).  Use the following commands to set up your environment, and copy <samp>ex1_main.asm</samp> and <samp>ex1_printit.asm</samp> as well as the sample input/output files into your folder:</p>
+
+<pre> % /home/porter/comp411/bin/comp411start
+ % cp /home/porter/comp411/samples/lab10/ex1* .
+</pre>
+
+<p>Then run your program:</p>
+
+<pre> % java -jar /home/porter/comp411/bin/Mars4_5.jar nc mc CompactDataAtZero ex1_main.asm ex1_dotask.asm ex1_nchoosek.asm ex1_fib.asm ex1_printit.asm &lt; ex1in1 &gt; ex1result1</pre>
+
+<p>That is, all the assembly files are listed in the command, with the one with the <samp>main</samp> procedure first.</p>
+
+
+
+
+<h2>Test Inputs, Due Date and Submission Procedure</h2>
+
+<p>Sample inputs and corresponding outputs are provided under <samp>/home/porter/comp411/samples/lab10</samp>.  Run your program as instructed above for each of the sample inputs, and make sure the program's output is <strong>identical</strong> to that in the corresponding sample output.
+
+<p>Your assignment must be submitted electronically by <strong>11:59pm on Wednesday, April 4</strong>.</p>
+
+<p>After copying your work to <samp>classroom.cs.unc.edu</samp> under the appropriate folder in your home directory (e.g., <samp>comp411lab/lab10</samp>), you can run the selfchecking and submit scripts:
+
+<pre> % /home/porter/comp411/bin/comp411start
+ % cd ~/comp411lab/lab10
+ % selfchecklab10
+ % submitlab10</pre>
+
+
+<p>In case of any problems, please contact the instructor or the TAs.</p>
+
+
+<hr>
+<address> 28 March 2018, Montek Singh, montek@cs.unc.edu </address>
+
+<hr />
+<p class="lastupdated">Last updated: 2018-04-03 19:03:08 -0400
+ [<a href="http://validator.w3.org/check?uri=referer">validate xhtml</a>]</p>
+</body>
+</html>

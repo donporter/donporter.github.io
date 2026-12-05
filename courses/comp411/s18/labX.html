@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html 
+ PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+ "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>COMP 411: Lab X: Choose Your Own Adventure (Mini-Project)</title>
+<link rel="stylesheet" type="text/css" href="style.css" />
+<meta http-equiv="Content-Script-Type" content="text/javascript" />
+<script type="text/javascript" src="/util.js">
+</script>
+</head>
+<body>
+<h1>COMP 411: Lab X: Choose Your Own Adventure (Mini-Project)</h1>
+<div id="topnavbar">
+<ul class="topnavlist">
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Schedule</a></li>
+<li><a href="policies.html">Syllabus</a></li>
+<!--<li><a href="tentativeschedule.html">Tentative schedule</a></li>-->
+<li><a href="labs.html">Labs</a></li>
+<li><a href="reference.html">Reference</a></li>
+<li><a href="announcements.html">Announcements</a></li>
+<li><a href="mailing.html">Mailing List</a></li>
+</ul>
+</div>
+
+<script type="text/javascript" src="labs.js"></script>
+<script src="https://cdn.mathjax.org/mathjax/latest/MathJax.js?config=AM_HTMLorMML"></script>
+
+<p>
+<b>
+Due Friday, April 20, 2018, 11:59 PM
+</b>
+</p>
+
+
+<p> This will be the last lab assignment.  You are asked to choose ONE out of several assignments described below.  You will complete the assignment in a little over two weeks (by Apr 20).  You will do the program first in C, then in assembly in MARS.</p>
+
+<p><strong>NOTE:  Your score on this assignment is worth 5% of the total score for the course.  Your score on this assignment will NOT be dropped when computing the final course scores and letter grades.  This lab is considered a mini-project, and worth approximately two labs.  But one of your lowest lab scores from amongst Labs 1-10 will be dropped.</strong></p>
+
+<p><strong>Extra Credit:  You may choose to do more than one assignment from the list below.  If so, your highest scoring one will be considered as the mini project, and any additional ones will be score for extra credit.  There is no limit to how many assignments you can submit.  Any extra credit awarded will not be directly added to your total score for the course.  Instead, extra credit will be subjectively taken into account when letter grades are being finalized.  If you total score is very near a letter grade cutoff, the instructor may bump your letter grade up if you have earned sufficient extra credit points.</strong></p>
+
+<hr size="2" width="100%" align="center">
+
+<p>Please <i>choose one</i> of the five assignments below, or propose your own.  You may do extra assignments for extra credit.</p>
+
+<hr size="2" width="100%" align="center">
+
+<h2>Recursive Quick-Sort or Merge-Sort</h2>
+
+<p>Write a recursive implementation of quick-sort or merge-sort (or any other sorting method, but it must be recursive) for integers in increasing order.  The input will consist of <i>N</i>, the number of integers to sort, followed by the integers to be sorted, one per line.  The output will simply be the sorted list of integers, one per line.</p>
+
+<p><span style="color: #ff0000;"><strong>TIP:</strong></span> The number of integers to sort, <i>N</i>, will not be more than 50.</p>
+
+<h4>Test Inputs, Due Date and Submission Procedure</h4>
+
+<p>Put your entire C program in one file named <samp>ex1.c</samp>.  Put your entire MIPS program in one file named <samp>ex1.asm</samp>.  While it may be helpful to partition your assembly code into multiple files during code development, please merge them all together into one file before submitting.  Sample inputs and corresponding outputs are provided under <samp>/home/porter/comp411/samples/labX/sort</samp>.  You should try running your program on the sample input files provided, and make sure the program's output is <strong>identical</strong> to that in the sample output files.</p>
+
+<p>Put the C and assembly programs into a folder on <samp>classroom.cs.unc.edu</samp>, and then run the selfchecking and submit scripts as follows:</p>
+
+<pre> % /home/porter/comp411/bin/comp411start
+ % cd ~/comp411lab/labX
+ % selfchecklabX-sort
+ % submitlabX-sort</pre>
+
+<p><i>Due Date:</i>  Friday, April 20, 11:59 pm.</p>
+
+<hr size="2" width="100%" align="center">
+
+<h2>Towers of Hanoi</h2>
+
+<p>Write a recursive implementation of the Towers of Hanoi game.  The input will be a small number, <i>N</i>, which represents the number of disks, numbered 1 to N.  All the disks are initially on Peg 1 (source peg), and the goal is to have them on Peg 3 (target peg) at the end. Peg 2 is available for use (spare peg).  The output will be a series of moves, one per line, which look like, <samp>"Move disk 3 from Peg 1 to Peg 2"</samp>.</p>
+
+<p><span style="color: #ff0000;"><strong>TIP:</strong></span> You do not need to maintain arrays or stacks for each of the pegs.  My C code for the body of the recursive procedure is a total of 4 lines.  As a hint, my implementation has the following declaration of the recursive procedure.  Within the body of the procedure, the single disk that is actually moved is disk #N.  You can find the algorithm <a href="https://en.wikipedia.org/wiki/Tower_of_Hanoi" target=_blank>here</a> (see "Recursive solution").</p>
+
+<pre>
+    void hanoi(int N, int A, int B, int C)
+</pre>
+
+<h4>Test Inputs, Due Date and Submission Procedure</h4>
+
+<p>Put your entire C program in one file named <samp>ex1.c</samp>.  Put your entire MIPS program in one file named <samp>ex1.asm</samp>.  While it may be helpful to partition your assembly code into multiple files during code development, please merge them all together into one file before submitting.  Sample inputs and corresponding outputs are provided under <samp>/home/porter/comp411/samples/labX/hanoi</samp>.  You should try running your program on the sample input files provided, and make sure the program's output is <strong>identical</strong> to that in the sample output files.</p>
+
+<p>Put the C and assembly programs into a folder on <samp>classroom.cs.unc.edu</samp>, and then run the selfchecking and submit scripts as follows:</p>
+
+<pre> % /home/porter/comp411/bin/comp411start
+ % cd ~/comp411lab/labX
+ % selfchecklabX-hanoi
+ % submitlabX-hanoi</pre>
+
+<p><i>Due Date:</i>  Friday, April 20, 11:59 pm.</p>
+
+<hr size="2" width="100%" align="center">
+
+<h2>Picture Manipulation</h2>
+
+<p>Building on the PPM/PGM picture manipulation exercise of Lab 7, you are to implement rotation and blurring of PGM (grayscale only) pictures.  Specifically, given an input PGM image on standard input, the output will be a PGM image that has been rotated 90 degrees clockwise, and each pixel has been "blurred" by replacing it with the average of the nine pixels in a 3x3 square centered on that pixel.  Pixels that are on the four border lines are left untouched.</p>
+
+<p><span style="color: #ff0000;"><strong>TIP:</strong></span> You can assume that the input picture will always be of size 64x64 pixels.</p>
+
+<h4>Test Inputs, Due Date and Submission Procedure</h4>
+
+<p>Put your entire C program in one file named <samp>ex1.c</samp>.  Put your entire MIPS program in one file named <samp>ex1.asm</samp>.  While it may be helpful to partition your assembly code into multiple files during code development, please merge them all together into one file before submitting.  Sample inputs and corresponding outputs are provided under <samp>/home/porter/comp411/samples/labX/pgm</samp>.  You should try running your program on the sample input files provided, and make sure the program's output is <strong>identical</strong> to that in the sample output files.</p>
+
+<p>Put the C and assembly programs into a folder on <samp>classroom.cs.unc.edu</samp>, and then run the selfchecking and submit scripts as follows:</p>
+
+<pre> % /home/porter/comp411/bin/comp411start
+ % cd ~/comp411lab/labX
+ % selfchecklabX-pgm
+ % submitlabX-pgm</pre>
+
+<p><i>Due Date:</i>  Friday, April 20, 11:59 pm.</p>
+
+<hr size="2" width="100%" align="center">
+
+<h2>Simple Sort of Structures</h2>
+
+<p>In this exercise, you will implement sorting of records.  Each record has two fields:  a name (string) and an ID (number).  Sort them in increasing order, first by name, then by ID number.  That is, the records are sorted in increasing order by name, but if two records have the same name, then they are ordered based on the IDs.  The first line of the input consists of <i>N</i> (the number of records contained in the input), followed by the records, with the name on one line and the ID on the next line.</p>
+
+<p>Please use the following type definition for the records:</p>
+
+<pre>
+    typedef struct {
+      char Name[20];
+      int ID;
+    } record;
+</pre>
+
+<p>A <samp>struct</samp> in C is similar to a <samp>public class</samp> in Java, except that <samp>struct</samp>s in C do not have methods.  Member objects of a <samp>struct</samp> are publicly accessible using the dot notation, e.g., <samp>A.Name</samp> and <samp>A.ID</samp>, where <samp>A</samp> is of type <samp>record</samp> defined above.  You may use any sorting algorithm of your choice, whether recursive or simply iterative.</p>
+
+<p>Your C code <i>must</i> define and use the <samp>struct</samp> definition of <samp>record</samp> as described above.  You may NOT use separate arrays for Names and IDs.  Instead, you must use an array of structs, largely as shown below:</p>
+
+<pre>
+    typedef struct {
+      char Name[20];
+      int ID;
+    } record;
+
+    record data[50];
+</pre>
+
+<p><span style="color: #ff0000;"><strong>TIP:</strong></span> You may assume that each Name field will fit within the 20 characters provided (including any newlines and null characters).  You may also assume that the input will consist of at most 50 records.  You are allowed to use standard C string functions (e.g., <samp>strcmp()</samp>, <samp>strcpy()</samp>, etc.).</p>
+
+<h4>Test Inputs, Due Date and Submission Procedure</h4>
+
+<p>Put your entire C program in one file named <samp>ex1.c</samp>.  Put your entire MIPS program in one file named <samp>ex1.asm</samp>.  While it may be helpful to partition your assembly code into multiple files during code development, please merge them all together into one file before submitting.  Sample inputs and corresponding outputs are provided under <samp>/home/porter/comp411/samples/labX/struct</samp>.  You should try running your program on the sample input files provided, and make sure the program's output is <strong>identical</strong> to that in the sample output files.</p>
+
+<p>Put the C and assembly programs into a folder on <samp>classroom.cs.unc.edu</samp>, and then run the selfchecking and submit scripts as follows:</p>
+
+<pre>
+ % /home/porter/comp411/bin/comp411start
+ % cd ~/comp411lab/labX
+ % selfchecklabX-struct
+ % submitlabX-struct</pre>
+
+<p><i>Due Date:</i>  Friday, April 20, 11:59 pm.</p>
+
+<hr size="2" width="100%" align="center">
+
+<h2>Postfix Arithmetic Interpretor</h2>
+
+<p>In this exercise you will write a simple interpretor (or calculator) that takes in
+inputs in <a href="https://en.wikipedia.org/wiki/Reverse_Polish_notation">Postfix Notation</a>.  Postfix is a less ambiguous way to express arithmetic operations than the traditional "infix" syntax.</p>
+
+<p>Specifically, you will be given input files with multiple lines of postfix expressions.  For each line of input, you will calculate the result and output a single line with this number.</p>
+
+<p>You can make the following assumptions about the input:</p>
+<ul>
+<li>The operators will be '+', '-', '*', and '/'.</li>
+<li>No line will be more than 32 characters.</li>
+<li>You can assume that there will not be more than 16 numbers in any expression.</li>
+<li>All numbers will be greater than or equal to zero (no negative numbers for inputs or output).</li>
+<li>No floating point/decimal operations will be used.  Only integers.</li>
+<li>You can assume properly-formatted postfix inputs.</li>
+</ul>
+
+<p>In particular, we recommend the <a href="https://en.wikipedia.org/wiki/Reverse_Polish_notation#Postfix_evaluation_algorithm">Left-to-right algorithm</a> for evaluating postfix.  This does require a simple stack <i>data structure</i> (not the same stack pointed to by $sp) to track numbers seen.</p>
+
+<h4>Test Inputs, Due Date and Submission Procedure</h4>
+
+<p>Put your entire C program in one file named <samp>ex1.c</samp>.  Put your entire MIPS program in one file named <samp>ex1.asm</samp>.  While it may be helpful to partition your assembly code into multiple files during code development, please merge them all together into one file before submitting.  Sample inputs and corresponding outputs are provided under <samp>/home/porter/comp411/samples/labX/postfix</samp>.  You should try running your program on the sample input files provided, and make sure the program's output is <strong>identical</strong> to that in the sample output files.</p>
+
+<p>Put the C and assembly programs into a folder on <samp>classroom.cs.unc.edu</samp>, and then run the selfchecking and submit scripts as follows:</p>
+
+<pre>
+ % /home/porter/comp411/bin/comp411start
+ % cd ~/comp411lab/labX
+ % selfchecklabX-postfix
+ % submitlabX-postfix</pre>
+
+<p><i>Due Date:</i>  Friday, April 20, 11:59 pm.</p>
+
+<hr size="2" width="100%" align="center">
+<address> 3 April 2018, Montek Singh, montek@cs.unc.edu </address>
+<address> 4 April 2018, Don Porter, porter@cs.unc.edu </address>
+
+<hr />
+<p class="lastupdated">Last updated: 2018-04-16 19:06:17 -0400
+ [<a href="http://validator.w3.org/check?uri=referer">validate xhtml</a>]</p>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"
+  xmlns:content="http://purl.org/rss/1.0/modules/content/"
+  xmlns:dc="http://purl.org/dc/elements/1.1/"
+  xmlns:trackback="http://madskills.com/public/xml/rss/module/trackback/"
+  xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
+  <channel>
+    <title>COMP790 Announcements</title>
+    <link>http://www.cs.unc.edu/~porter/comp790/s20</link>
+    <description>Announcements feed for the COMP 790 Topics - Operating System Implementation course</description>
+    <item>
+      <title>This course does count as an elective for the BS.</title>
+      <link>http://www.cs.unc.edu/~porter/comp790/s20/announcements.html</link>
+      <pubDate>Wed, 25 Nov 2020 00:00:00 -0500</pubDate>
+      <dc:date>2020-11-25T00:00:00-05:00</dc:date>
+    </item>
+    <item>
+      <title>Initial webpage posted</title>
+      <link>http://www.cs.unc.edu/~porter/comp790/s20/announcements.html</link>
+      <pubDate>Fri, 06 Nov 2020 00:00:00 -0500</pubDate>
+      <dc:date>2020-11-06T00:00:00-05:00</dc:date>
+    </item>
+  </channel>
+</rss>

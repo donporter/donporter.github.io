@@ -1,0 +1,332 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html 
+ PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+ "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>COMP 411: Lab 1: UNIX and C Basics</title>
+<link rel="stylesheet" type="text/css" href="style.css" />
+<meta http-equiv="Content-Script-Type" content="text/javascript" />
+<script type="text/javascript" src="/util.js">
+</script>
+</head>
+<body>
+<h1>COMP 411: Lab 1: UNIX and C Basics</h1>
+<div id="topnavbar">
+<ul class="topnavlist">
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Schedule</a></li>
+<li><a href="policies.html">Syllabus</a></li>
+<!--<li><a href="tentativeschedule.html">Tentative schedule</a></li>-->
+<li><a href="labs.html">Labs</a></li>
+<li><a href="reference.html">Reference</a></li>
+<li><a href="announcements.html">Announcements</a></li>
+<li><a href="mailing.html">Mailing List</a></li>
+</ul>
+</div>
+
+<script type="text/javascript" src="labs.js"></script>
+
+<p>
+<b>Due 11:59 PM, Monday, January 22, 2018</b>
+</p>
+
+<h3><strong>Tasks:</strong></h3>
+<ol>
+<li>Familiarize yourself with logging in onto the department's server (<strong>classroom.cs.unc.edu</strong>).
+<ul>
+<li>If you do not have an account on the CS Dept systems, or do not remember your password, <a href="https://www.cs.unc.edu/webpass/onyen/" target="_blank" rel="noopener noreferrer">use your onyen to create your account or reset your password</a>.</li>
+<li><em><strong>Logging in:</strong></em>
+<ul>
+<li><strong>Windows</strong> users should use PuTTY (<a href="http://www.putty.org/" target="_blank" rel="noopener noreferrer">download for free</a>) for logging in and for transferring files.  Launch PuTTY and use <tt>classroom.cs.unc.edu</tt> as host name, and your CS id as user name.</li>
+<li><strong>Mac</strong> / <strong>Linux</strong> users should use the terminal/shell application and <tt>ssh</tt> command, substituting your actual CS ID in the following command:
+<pre>To log in:
+ % ssh <em>yourlogin</em>@classroom.cs.unc.edu</pre>
+<p>Note that when logging in to the <strong>classroom.cs</strong> server, your password is <em>not</em> echoed onto the screen (not even *s are shown).  Simply press [Return] after your password.</li>
+</ul>
+</li>
+<li><em><strong>Transferring files</strong></em> between your personal computer and the server:
+<ul>
+<li><strong>Windows</strong> users should use WinSCP (<a href="https://winscp.net/eng/download.php#download2" target="_blank" rel="noopener noreferrer">download for free</a>). Use the same host and user names as above.  Drag and drop to copy files between your laptop and the server.</li>
+<li><strong>Mac</strong> / <strong>Linux</strong> users:  You may download a user-friendly tool such as Cyberduck, FileZilla and Macfusion (all free).  Or, you may use the terminal/shell application and <tt>scp</tt> command.  The examples below assume you are running the <tt>scp</tt> command after changing into the correct directory/folder (using <tt>cd</tt>).
+<pre>To copy file from laptop to server:
+ % scp <em>file_on_laptop</em> <em>yourlogin</em>@classroom.cs.unc.edu:comp411lab/
+
+To copy file from server to laptop:
+ % scp <em>yourlogin</em>@classroom.cs.unc.edu:comp411lab/file_on_server <em>./</em> 
+</pre>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ol>
+<ol start="2">
+<li>Go through the <em><a href="UnixTut/index.html" target="_blank" rel="noopener noreferrer">UNIX tutorial</a></em> in its entirety, try all of the UNIX commands described, and do all of the embedded tasks.  <u>If you do not follow the entire tutorial now, you will have difficulty with UNIX commands throughout the semester.</u></li>
+<li>Do the exercises below.</li>
+</ol>
+
+<h2>Reading</h2>
+
+<p>Prior to beginning this tutorial, complete the following readings: 
+	<ul>
+	<li>Perry and Miller (C textbook) Chapters 1-5, 7-10 and 14.</li>
+	</ul></p>
+
+<h2>Exercise 0</h2>
+
+<p>Log in to <samp>classroom.cs.unc.edu</samp>.  Before starting work, execute the following command to start a command interpreter ("shell") called <samp>bash</samp>, and initialize some settings to values that are convenient for our class.  (You should type the following command each time you log in, for all the labs in this semester, just to ensure a predictable environment for you to work in.  Moreover, for subsequent labs, the environment settings may be updated, so it is best to run this command each time you log in.)
+
+<pre>/home/porter/comp411/bin/comp411start</pre>
+
+<p>Next, create a subdirectory (i.e., folder) <samp>comp411lab</samp>
+in your home directory by typing the following commands.  Note: In these instructions, the <samp>%</samp> at the beginning of every line is simply the prompt that the command interpreter prints for you.  Your prompt may look different, e.g., <samp>classroom(<i>nn</i>)%</samp>, where <samp><i>nn</i></samp> is the sequence number of the command you are typing.  So, in the following, you are only to type whatever is shown <i>after</i> the <samp>%</samp> prompt.</p>
+
+<pre>
+ % cd ~
+ % mkdir comp411lab</pre>
+
+
+
+<p>You must protect this folder so others cannot see inside it. You use the filesystem command (<samp>fs</samp>) to set up an access control list (ACL) that allows nobody any access (<samp>-clear</samp>) except you (<samp>all</samp> access).  Be sure to replace <samp><var>yourloginname</var></samp> with your actual login id. </p>
+
+<pre>% fs setacl -clear -dir comp411lab -acl <i>yourloginname</i> all</pre>
+
+<p>Inside it, create a subfolder <samp>lab1</samp>
+and make it your current working directory:</p>
+
+<pre>
+ % cd ~/comp411lab
+ % mkdir lab1
+ % cd lab1</pre>
+
+<p>Download/copy the sample program <a href="lab1/intro.c"><samp>intro.c</samp></a> into the <samp>lab1</samp> subfolder.  You can do this in either of two ways.  One option is to download the file on your laptop using your browser, and then use a <i>secure copy</i> tool.  Here's how you do it, depending on your operating system:</p>
+
+<ul>
+<li><strong>Linux or Mac OS X:</strong>  Open a terminal window on your Linux/Mac machine, and run the <samp>scp</samp> command as follows:<br/>
+	<br/>
+<p class="command">% scp <i>path-to-download-folder</i>/intro.c <i>yourlogin</i>@classroom.cs.unc.edu:comp411lab/lab1</i></p>
+</pre></li><br/>
+<li><strong>Windows:</strong>  Use WinSCP (downloadable from <a href="https://winscp.net/eng/download.php#download2">here</a>), and enter your CS login information.  Use the file browser to copy the file <samp>intro.c</samp> from its download location on your laptop to the <samp>comp411lab/lab1</samp> folder on <samp>classroom</samp>.
+</li>
+</ul>
+
+
+<p>The second method is to simply login onto <samp>classroom</samp>, and then copy the file from a location on that server itself, using the copy (<samp>cp</samp>) command, as follows:</p>
+
+<pre>% cp /home/porter/public_html/courses/comp411/s18/lab1/intro.c .</pre>
+
+
+<p>For this tutorial, you will edit files using the editor <samp>pico</samp> (actually, it is mapped to a clone by GNU called <samp>nano</samp>, but you can use either name to launch it). View the C file using using <samp>pico</samp> as follows:
+
+<pre>% pico intro.c</pre>
+
+
+
+<p>This editor is text-based, and you will need to use Control-key combinations to navigate the menu.  Here are a couple of useful <samp>pico</samp> references:
+<ul>
+	<li><a href="https://en.wikipedia.org/wiki/Pico_(text_editor)" target=_blank>Wikipedia article, including basic navigation commands</a></li>
+	<li><a href="http://www.cs.colostate.edu/helpdocs/pico.html" target=_blank>Detailed listing of pico navigation commands</a></li>
+</ul>
+
+
+Quit the editor, and enter the following Unix command to compile the program: </p>
+
+<pre>% gcc intro.c</pre>
+
+<p> Or,</p>
+
+<pre>% cc intro.c</pre>
+
+<p>Note: <samp>cc</samp> stands for "C Compiler", which on our department's systems is linked (i.e., aliased) to <samp>gcc</samp>, which is the GNU C Compiler, an open-source implementation.</p>
+
+<p class="MsoNormal">What do you think has happened? Have a look at the contents
+of your current working directory. Find out what type of data is contained in
+the file <samp>a.out</samp> (Hint:  use the <samp>file</samp>
+command you learned in the Unix Tutorial Lab 1).</p>
+
+<p>Execute the program by typing </p>
+
+<pre>% ./a.out</pre>
+
+<p class="MsoNormal">and see what happens. Do you understand the C text of the
+program? </p>
+
+<p>NOTE: always put a <samp>"./"</samp>
+before the program name when executing a program in your working directory. </p>
+
+<p>Remove the file <samp>a.out</samp>
+and try compiling the program in a slightly different way: </p>
+
+<pre>% gcc intro.c -o intro</pre>
+
+<p>What is the difference? Can you run the program now? Run the
+program again, but this time redirect its output into the file <samp>intro.out</samp>
+(using ">" to redirect its output, as described in the Unix Tutorial). What has happened to the
+prompting message? Have a look into the file <samp>intro.out</samp>
+and make sure that you understand what is
+there and why. Create file <samp>intro.in</samp>
+with a value of the radius and run the program so that it takes its
+input from <samp>intro.in</samp> and
+writes the output into <samp>intro.out</samp>: </p>
+
+
+<pre>% ./intro &lt; intro.in &gt; intro.out</b></pre>
+
+<p>Carefully note the syntax of the above command to run the program with its standard input redirected from a file, and its standard output redirected to a file.  The order of the two files does not matter, so <samp>./intro &gt; intro.out &lt; intro.in</samp> would also be okay, but listing the input file first makes the command easier to read.  Note however that <samp>intro.in > ./intro > intro.out</samp> is not a correct way to accomplish the same.
+
+
+<hr size="2" width="100%" align="center">
+
+
+<h2>Exercise 1</h2>
+
+<p>Modify the program so that it prompts you to enter the radius value as input
+in <b>centimeters</b> using the prompt <samp>"Enter radius (in cm):\n"</samp>, but displays the result in <b>square inches</b>.
+(One inch is 2.54 cm exactly.)  Use <samp>pico</samp> to
+edit the file to make this modification, and save the file as <samp>ex1.c</samp> inside your <samp>lab1</samp> subfolder under the <samp>comp411lab</samp> folder in your home directory.
+
+<p> Compile this program and run it on a couple of different inputs to verify that it is working correctly.  The inputs and outputs can be from the keyboard/terminal; you do not need to use redirection of input/output from/to files for this exercise. Here is an example execution scenario (user input is shown in red, and program output in blue):</p>
+
+<pre>% ./ex1
+Enter radius (in cm):
+2.54
+Circle's area is 3.14 (sq in).
+</pre>
+
+<hr size="2" width="100%" align="center">
+
+
+<h2>Exercise 2</h2>
+
+<p>Copy the file <samp>ex1.c</samp> to <samp>ex2.c</samp> (so you do not accidentally edit <samp>ex1.c</samp> any further).  Modify the program in <samp>ex2.c</samp> to also compute and display the circumference.  Here is an example execution scenario:</p>
+
+
+<pre>% ./ex2
+Enter radius (in cm):
+2.54
+Circle's area is 3.14 (sq in).
+Its circumference is 6.28 (in).</pre>
+
+
+<hr size="2" width="100%" align="center">
+
+
+<h2>Exercise 3</h2>
+
+<p>Copy the file <samp>ex2.c</samp> to <samp>ex3.c</samp>.  Modify the program in <samp>ex3.c</samp> to make it work on multiple inputs.  In particular, it should repeatedly ask for a radius value (in centimeters), and print the corresponding area (in square inches) and circumference (in inches), until the user enters the value <samp>0</samp> as radius.  At that point, the program should print the area and circumference (both 0), and then terminate.</p>
+
+<p> Compile this program and run it, feeding it several radius values from the keyboard, and verifying that the values it displays are correct.  A single run of the program should be able to compute as many of these calculations as you want, until you enter <samp>0</samp>.
+
+<pre>% ./ex3
+Enter radius (in cm):
+2.54
+Circle's area is 3.14 (sq in).
+Its circumference is 6.28 (in).
+Enter radius (in cm):
+5.08
+Circle's area is 12.57 (sq in).
+Its circumference is 12.57 (in).
+Enter radius (in cm):
+0
+Circle's area is 0.00 (sq in).
+Its circumference is 0.00 (in).</pre
+
+<hr size="2" width="100%" align="center">
+
+<h2>Test Inputs</h2>
+
+<p>Sample inputs and corresponding outputs are provided under <samp>/home/porter/comp411/samples/lab1</samp>.  You should try running your program on the sample input files provided, and make sure the program's output is <strong>identical</strong> to that in the sample output files.  For example, the sample input files for Exercise 1 are called <samp>ex1in1</samp> and <samp>ex1in2</samp>. Their corresponding outputs are in the files <samp>ex1out1</samp> and <samp>ex1out2</samp>. You can, of course, manually type or cut-and-paste the contents of the input files onto your terminal when running the program. Or, you could feed that sample input to your program using input redirection (<samp>./ex1 &lt; ex1in1</samp>). To verify that your program is working correctly, compare its output to the test output provided. Again, you could do this comparison manually, or you could use a very useful UNIX command called <samp>diff</samp>. </p>
+
+<p>The full sequence of steps to run your program and verify its output is as follows. First, copy the sample input and output files to your <samp>lab1</samp> folder:</p>
+
+<pre>
+ % cd ~/comp411lab/lab1
+ % cp /home/montek/comp411/samples/lab1/* .
+</pre>
+
+<p>Then do the following:</p>
+
+<pre>
+ % ./ex1 &lt; ex1in1 &gt; ex1result1 
+ % diff ex1result1 ex1out1
+</pre>
+
+<p>The <samp>diff</samp> command prints any differences it finds between your program's output (which you redirected into the file <samp>ex1result1</samp>) and the correct output provided to you (in the file <samp>ex1out1</samp>).  Only those lines that do not match are shown.  Each line in the output is prepended with "&lt;" if it belongs to the first file, and with "&gt;" if it belongs to the second file.  See <a href="https://en.wikipedia.org/wiki/Diff_utility" target=_blank>Wikipedia page on diff</a> for more information.</p>
+
+The variation <samp>diff -y</samp> prints the two files side-by-side (the first one on the left, the second on the right), and highlights lines where they differ.  Watch out for extra spaces at end of lines, etc.!</p>
+
+<pre>
+ % diff -y ex1result1 ex1out1
+</pre>
+
+<p>If you only want to see the lines that differ, you can use the following command:</p>
+
+<pre>% diff --suppress-common-lines -y ex1result1 ex1out1</pre>
+
+<p>If there are no differences, it prints nothing.</p>
+
+
+<p>Before submitting your work, be sure that your compiled program runs correctly on <strong>all of the sample inputs provided</strong> exactly, i.e., diff produces no output at all. You may receive zero credit if your program's output does not exactly match the sample outputs provided.  For example, for Exercise 1, two input files are provided:  <samp>ex1in1</samp> and <samp>ex1in2</samp>.  Their corresponding outputs are also provided:  <samp>ex1out1</samp> and <samp>ex1out2</samp>.  To check that your program works correctly on both, you may do the following:</p>
+
+<pre> % ./ex1 &lt; ex1in1 &gt; ex1result1 
+ % diff --suppress-common-lines -y ex1result1 ex1out1 
+ % ./ex1 &lt; ex1in2 &gt; ex1result2 
+ % diff --suppress-common-lines -y ex1result2 ex1out2
+</pre>
+
+<p>Once you become familiar with <samp>diff</samp>, you may prefer to invoke it simply without any of the modifiers:</p>
+
+<pre> % ./ex1 &lt; ex1in1 &gt; ex1result1 
+ % diff ex1result1 ex1out1 
+ % ./ex1 &lt; ex1in2 &gt; ex1result2 
+ % diff ex1result2 ex1out2
+</pre>
+
+<p>If neither of the <samp>diff</samp> commands showed mismatches between your program's output and the desired output, then your program is assumed to work fine.  If your output happens to have one or more extra space characters at the end of a line, they can be hard to tell.  In that case, use the <samp>hexdump -c</samp> command to display all the characters in your file:</p>
+
+<pre>
+ % hexdump -c ex1result1
+</pre>
+
+<p>The <samp>hexdump -c</samp> command will show all spaces (as spaces), tabs (as \t), newlines (as \n), returns (as \r), etc., thereby making it easier to see whitespace characters.</p>
+
+<p>Repeat such tests for Exercises 2 and 3 using all the input and output sample files provided for each.</p>
+
+<hr size="2" width="100%" align="center">
+
+<h2>Due Date and Submission Procedure</h2>
+
+<p>Your assignment must be submitted electronically by <strong>11:59pm on Friday, January 19</strong>.</p>
+
+<p>You will submit your work on Exercises 1, 2 and 3 (not Exercise 0).  Specifically, only the files <samp>ex1.c</samp>, <samp>ex2.c</samp> and <samp>ex3.c</samp> will be collected.</p>
+
+<p><strong>How to submit:</strong> Navigate to the folder where these files are stored (<samp>~/comp411lab/lab1</samp>), and run the following command for electronically submitting them:</p>
+
+<pre>
+ % cd ~/comp411lab/lab1
+ % /home/porter/comp411/bin/submitlab1</pre>
+
+<p>When you invoke the submit script, it performs a quick check of your work (including compiling, running and comparing the output of your program with the expected output, for all sample input/output files), and provides a quick summary of any errors.  Your work is submitted regardless of whether errors were found or not, but you are free to fix any errors and submit again.</p>
+
+<p>If you would like to run a quick check script <i>without submitting</i> your work, you may run it as follows:</p>
+
+<pre>
+ % cd ~/comp411lab/lab1
+ % /home/porter/comp411/bin/selfchecklab1
+</pre>
+
+
+<p>In case of any problems, please contact the instructor or the TAs on Piazza.</p>
+
+<hr size="2" width="100%" align="center">
+
+
+<address>Revised:  25 September 2006, r.webb@surrey.ac.uk </address>
+<address>Modified:  30 August 2013, 14 January 2016, 13 January 2017 and 30 August 2017 by Montek Singh, montek@cs.unc.edu </address>
+
+<hr />
+<p class="lastupdated">Last updated: 2018-02-17 11:48:55 -0500
+ [<a href="http://validator.w3.org/check?uri=referer">validate xhtml</a>]</p>
+</body>
+</html>

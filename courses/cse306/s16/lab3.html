@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html 
+ PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+ "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>CSE 306: Lab 3: Scheduling</title>
+<link rel="stylesheet" type="text/css" href="style.css" />
+<meta http-equiv="Content-Script-Type" content="text/javascript" />
+<script type="text/javascript" src="/util.js">
+</script>
+</head>
+<body>
+<h1>CSE 306: Lab 3: Scheduling</h1>
+<div id="topnavbar">
+<ul class="topnavlist">
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Schedule</a></li>
+<li><a href="policies.html">Syllabus</a></li>
+<!--<li><a href="tentativeschedule.html">Tentative schedule</a></li>-->
+<li><a href="labs.html">Labs</a></li>
+<li><a href="tools.html">Tools</a></li>
+<li><a href="reference.html">Reference</a></li>
+<li><a href="announcements.html">Announcements</a></li>
+<li><a href="mailing.html">Mailing List</a></li>
+</ul>
+</div>
+
+<script type="text/javascript" src="labs.js"></script>
+
+
+<p>
+<b>Due 11:59 PM, Friday, April 15, 2016</b>
+</p>
+
+<h2>Introduction</h2>
+
+<p>
+
+In this lab you will experiment with different scheduling policies in xv6.
+Specifically, you will implement the lottery scheduling policy.
+</p>
+
+<h3>Getting started</h3>
+
+<p>
+If you want to build upon your copy-on-write fork, you may.  However, you are also welcome to create 
+a new branch based on the unmodified xv6 code.  </p>
+
+<h3>Hand-In Procedure</h3>
+
+<p>
+When you are ready to hand in your lab code and write-up,
+create a file called <tt>slack.txt</tt> noting how many
+late hours you have used both for this assignment and in
+total. (This is to help us agree on the number that you have used.)
+This file should contain a single line formatted as follows (where n is the number of late hours):
+</p>
+<pre>Late Hours Taken for Lab 1: x
+Late Hours Taken for Lab 2: y 
+Late Hours Taken for Lab 3: z
+Late Hours Taken for Lab 4: </pre>
+<p>
+Then run <kbd>make handin-lab4</kbd> in the <tt>xv6</tt> directory.
+<i>If you submit multiple times, we will take the latest
+submission and count late hours accordingly.</i></p>
+
+<p>In this and all other labs, you may complete challenge problems for extra credit.
+If you do this, please create a file called challenge.txt, which includes 
+a short (e.g., one or two paragraph) description of what you did
+to solve your chosen challenge problem and how to test it.
+If you implement more than one challenge problem,
+you must describe each one.
+</p>
+
+<p>This lab does not include any questions for you to answer,
+but you should document your design in the README file.</p>
+
+
+<h2>xv6 Scheduling Background</h2>
+
+<p>
+Start by reading Chapter 5 of <a href="https://pdos.csail.mit.edu/6.828/2014/xv6/book-rev8.pdf">the xv6 book</a>.
+This is a very good guide to the details of how scheduling and context switches are implemented in xv6.
+The default and only scheduling policy in xv6 is <b>round-robin</b>.  In other words, every runnable process
+gets an equal CPU timeslice, regardless of priority.
+</p>
+
+<p>Your goal for this homework is to create a framework for expressing priorities, as well as implement
+the lottery scheduler to support these priorities.  You will also need to write several test cases
+to demonstrate that your system implements these policies correctly.</p>
+
+<h2>Being nice</h2>
+
+<p> The first step in implementing a non-trivial scheduler is to actually have 
+policies.  In order to keep the homework simple, you may just implement
+the <tt>nice</tt> Unix API as an extra system call.  Remember, a higher <tt>nice</tt> value means a lower priority.
+For more on the <tt>nice</tt> specification, type <kbd>man 2 nice</kbd> on a Linux system.</p>
+
+<p>This should be a very straightforward exercise after lab 1, except that you will also need
+to store the nice value in the process structure.  Note that xv6 stores 
+the process control block (PCB, or PEB in Windows parlance, or task struct in Linux parlance)
+in <tt>struct proc</tt> in the file <tt>proc.h</tt>.
+
+<p><b>Simplification:</b> You do not need to enforce permissions on <tt>nice</tt>.
+On a typical Linux system, only root can increase priorities (lower nice values);
+to keep life simple for this project, you can skip this part of the specification.
+</p>
+
+<p><b>Hint:</b> <tt>nice</tt> is specified as a "set" method, but 
+there is a way to also "get" the current value with clever argument selection.  Be sure 
+this works on your system.</p>
+
+
+<div class="required">
+<p><span class="header">Exercise 1.</span> (5 points)
+  Implement the <tt>nice</tt> system call in xv6.  Write a simple test case to verify that
+  the nice value can set and be read back correctly.  Document how to run this test
+  in a file named <kbd>README.lab3</kbd>.
+</p></div>
+
+<h3>A simple pseudo-random number generator</h3>
+
+<p>Lottery scheduling is a randomized heuristic.  This does not require strong 
+randomness, as may be need for cryptographic algorithms---a decent pseudo-random number
+generator (PRNG) will do.  Because xv6 does not include a PRNG, you will need to write one.
+</p>
+
+<p> For your implementation, we recommend something in
+the <a href="https://en.wikipedia.org/wiki/Xorshift">Xorshift family</a>,
+although you are welcome to use others.  
+</p>
+
+<p><b>Hint:</b> If you do use Xorshift, be very careful to pick non-zero seed values.</p>
+
+<div class="required">
+<p><span class="header">Exercise 2.</span> (5 points)
+  Implement an in-kernel pseudo-random number generator.  Write a simple, in-kernel test case to verify that
+  the values returned look reasonably evenly distributed over the value space.
+  Document how to run this test
+  in a file named <kbd>README.lab3</kbd>.
+</p></div>
+
+<div class="challenge">
+<p><span class="header">Challenge!</span> (up to 25 points, depending on solution quality)
+	 Implement a true random number generator, suitable for use
+	 in a cryptographic algorithm.  True randomness is hard, and requires
+	 both sophisticated algorithms and a pool of entropy from external sources,
+	 such as non-deterministic hardware events (e.g., mouse movement, keystrokes, and heat).
+</p>
+<ul>
+<li><a href="https://www.usenix.org/legacy/publications/library/proceedings/sec98/full_papers/gutmann/gutmann.pdf">Software Generation of Practically Strong Random Numbers</a> (Gutmann, Usenix Security '07)</li>
+<li><a href="http://sumanj.info/docs/hotos15recommendations.pdf">Recommendations for Randomness in the Operating System</a> (Corrigan-Gibbs and Jana, HotOS '15)</li>
+</ul>
+</p></div>
+
+
+<h3>The Scheduler</h3>
+
+<p>As explained in the course slides, as well as <a href="http://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched-lottery.pdf">Chapter 9 of the OS book</a>,
+lottery scheduling basically works by assigning numbers (tickets) to 
+each process in the system, and then randomly picking a "winning" ticket each timeslice.
+You may decide (and document in README.lab3) a policy for how many more tickets to assign less "nice" processes,
+and vice versa.
+</p>
+
+<p>From here, the design of the scheduling data structures is 
+somewhat open-ended.  As you read the book and think about your design,
+some factors to consider: How to map the winning number back
+to a runnable process?  What data structure makes sense?
+How would you gracefully handle proceses leaving or entering the system,
+while maintaining the policy?<p>
+
+<p><b>Simplification:</b>Please keep both schedulers as options.
+For simplicity, it is fine for the scheduler selection (lottery vs. RR)
+to be a compile-time option, although a few bonus points are availble 
+if a group wishes to implement the ability to dynamically select
+between scheduling algorithms.</p>
+
+
+<div class="required">
+<p><span class="header">Exercise 3.</span> (40 points)
+  Implement lottery scheduling in xv6. As explained above, the particular
+  selection of data structures and policies for mapping the number of tickets
+  to <tt>nice</tt> values is up to you.  <br/>
+An important aspect of this project is convincing the course staff that your 
+   implementation handles all of the reasonable edge cases, so please err
+   on the side of writing extensive documentation (even "what if?" questions and answers)
+   in the README.lab3 file.
+   </p></div>
+
+<div class="required">
+<p><span class="header">Exercise 4.</span> (10 points)
+  Write at least three good test cases (although more are <b>strongly</b>
+  recommended) for your lottery scheduler.  Extra credit is possible for creativity, 
+  and the quality of these tests can influence your score for Exercise 3.
+  <br/>
+ Some suggestions and hints:
+  <ul>
+  <li>Fork several children all doing the same CPU-bound task (say computing prime numbers), but with different priorities.  Each child prints progress at incremental points.  Verify that the higher-priority children make more progress, and that progress is reasonably proportional to priority. </li>
+  <li>Change the priority of a process dynamically; does progress accelerate or slow appropriately?</li>
+  <li>For setting up a simple, controlled experiment, you may find <tt>yield</tt> helpful.  But do note that yield should forego the rest of a timeslice, so factor this into your analysis of test behavior.
+</ul>
+   </p></div>
+
+<div class="challenge">
+<p><span class="header">Challenge!</span> (up to 5 points, depending on solution quality)
+	 Implement the ability to dynamically select between the round-robin scheduler
+	 and the lottery scheduler.  Be sure that policies are correctly enforced
+	 when switching back and forth (e.g., nice values or "tickets" are not lost
+	 or mis-allocated when switching).
+</p></div>
+
+
+<div class="challenge">
+<p><span class="header">Challenge!</span> (up to 20 points, depending on solution quality)
+	 Implement the multi-level feedback queue scheduler, as
+	 described in <a href="http://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched-mlfq.pdf">Chapter 
+	 8</a> of the OS book.  Be sure to add enough (optional) debug prints and documentation
+	 to be sure that the algorithm is working correctly, and design test cases
+	 that demonstrate that, as nice values change, the number of quanta assigned
+	 changes appropriately.
+</p></div>
+
+
+<p>
+<b>This completes the lab.</b>
+Make sure you
+hand in your work with <kbd>make handin-lab4</kbd>.
+</p>
+
+<hr />
+<p class="lastupdated">Last updated: 2016-05-10 19:16:55 -0400
+ [<a href="http://validator.w3.org/check?uri=referer">validate xhtml</a>]</p>
+</body>
+</html>

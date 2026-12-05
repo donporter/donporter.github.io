@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html 
+ PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+ "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>COMP 411: Lab 5: More Recursion in C</title>
+<link rel="stylesheet" type="text/css" href="style.css" />
+<meta http-equiv="Content-Script-Type" content="text/javascript" />
+<script type="text/javascript" src="/util.js">
+</script>
+</head>
+<body>
+<h1>COMP 411: Lab 5: More Recursion in C</h1>
+<div id="topnavbar">
+<ul class="topnavlist">
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Schedule</a></li>
+<li><a href="policies.html">Syllabus</a></li>
+<!--<li><a href="tentativeschedule.html">Tentative schedule</a></li>-->
+<li><a href="labs.html">Labs</a></li>
+<li><a href="reference.html">Reference</a></li>
+<li><a href="announcements.html">Announcements</a></li>
+<li><a href="mailing.html">Mailing List</a></li>
+</ul>
+</div>
+
+<script type="text/javascript" src="labs.js"></script>
+
+<p>
+<b>
+Due Wednesday, February 14, 2018, 11:59 PM<br/>
+</b>
+</p>
+
+<hr size="2" width="100%" align="center">
+
+<h2>Exercise 1:  Solving a Maze in C</h2> 
+
+
+<p>This exercise involves solving a maze, i.e., finding a path from start to finish without going through walls.  This lab is an exercise in recursion as well as 2-D matrices whose maximum size is known.</p>
+
+<p>You will implement a simple recursive method for solving a maze, a java version of which is available <a href="lab5/maze.java" target=_blank>here</a> (adapted from <a href="https://en.wikipedia.org/wiki/Maze_solving_algorithm" target=_blank>here</a>, see under "Recursive algorithm").  We will modify/adapt it for a C implementation.  A starter file for your C program is available (<a href="lab5/ex1.c" target=_blank>ex1.c</a>).  Instead of calling the method <samp>generateMaze()</samp>, the C program reads in the maze from the standard input.  Our <samp>main()</samp> function reads in the maze, initializes the three matrices <samp>maze</samp>, <samp>wasHere</samp> and <samp>correctPath</samp>, then calls <samp>recursiveSolve()</samp>, and finally prints the maze with the path identified.</p>
+
+<p>Assume the width and height of the maze are provided at run time, but the size of the maze will not exceed 100x100, so storage for the 2-D maze is provided by a fixed-size 100x100 array.  At runtime, however, only part of the array is actually used, for a total of <tt>height</tt> * <tt>width</tt> entries.</p>
+
+
+<p>The maze itself will be read from standard input.  First its width and height will be present in the input (in that order), followed by the maze, one row at a time.  A '<samp>*</samp>' character represents a <em>wall</em>, and the space character '<samp> </samp>' represents open space through which one can move (i.e., a corridor).  One point in the maze will have an '<samp>S</samp>' to indicate "start", and one point will have an '<samp>F</samp>' to indicate "finish".</p>
+
+<p>Your task is to use the recursive algorithm to find the path, and indicate the path on the maze using the '.' character, and print the maze with the path on the standard output.</p>
+
+<p>For example, for the following 10-column X 5-row maze as the input:</p>
+
+<pre><b>
+    10
+    5
+    ****S  ***
+    *   ** ***
+    ***    **F
+    *** ***** 
+    ***       
+</b></pre>
+
+<p>The expected output is:</p>
+
+<pre><b>
+    ****S..***
+    *   **.***
+    ***....**F
+    ***.*****.
+    ***.......
+</b></pre>
+
+<p>You can assume that the maze is solvable, i.e., a path exists from start to finish.  Also, assume that if multiple paths exist, you only need to display the one path found by the algorithm implemented by java program linked to above (it stops after finding one path).</p>
+
+<p>Use the template provided (<a href="lab5/ex1.c" target=_blank>ex1.c</a>).  Complete the code, compile and run on inputs of your choice, and also make sure it runs correctly on the sample inputs provided.</p>
+
+<p>Here are some explanations and useful tips:</p>
+<ul>
+    <li style="margin-top:1em">Typically, a 2-D matrix is thought of as having the row as its first index, and column as the second one:  <samp>matrix[row][col]</samp>.  This is called <em>row-major order</em>, i.e., the information is stored one entire row at a time, and within each row, successive columns appear adjacent in memory.  Since the x-coordinate corresponds to columns, and the y-coordinate corresponds to rows, the correct way to access the elements of the maze is <samp>maze[y][x]</samp>.</li>
+    <li style="margin-top:1em">There is no built-in Boolean type in C.  There is Boolean emulation available if you include &lt;stdbool.h&gt;.  It basically defines the "bool" type (ultimately as an unsigned integer), and "true" as 1 and "false" as 0.  Or, as the template does, you could skip &lt;stdbool.h&gt;, and simply declare Boolean variables as "int", and use 1 for "true" and 0 for false.  Everything else works the same as for Booleans.</li>
+    <li style="margin-top:1em">You can read the width and height from the first two lines of the input using <samp>scanf("%d%d", ...)</samp>.  However, note that <samp>scanf()</samp> will leave the newline after second number in the input stream.  So, a subsequent call to any C input function to read the actual maze will read this newline character first.  You can either be sure to ignore this newline character, or use the <samp>scanf()</samp> call to explicitly <em>eat</em> the newline after reading the height, as done in the template.</li>
+    <li style="margin-top:1em">There are multiple ways for reading in the maze.
+        <ul>
+            <li style="margin-top:1em">Perhaps the easiest way is to read an entire row at a time using <samp>fgets(temp, width+2, stdin)</samp>.  The <samp>+2</samp> is needed to read the newline at the end of each row, plus one space for the string terminator; while these last two values will not be entered into the maze, they still need to be read and then discarded.  Accordingly, <samp>temp</samp> itself must have been declared to be of size 102 characters.  After reading an entire row, you can iterate through it column-by-column (by varying x), and assigning the values into the corresponding maze row.</li>
+            <li style="margin-top:1em">Alternatively, you can use <samp>getchar()</samp> to read in one character at a time.  Just remember that after the last maze character on a row, there will be a newline read, which should not be stored in the maze, but instead could be used as an indicator that it is time to move to the next row.  Thus, for each row, a total of <samp>width+1</samp> characters will be read, one at a time, by <samp>getchar()</samp>.  Also note that since we are reading characters, not a string, there will not be any null character read (because no null character is actually present in the input, it is something <samp>fgets</samp> adds to terminate a string).</li>
+            <li style="margin-top:1em">Finally, instead of <samp>getchar()</samp>, you can also use <samp>scanf("%c", ...)</samp> in a similar manner.  Remember again that you will have to explicitly read in the newline at the end of each row and discard it.  Also, note that if you use <samp>scanf("%c", &amp;maze[x][y])</samp>, you will receive a warning because each element of the maze is actually an integer, and it is being given a char value.  It is preferable to instead use:<br>
+
+            <pre><b>
+                char tempchar;
+                scanf("%c", &amp;tempchar);
+                maze[y][x]=tempchar;
+            </b></pre>
+            </li>
+        </ul>
+        The template provided uses the last of the above approaches, i.e. <samp>scanf("%c", ...);</samp>
+    </li>
+
+</ul>
+
+<hr size="2" width="100%" align="center">
+
+<h2>Exercise 2:  A child couldn't sleep...</h2>
+
+<p> In this exercise, you are to write a recursive implementation of a function <samp>bedtimestory()</samp> that takes a sequence of words and spins them into a story, as follows.
+
+If the input to the function <samp>bedtimestory()</samp> is this sequence of strings&mdash;"child", "frog", "bear", "weasel"&mdash;then it prints the following output:
+
+<pre>
+A child couldn't sleep, so her mother told a story about a little frog,
+  who couldn't sleep, so the frog's mother told a story about a little bear,
+    who couldn't sleep, so the bear's mother told a story about a little weasel,
+      ... who fell asleep.
+    ... and then the little bear fell asleep;
+  ... and then the little frog fell asleep;
+... and then the child fell asleep.    
+</pre>
+
+<p> Note carefully the subtle differences in the outputs for the different strings above, especially the first and the last strings:
+<ul>
+<li> The output line for the first string ("child" in this example) is different from the remaining strings.  The first line has "her mother" instead of "the child's mother".  The last line has "the child" instead of "the little child".  Also note the last line ends with a period instead of a semicolon.
+<li> The output for the last string ("weasel" in this example) is different from the remaining strings ("... who fell asleep.").
+<li> The indentation level is different for each line.  Each extra indent is exactly two spaces.
+</ul>
+
+<p> The number of strings that <samp>bedtimestory()</samp> will be called with will be determined at runtime, not to exceed 20.  You will write a <samp>main()</samp>  procedure that will read these strings from the input, put them into an array of strings (up to 20 strings in the array, each string no longer than 15 characters including NULL), and pass this array to <samp>bedtimestory()</samp>.  Use the following code template:
+
+<pre>
+
+void bedtimestory(char words[20][15], int current, int number) {
+  ...                   // Print something before
+  ...                   // Recursive call to bedtimestory()
+  ...                   // Print something after
+}
+
+main() {
+  char names[20][15];   // Up to 20 names, each up to 15 letters long (incl. NULL)
+  int num;
+
+  ...                   // Read the names from the input
+                        // until you read "END"
+
+  bedtimestory(names, 0, num);
+}
+</pre>
+
+<p> The <samp>main()</samp> procedure should read the strings from the input, each string on a line by itself.  The last line of the input will have the string "END" on it, indicating that there are no more strings to be read.  Use a loop with <samp>fgets()</samp> in <samp>main()</samp> to read the input, and store the strings in the array <samp>names</samp>, and keep track of the total number read.  Then call <samp>bedtimestory()</samp>.
+
+<p> For the above example, the input given to the program is:
+
+<pre>
+child
+frog
+bear
+weasel
+END
+</pre>
+
+<p> Your implementation of <samp>bedtimestory()</samp> must be recursive.  <i>A non-recursive implementation of the function will receive zero credit.</i>  Moreover, since this is an exercise in generating text, any mismatches, including white space errors, will be penalized.  Name the file with your C code <samp>ex2.c</samp>.  Test it using your own inputs, and also the sample inputs provided.
+
+<hr size="2" width="100%" align="center">
+
+
+<h2>Test Inputs, Due Date and Submission Procedure</h2>
+
+<p><i>Reminder:</i> Before beginning work, it is generally a good idea to run the following command so your terminal environment is set up properly:</p>
+
+<pre> % /home/porter/comp411/bin/comp411start</pre>
+
+<p>Sample inputs and corresponding outputs are provided under <samp>/home/porter/comp411/samples/lab5</samp>.  You should try running your program on the sample input files provided, and make sure the program's output is <strong>identical</strong> to that in the sample output files.
+
+
+
+<p>Your assignment (i.e., the files <samp>ex1.c</samp> and <samp>ex2.c</samp>) must be submitted electronically by <strong>11:59pm on Friday, February 14.</strong></p>
+
+<p><strong>How to submit:</strong> Navigate to the folder where these files are stored (<samp>~/comp411lab/lab5</samp>), and run the following command for running a self-checking script (which does not submit the files):</p>
+
+<pre> % cd ~/comp411lab/lab5
+ % /home/porter/comp411/bin/selfchecklab5</pre>
+
+<p>If the self-check did not report any errors, you can submit your work as follows:</p>
+<pre> % cd ~/comp411lab/lab5
+ % /home/porter/comp411/bin/submitlab5</pre>
+
+<p>When you invoke the submit script, it submits your files, and once again performs a quick check on your source files (including compiling, running and comparing the output of your program with the expected output, for all sample input/output files), and provides a quick summary of any errors.  Your work is submitted regardless of whether errors were found or not, but you are free to fix any errors and submit again before the due date.</p>
+
+
+<p>In case of any problems, please contact the instructor or the TAs.</p>
+
+
+<hr size="2" width="100%" align="center">
+
+<address> 29 September 2017, Montek Singh, montek@cs.unc.edu </address>
+<hr />
+<p class="lastupdated">Last updated: 2018-02-17 11:48:56 -0500
+ [<a href="http://validator.w3.org/check?uri=referer">validate xhtml</a>]</p>
+</body>
+</html>
