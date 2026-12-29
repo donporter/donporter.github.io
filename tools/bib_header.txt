@@ -1,0 +1,24 @@
+% Authoritative list of Donald E. Porter's publications.
+%
+% Edit this file, then run:  python3 tools/pubs.py
+% to regenerate research.html, the home-page selected list, the lab site
+% (oscarlab webpage-dev) and the CV entries in ~/grants/bibliography.bib.
+%
+% Pages list entries newest first by year and month; file order only breaks ties.
+% Keys follow <firstauthor><yy><venue>[suffix], e.g. jiao26fast.
+%
+% Extra fields (BibTeX styles ignore them):
+%   websection  main | poster | techreport | none   (section of research.html)
+%   weblinks    one "Label = URL" per line, in display order
+%   webvenue    HTML venue line for the web; generated from bib fields if absent
+%   webnote     extra HTML line(s) shown under the entry on the web
+%   award       e.g. "Best Paper Award"
+%   awardurl    optional link for the award
+%   selected    yes = also list on the home page
+%   cv          refereed | other   (omit = not on the CV)
+%   cvbrief     yes = also in the two-page CV
+%   labfile     name of content/publications/<labfile>.md on the lab site
+%               (omit = not on the lab site)
+%   labpdf      PDF name in the lab's static/papers/ when it differs from ours
+%   project     lab-site project name
+%   date        YYYY-MM-DD, used to order the lab site
