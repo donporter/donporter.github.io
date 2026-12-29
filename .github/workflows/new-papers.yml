@@ -1,0 +1,45 @@
+# Weekly: look for works on OpenAlex (by ORCID iD) that publications.bib
+# lacks, add draft entries, regenerate the pages, and open a draft pull
+# request to review.  Needs Settings > Actions > General > "Allow GitHub
+# Actions to create and approve pull requests".
+name: New papers
+
+on:
+  schedule:
+    - cron: '17 12 * * 1'   # Mondays, 12:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency: new-papers
+
+jobs:
+  new-papers:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # Leave an open pull request alone: it may have your edits in it.
+      - name: Skip if a new-papers pull request is open
+        id: open
+        run: echo "count=$(gh pr list --head new-papers --state open --json number --jq length)" >> "$GITHUB_OUTPUT"
+
+      - name: Add draft entries
+        if: steps.open.outputs.count == '0'
+        run: python3 -I tools/newpapers.py update --summary "$RUNNER_TEMP/body.md"
+
+      - name: Open a draft pull request
+        if: steps.open.outputs.count == '0'
+        run: |
+          if git diff --quiet; then echo "Nothing new."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c new-papers
+          git commit -qam "Add draft entries for new papers"
+          git push -f origin new-papers
+          gh pr create --draft --base main --head new-papers \
+            --title "New papers to review" --body-file "$RUNNER_TEMP/body.md"
