@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Generate publication lists from publications.bib (the authoritative list).
 
-    python3 tools/pubs.py            regenerate research.html and index.html
+    python3 tools/pubs.py            regenerate research.html, index.html and,
+                                     if ~/github/webpage-dev exists (or
+                                     $PUBS_LAB_DIR), the lab publication files
     python3 tools/pubs.py --check    exit 1 if the pages are out of date
 
 Only the text between the "BEGIN/END generated" markers in each page is
@@ -12,7 +14,9 @@ import html
 import json
 import os
 import re
+import shutil
 import sys
+import tomllib
 import unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -380,6 +384,109 @@ def render_selected(entries, people, macros):
     return '<table class="selected-pubs">\n<tbody>\n' + '\n'.join(rows) + '\n</tbody>\n</table>'
 
 
+# ------------------------------------------------------------------ lab site
+LAB_DIR = os.path.expanduser(os.environ.get('PUBS_LAB_DIR', '~/github/webpage-dev'))
+
+
+def lab_people_names(lab_dir):
+    """Names as the lab site spells them; its theme links authors by exact name."""
+    names = set()
+    path = os.path.join(lab_dir, 'data', 'people.json')
+    if os.path.exists(path):
+        names.update(p['name'] for p in json.load(open(path, encoding='utf-8')) if p.get('name'))
+    pdir = os.path.join(lab_dir, 'content', 'people')
+    for f in sorted(os.listdir(pdir)) if os.path.isdir(pdir) else []:
+        parts = open(os.path.join(pdir, f), encoding='utf-8').read().split('+++')
+        if len(parts) < 3:
+            continue
+        try:  # real TOML parsing: handles \u escapes and single-quoted strings
+            name = tomllib.loads(parts[1]).get('name')
+        except tomllib.TOMLDecodeError:
+            print(f'warning: cannot parse front matter of {f}', file=sys.stderr)
+            continue
+        if name:
+            names.add(name)
+    return names
+
+
+def lab_spelling(lab_names):
+    exact = {name_key(n): n for n in lab_names}
+    by_initial = {}
+    for k, n in exact.items():
+        w = k.split()
+        by_initial.setdefault((w[0][0], w[-1]), set()).add(n)
+
+    def canon(name):
+        """The lab's spelling (so its theme links the name), unless that would
+        shorten the name, e.g. never "Syed Masum Billah" -> "Syed Billah"."""
+        k = name_key(name)
+        if k in exact:  # same name up to initials/punctuation: "Michael A. Bender"
+            return exact[k]
+        w = k.split()
+        cands = by_initial.get((w[0][0], w[-1]), set()) if w else set()
+        if len(cands) == 1:  # spelling variant: "Alex"/"Alexander"
+            lab = next(iter(cands))
+            if len(lab.split()) >= len(name.split()):
+                return lab
+        return name
+    return canon
+
+
+def toml_str(s):
+    return json.dumps(s, ensure_ascii=False)  # JSON string escapes are valid TOML
+
+
+def lab_file(e, macros, canon):
+    title = latex_text(e['title'])
+    venue = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<.*?>', '', venue_html(e, macros), flags=re.S))).strip()
+    if e.get('award'):
+        venue += f' {e["award"]}.'
+    hrefs = re.findall(r'href="([^"]+)"', e.get('webvenue', ''))
+    conf = e.get('conflink') or (html.unescape(hrefs[0]) if hrefs else '')
+    pdf = pdf_link(e) or ''
+    # publisher link: ACM, else IEEE, else the DOI from the bib entry
+    links = dict(weblinks(e))
+    doi = f'https://doi.org/{e["doi"]}' if e.get('doi') else e.get('url', '')
+    acm = links.get('ACM') or links.get('IEEE') or doi
+    # the lab theme runs titles through Markdown: keep * literal, keep B<sup>ε</sup>
+    title = title_html(title).replace('&amp;', '&').replace('*', '\\*')
+    date = e.get('date') or f'{e["year"]}-{max(pub_month(e), 1):02d}-01'
+    authors = ', '.join(toml_str(canon(n)) for n in split_names(e['author']))
+    return '\n'.join([
+        '+++',
+        'class = "publications"',
+        'draft = false',
+        f'title = {toml_str(title)}',
+        f'authors = [{authors}]',
+        f'rest_of_bib = {toml_str(venue)}',
+        f'date = {date}',
+        f'conf_link = {toml_str(conf)}',
+        f'file = {toml_str(e.get("labpdf") or (os.path.basename(pdf) if pdf.startswith("pubs/") else ""))}',
+        f'auth_link = {toml_str(acm)}',
+        f'project = {toml_str(e.get("project", ""))}',
+        '+++', ''])
+
+
+def lab_outputs(entries, macros, lab_dir=LAB_DIR):
+    """{path: content} for each paper with a labfile, plus PDF copy/warn lists."""
+    canon = lab_spelling(lab_people_names(lab_dir))
+    files, copies, warnings = {}, [], []
+    for e in entries:
+        if not e.get('labfile'):
+            continue
+        path = os.path.join(lab_dir, 'content', 'publications', e['labfile'] + '.md')
+        files[path] = lab_file(e, macros, canon)
+        site_pdf = pdf_link(e) or ''
+        if site_pdf.startswith('pubs/') and os.path.exists(os.path.join(ROOT, site_pdf)):
+            src = os.path.join(ROOT, site_pdf)
+            dst = os.path.join(lab_dir, 'static', 'papers', e.get('labpdf') or os.path.basename(site_pdf))
+            if not os.path.exists(dst):
+                copies.append((src, dst))
+            elif open(src, 'rb').read() != open(dst, 'rb').read():
+                warnings.append(f'{e["key"]}: lab PDF {os.path.relpath(dst, lab_dir)} differs from {site_pdf}')
+    return files, copies, warnings
+
+
 # ------------------------------------------------------------------ driver
 def replace_between_markers(path, name, content):
     begin = f'<!-- BEGIN generated {name}: edit publications.bib and run tools/pubs.py -->'
@@ -419,8 +526,28 @@ def main(argv):
                 print('updated', os.path.relpath(path, ROOT))
     for m in check_local_files(entries):
         print('warning: missing local file', m, file=sys.stderr)
+
+    # Lab site (oscarlab webpage-dev): only if a checkout is present.
+    if os.path.isdir(os.path.join(LAB_DIR, 'content', 'publications')):
+        files, copies, warnings = lab_outputs(entries, macros)
+        changed = [p for p, c in files.items()
+                   if not os.path.exists(p) or open(p, encoding='utf-8').read() != c]
+        if changed or copies:
+            stale = True
+            if '--check' not in argv:
+                for p in changed:
+                    open(p, 'w', encoding='utf-8').write(files[p])
+                for src, dst in copies:
+                    shutil.copyfile(src, dst)
+                print(f'lab site: {len(changed)} publication file(s) and {len(copies)} PDF(s) '
+                      f'updated in {LAB_DIR}; commit there and open a pull request')
+        for w in warnings:
+            print('warning:', w, file=sys.stderr)
+    else:
+        print(f'note: no lab checkout at {LAB_DIR}; skipped the lab site', file=sys.stderr)
+
     if '--check' in argv and stale:
-        sys.exit('pages are out of date: run tools/pubs.py')
+        sys.exit('outputs are out of date: run tools/pubs.py')
 
 
 if __name__ == '__main__':
