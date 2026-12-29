@@ -4,7 +4,7 @@
 % to regenerate research.html, the home-page selected list, the lab site
 % (oscarlab webpage-dev) and the CV entries in ~/grants/bibliography.bib.
 %
-% Entry order in this file is display order (newest first).
+% Pages list entries newest first by year and month; file order only breaks ties.
 % Keys follow <firstauthor><yy><venue>[suffix], e.g. jiao26fast.
 %
 % Extra fields (BibTeX styles ignore them):

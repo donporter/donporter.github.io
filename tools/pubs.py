@@ -180,6 +180,27 @@ def month_name(e):
     return m
 
 
+def pub_month(e):
+    """Month number for ordering: bib month, else the venue line, else date; 0 if unknown."""
+    m = e.get('month', '')
+    if m.lower()[:3] in MONTH_MACROS:
+        return MONTHS.index(MONTH_MACROS[m.lower()[:3]]) + 1
+    if m.isdigit():
+        return int(m)
+    found = re.findall(r'\b(' + '|'.join(MONTHS) + r')\b', re.sub(r'<.*?>', '', e.get('webvenue', '')))
+    if found:
+        return MONTHS.index(found[-1]) + 1
+    if e.get('date'):
+        return int(e['date'][5:7])
+    return 0
+
+
+def sort_newest_first(entries):
+    """By year and month, newest first; ties keep their order in the file."""
+    year = lambda e: int((re.findall(r'\d{4}', e.get('year', '')) or [0])[0])
+    return sorted(entries, key=lambda e: (year(e), pub_month(e)), reverse=True)
+
+
 def place(e):
     if e.get('location'):
         return e['location']
@@ -346,7 +367,7 @@ def check_local_files(entries):
 
 
 def main(argv):
-    entries = parse_bib()
+    entries = sort_newest_first(parse_bib())
     people, macros = People(), venue_macros()
     outputs = {
         os.path.join(ROOT, 'research.html'): ('publications', render_research(entries, people, macros)),
