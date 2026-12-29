@@ -16,6 +16,7 @@ import os
 import re
 import shutil
 import sys
+import tomllib
 import unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -395,9 +396,16 @@ def lab_people_names(lab_dir):
         names.update(p['name'] for p in json.load(open(path, encoding='utf-8')) if p.get('name'))
     pdir = os.path.join(lab_dir, 'content', 'people')
     for f in sorted(os.listdir(pdir)) if os.path.isdir(pdir) else []:
-        m = re.search(r'^name\s*=\s*"([^"]+)"', open(os.path.join(pdir, f), encoding='utf-8').read(), re.M)
-        if m:
-            names.add(m.group(1))
+        parts = open(os.path.join(pdir, f), encoding='utf-8').read().split('+++')
+        if len(parts) < 3:
+            continue
+        try:  # real TOML parsing: handles \u escapes and single-quoted strings
+            name = tomllib.loads(parts[1]).get('name')
+        except tomllib.TOMLDecodeError:
+            print(f'warning: cannot parse front matter of {f}', file=sys.stderr)
+            continue
+        if name:
+            names.add(name)
     return names
 
 
@@ -409,12 +417,18 @@ def lab_spelling(lab_names):
         by_initial.setdefault((w[0][0], w[-1]), set()).add(n)
 
     def canon(name):
+        """The lab's spelling (so its theme links the name), unless that would
+        shorten the name, e.g. never "Syed Masum Billah" -> "Syed Billah"."""
         k = name_key(name)
-        if k in exact:
+        if k in exact:  # same name up to initials/punctuation: "Michael A. Bender"
             return exact[k]
         w = k.split()
         cands = by_initial.get((w[0][0], w[-1]), set()) if w else set()
-        return next(iter(cands)) if len(cands) == 1 else name
+        if len(cands) == 1:  # spelling variant: "Alex"/"Alexander"
+            lab = next(iter(cands))
+            if len(lab.split()) >= len(name.split()):
+                return lab
+        return name
     return canon
 
 
@@ -428,8 +442,14 @@ def lab_file(e, macros, canon):
     if e.get('award'):
         venue += f' {e["award"]}.'
     hrefs = re.findall(r'href="([^"]+)"', e.get('webvenue', ''))
+    conf = e.get('conflink') or (html.unescape(hrefs[0]) if hrefs else '')
     pdf = pdf_link(e) or ''
-    acm = next((u for l, u in weblinks(e) if l == 'ACM'), '')
+    # publisher link: ACM, else IEEE, else the DOI from the bib entry
+    links = dict(weblinks(e))
+    doi = f'https://doi.org/{e["doi"]}' if e.get('doi') else e.get('url', '')
+    acm = links.get('ACM') or links.get('IEEE') or doi
+    # the lab theme runs titles through Markdown: keep * literal, keep B<sup>ε</sup>
+    title = title_html(title).replace('&amp;', '&').replace('*', '\\*')
     date = e.get('date') or f'{e["year"]}-{max(pub_month(e), 1):02d}-01'
     authors = ', '.join(toml_str(canon(n)) for n in split_names(e['author']))
     return '\n'.join([
@@ -440,7 +460,7 @@ def lab_file(e, macros, canon):
         f'authors = [{authors}]',
         f'rest_of_bib = {toml_str(venue)}',
         f'date = {date}',
-        f'conf_link = {toml_str(html.unescape(hrefs[0]) if hrefs else "")}',
+        f'conf_link = {toml_str(conf)}',
         f'file = {toml_str(e.get("labpdf") or (os.path.basename(pdf) if pdf.startswith("pubs/") else ""))}',
         f'auth_link = {toml_str(acm)}',
         f'project = {toml_str(e.get("project", ""))}',

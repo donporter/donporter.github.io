@@ -23,5 +23,6 @@
 %   labfile     name of content/publications/<labfile>.md on the lab site
 %               (omit = not on the lab site)
 %   labpdf      PDF name in the lab's static/papers/ when it differs from ours
+%   conflink    lab-site conference link, if not the first link in webvenue
 %   project     lab-site project name
 %   date        YYYY-MM-DD, used to order the lab site
