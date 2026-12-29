@@ -7,6 +7,9 @@
 % Pages list entries newest first by year and month; file order only breaks ties.
 % Keys follow <firstauthor><yy><venue>[suffix], e.g. jiao26fast.
 %
+% CV-only notes (acceptance rates, citation counts) are kept privately in
+% ~/grants/pub-notes.bib and merged in when the CV bibliography is generated.
+%
 % Extra fields (BibTeX styles ignore them):
 %   websection  main | poster | techreport | none   (section of research.html)
 %   weblinks    one "Label = URL" per line, in display order
