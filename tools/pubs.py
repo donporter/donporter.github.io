@@ -47,16 +47,34 @@ def _braced(s, p):
         q += 1
 
 
+# An entry's start: BibTeX allows indentation and either @type{key, or @type(key,
+ENTRY_START = re.compile(r'^[ \t]*@(\w+)\s*([{(])\s*([^,\s]+)\s*,', re.M)
+
+
+def _entry_body(s, p):
+    """s[p] is an entry's opening { or (: return its contents."""
+    if s[p] == '{':
+        return _braced(s, p)[0]
+    # ( ... ): the first ) outside braces and "quoted" values closes it
+    depth, quoted, q = 0, False, p + 1
+    while depth or quoted or s[q] != ')':
+        if s[q] == '"' and not depth:
+            quoted = not quoted
+        depth += {'{': 1, '}': -1}.get(s[q], 0)
+        q += 1
+    return s[p + 1:q]
+
+
 def parse_bib(path=BIB):
     """Entries in file order: dicts with 'type', 'key' and lower-case fields."""
     src = open(path, encoding='utf-8').read()
     entries = []
-    for m in re.finditer(r'^@(\w+)\s*\{\s*([^,\s]+)\s*,', src, re.M):
+    for m in ENTRY_START.finditer(src):
         typ = m.group(1).lower()
         if typ in ('comment', 'string', 'preamble'):
             continue
-        body, _ = _braced(src, src.index('{', m.start()))
-        e = {'type': typ, 'key': m.group(2)}
+        body = _entry_body(src, m.start(2))
+        e = {'type': typ, 'key': m.group(3)}
         p = len(body[:body.index(',')]) + 1
         while True:
             fm = re.compile(r'\s*(\w+)\s*=\s*').match(body, p)
@@ -550,7 +568,7 @@ def cv_outputs(entries):
     end = new.index('% END generated publications')
     outside = new[:begin] + new[end:]
     dup = sorted({e['key'] for e in entries} &
-                 set(re.findall(r'^@\w+\s*\{\s*([^,\s]+)\s*,', outside, re.M)))
+                 {m.group(3) for m in ENTRY_START.finditer(outside)})
     if dup:
         sys.exit(f'{CV_BIB}: also defined outside the generated block: {", ".join(dup)}')
     lists = render_cv_lists(entries)
