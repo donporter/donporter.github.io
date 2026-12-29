@@ -303,5 +303,33 @@ def main(out_bib, out_report):
     print('entries:', len(entries), 'selected on index:', len(selected))
 
 
+def seed_coauthors(out_json):
+    """name -> homepage, from links on our pages, then the lab's people data."""
+    people = {}
+    for entry in parse_research():  # only links in author lines
+        for name, url in entry['people']:
+            people.setdefault(name, url)
+    lab = json.load(open(LAB + 'data/people.json'))
+    for p in lab:
+        if p.get('website'):
+            people.setdefault(p['name'], p['website'])
+    for f in glob.glob(LAB + 'content/people/*.md'):
+        fm = open(f).read().split('+++')
+        if len(fm) < 3:
+            continue
+        try:
+            d = tomllib.loads(fm[1])
+        except tomllib.TOMLDecodeError:
+            continue
+        if d.get('name') and d.get('website'):
+            people.setdefault(d['name'], d['website'])
+    people.pop('Donald E. Porter', None)
+    json.dump(dict(sorted(people.items())), open(out_json, 'w'), indent=1, ensure_ascii=False)
+    print(len(people), 'coauthor links ->', out_json)
+
+
 if __name__ == '__main__':
-    main(*sys.argv[1:3])
+    if sys.argv[1] == '--coauthors':
+        seed_coauthors(sys.argv[2])
+    else:
+        main(*sys.argv[1:3])
