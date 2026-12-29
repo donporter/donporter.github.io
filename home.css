@@ -47,5 +47,10 @@ table.selected-pubs td.paper { width: 40em; padding-top: 0.8em; }
 table.selected-pubs td.authors { padding-left: 1.5em; padding-top: 0.15em; }
 table.selected-pubs td.link,
 table.selected-pubs td.venue,
-table.selected-pubs td.extra { padding: 0.8em 0 0 1.2em; white-space: nowrap; }
-table.selected-pubs .name { white-space: nowrap; }
+table.selected-pubs td.extra { padding: 0.8em 0 0 1.2em; }
+/* keep venues, awards and names on one line only where there is room */
+@media (min-width: 50em) {
+  table.selected-pubs td.venue,
+  table.selected-pubs td.extra,
+  table.selected-pubs .name { white-space: nowrap; }
+}

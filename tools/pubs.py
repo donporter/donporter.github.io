@@ -56,7 +56,11 @@ def parse_bib(path=BIB):
             if body[p] == '{':
                 val, p = _braced(body, p)
             elif body[p] == '"':
-                q = body.index('"', p + 1)
+                # the closing quote is the first one outside braces: J{\"o}rg
+                depth, q = 0, p + 1
+                while depth or body[q] != '"':
+                    depth += {'{': 1, '}': -1}.get(body[q], 0)
+                    q += 1
                 val, p = body[p + 1:q], q + 1
             else:
                 bare = re.compile(r'[^,\s}]+').match(body, p)
@@ -286,6 +290,23 @@ SECTIONS = [('main', None),
             ('techreport', 'Technical Reports and other non-reviewed publications')]
 
 
+def link_label(e, label, title, macros):
+    """Accessible name that tells same-titled papers apart, e.g.
+    "PDF: Operating System Transactions (SOSP '09)"."""
+    if e['type'] == 'phdthesis':
+        where = f'Ph.D. dissertation, {e.get("year", "")}'
+    else:
+        where = short_venue(e, macros) or e.get('year', '')
+    return html.escape(f'{label}: {title} ({where})')
+
+
+def award_html(e):
+    award = esc(e['award'])
+    if e.get('awardurl'):
+        award = f'<a href="{html.escape(e["awardurl"])}">{award}</a>'
+    return award
+
+
 def research_entry(e, people, macros):
     title = latex_text(e['title'])
     lines = [f'<b>{title_html(title)}</b><br/>',
@@ -293,11 +314,11 @@ def research_entry(e, people, macros):
     links = weblinks(e)
     if links:
         lines.append('(' + ',\n'.join(
-            f'<a href="{html.escape(u)}" aria-label="{esc(l)}: {html.escape(title)}">{esc(l)}</a>'
+            f'<a href="{html.escape(u)}" aria-label="{link_label(e, l, title, macros)}">{esc(l)}</a>'
             for l, u in links) + ')<br/>')
     lines.append(venue_html(e, macros))
     if e.get('award'):
-        lines.append(f'<br/><b>{esc(e["award"])}</b>')
+        lines.append(f'<br/><b>{award_html(e)}</b>')
     if e.get('webnote'):
         lines.append('<br/>' + e['webnote'])
     return '<li>\n' + '\n'.join(lines) + '\n</li>'
@@ -341,13 +362,14 @@ def selected_row(e, people, macros):
     pdf = pdf_link(e)
     cells = [f'<td class="paper"><b>{title_html(title)}</b></td>']
     cells.append('<td rowspan=2 class="link">' +
-                 (f'[<a href="{html.escape(pdf)}" aria-label="PDF: {html.escape(title)}">PDF</a>]'
+                 (f'[<a href="{html.escape(pdf)}" aria-label="{link_label(e, "PDF", title, macros)}">PDF</a>]'
                   if pdf else '') + '</td>')
     cells.append(f'<td rowspan=2 class="venue">{esc(short_venue(e, macros))}</td>')
-    extras = [f'[{esc(e["award"])}]'] if e.get('award') else []
+    extras = [f'[{award_html(e)}]'] if e.get('award') else []
     for label, url in weblinks(e):  # extras such as Video; publisher pages stay on research.html
         if url != pdf and label not in PUBLISHER_LABELS:
-            extras.append(f'[<a href="{html.escape(url)}">{esc(label)}</a>]')
+            extras.append(f'[<a href="{html.escape(url)}" aria-label="{link_label(e, label, title, macros)}">'
+                          f'{esc(label)}</a>]')
     cells.append('<td rowspan=2 class="extra">' + '<br/>'.join(extras) + '</td>')
     return ('<tr class="title">\n' + '\n'.join(cells) + '\n</tr>\n'
             f'<tr class="authors">\n<td class="authors">\n{authors}\n</td>\n</tr>')
@@ -363,9 +385,11 @@ def replace_between_markers(path, name, content):
     begin = f'<!-- BEGIN generated {name}: edit publications.bib and run tools/pubs.py -->'
     end = f'<!-- END generated {name} -->'
     src = open(path, encoding='utf-8').read()
+    if src.count(begin) != 1 or src.count(end) != 1:
+        sys.exit(f'{path}: need exactly one BEGIN and one END "{name}" marker')
     i, j = src.find(begin), src.find(end)
-    if i < 0 or j < 0:
-        sys.exit(f'{path}: missing {name} markers')
+    if j < i:
+        sys.exit(f'{path}: the END "{name}" marker comes before BEGIN')
     return src, src[:i + len(begin)] + '\n' + content + '\n' + src[j:]
 
 

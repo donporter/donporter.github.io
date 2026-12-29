@@ -13,6 +13,7 @@
 %   webvenue    HTML venue line for the web; generated from bib fields if absent
 %   webnote     extra HTML line(s) shown under the entry on the web
 %   award       e.g. "Best Paper Award"
+%   awardurl    optional link for the award
 %   selected    yes = also list on the home page
 %   cv          refereed | other   (omit = not on the CV)
 %   cvbrief     yes = also in the two-page CV
