@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate publication lists from publications.bib (the master list).
+"""Generate publication lists from publications.bib (the authoritative list).
 
     python3 tools/pubs.py            regenerate research.html and index.html
     python3 tools/pubs.py --check    exit 1 if the pages are out of date
