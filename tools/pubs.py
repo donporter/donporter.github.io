@@ -155,9 +155,23 @@ class People:
     def __init__(self, path=COAUTHORS):
         raw = json.load(open(path, encoding='utf-8')) if os.path.exists(path) else {}
         self.urls = {name_key(k): v for k, v in raw.items()}
+        # fallback for spelling variants (Alex/Alexander): first initial + last name,
+        # used only when exactly one known person matches
+        by_initial = {}
+        for k, v in self.urls.items():
+            w = k.split()
+            by_initial.setdefault((w[0][0], w[-1]), set()).add(v)
+        self.by_initial = {k: v.pop() for k, v in by_initial.items() if len(v) == 1}
+
+    def lookup(self, name):
+        key = name_key(name)
+        if key in self.urls:
+            return self.urls[key]
+        w = key.split()
+        return self.by_initial.get((w[0][0], w[-1])) if w else None
 
     def link(self, name):
-        url = None if name == ME else self.urls.get(name_key(name))
+        url = None if name == ME else self.lookup(name)
         return f'<a href="{html.escape(url)}">{esc(name)}</a>' if url else esc(name)
 
 
@@ -314,36 +328,34 @@ PUBLISHER_LABELS = {'ACM', 'IEEE', 'USENIX', 'USENIX Site', 'HTML', 'Local PDF'}
 
 
 def selected_row(e, people, macros):
+    """Two rows: title (plus link/venue/award cells spanning both), then authors.
+    Layout lives in home.css (table.selected-pubs)."""
     names = split_names(e['author'])
     title = latex_text(e['title'])
     if e['type'] == 'phdthesis':
-        author_rows = [f'{people.link(names[0])}, {venue_html(e, macros)}']
-    else:
-        chunks = [names[i:i + 5] for i in range(0, len(names), 5)]
-        author_rows = [',\n'.join(people.link(n) for n in c) for c in chunks]
-    span = 1 + len(author_rows)
+        authors = f'{people.link(names[0])}, {venue_html(e, macros)}'
+    else:  # keep each name on one line
+        authors = author_list(names, people).replace('<a ', '<a class="name" ')
+        authors = re.sub(r'(^|,\n|and )(?!<a )([^,<\n][^,\n]*?)(?=,\n|$)',
+                         lambda m: m.group(1) + f'<span class="name">{m.group(2)}</span>', authors)
     pdf = pdf_link(e)
-    cells = [f'<td><b>{title_html(title)}</b></td>']
-    cells.append(f'<td rowspan={span} style="padding-left:5px;">' +
+    cells = [f'<td class="paper"><b>{title_html(title)}</b></td>']
+    cells.append('<td rowspan=2 class="link">' +
                  (f'[<a href="{html.escape(pdf)}" aria-label="PDF: {html.escape(title)}">PDF</a>]'
                   if pdf else '') + '</td>')
-    if e['type'] != 'phdthesis':
-        cells.append(f'<td rowspan={span} style="width:100px">{esc(short_venue(e, macros))}</td>')
-    if e.get('award'):
-        cells.append(f'<td rowspan={span}>[{esc(e["award"])}]</td>')
+    cells.append(f'<td rowspan=2 class="venue">{esc(short_venue(e, macros))}</td>')
+    extras = [f'[{esc(e["award"])}]'] if e.get('award') else []
     for label, url in weblinks(e):  # extras such as Video; publisher pages stay on research.html
         if url != pdf and label not in PUBLISHER_LABELS:
-            cells.append(f'<td rowspan={span}>[<a href="{html.escape(url)}">{esc(label)}</a>]</td>')
-    rows = ['<tr>\n' + '\n'.join(cells) + '\n</tr>']
-    for i, r in enumerate(author_rows):
-        cls = ' class="spaceUnder"' if i == len(author_rows) - 1 else ''
-        rows.append(f'<tr{cls}>\n<td>\n{r}\n</td>\n</tr>')
-    return '\n'.join(rows)
+            extras.append(f'[<a href="{html.escape(url)}">{esc(label)}</a>]')
+    cells.append('<td rowspan=2 class="extra">' + '<br/>'.join(extras) + '</td>')
+    return ('<tr class="title">\n' + '\n'.join(cells) + '\n</tr>\n'
+            f'<tr class="authors">\n<td class="authors">\n{authors}\n</td>\n</tr>')
 
 
 def render_selected(entries, people, macros):
     rows = [selected_row(e, people, macros) for e in entries if e.get('selected') == 'yes']
-    return '<table border=0>\n<tbody>\n' + '\n'.join(rows) + '\n</tbody>\n</table>'
+    return '<table class="selected-pubs">\n<tbody>\n' + '\n'.join(rows) + '\n</tbody>\n</table>'
 
 
 # ------------------------------------------------------------------ driver
