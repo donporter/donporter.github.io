@@ -28,7 +28,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BIB = os.path.join(ROOT, 'publications.bib')
 COAUTHORS = os.path.join(ROOT, 'coauthors.json')
 GRANTS_DIR = os.path.expanduser(os.environ.get('PUBS_GRANTS_DIR', '~/grants'))
-CONFERENCES = os.path.join(GRANTS_DIR, 'conferences.tex')  # venue macros
+# Venue macros.  The authoritative copy is ~/grants/conferences.tex (the CV and
+# grants use it); tools/venues.tex is a public copy, so the pages can be checked
+# without ~/grants (e.g. on GitHub), and is refreshed whenever ~/grants is here.
+GRANTS_CONFERENCES = os.path.join(GRANTS_DIR, 'conferences.tex')
+VENUES_COPY = os.path.join(ROOT, 'tools', 'venues.tex')
+CONFERENCES = GRANTS_CONFERENCES if os.path.exists(GRANTS_CONFERENCES) else VENUES_COPY
 ME = 'Donald E. Porter'
 
 MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
@@ -315,6 +320,7 @@ def pdf_link(e):
 # ------------------------------------------------------------------ research.html
 SECTIONS = [('main', None),
             ('poster', 'Posters'),
+            ('demo', 'Demos'),
             ('techreport', 'Technical Reports and other non-reviewed publications')]
 
 
@@ -641,6 +647,13 @@ def main(argv):
         print(f'note: no lab checkout at {LAB_DIR}; skipped the lab site', file=sys.stderr)
 
     # CV (~/grants): only if present.
+    if os.path.exists(GRANTS_CONFERENCES):
+        src = open(GRANTS_CONFERENCES, encoding='utf-8').read()
+        if not os.path.exists(VENUES_COPY) or open(VENUES_COPY, encoding='utf-8').read() != src:
+            stale = True
+            if '--check' not in argv:
+                open(VENUES_COPY, 'w', encoding='utf-8').write(src)
+                print('updated', os.path.relpath(VENUES_COPY, ROOT))
     if os.path.exists(CV_BIB):
         for path, (old, new) in cv_outputs(entries).items():
             if old != new:

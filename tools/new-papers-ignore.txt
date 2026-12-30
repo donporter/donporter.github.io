@@ -1,0 +1,10 @@
+# Works OpenAlex lists under the ORCID iD that are not publications to add to
+# publications.bib.  One DOI or OpenAlex id (W...) per line; # starts a comment.
+# OpenAlex types paratext/other/erratum/retraction are skipped automatically.
+
+10.1109/mc.1986.1663329     # 1986 IEEE Computer item: misattributed
+W1494594762                 # 1998 CCNA study guide: a different author
+W2740712509                 # 1999 CCNP exam notes: a different author
+10.1145/1323293.1294271     # TxLinux in Operating Systems Review: same paper as rossbach07sosp
+10.1145/3313898             # TOS 2019: introduction to the SYSTOR '18 special issue
+10.1145/3564770             # TOS 2022: introduction to the FAST '22 special section
