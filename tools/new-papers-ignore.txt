@@ -6,3 +6,5 @@
 W1494594762                 # 1998 CCNA study guide: a different author
 W2740712509                 # 1999 CCNP exam notes: a different author
 10.1145/1323293.1294271     # TxLinux in Operating Systems Review: same paper as rossbach07sosp
+10.1145/3313898             # TOS 2019: introduction to the SYSTOR '18 special issue
+10.1145/3564770             # TOS 2022: introduction to the FAST '22 special section

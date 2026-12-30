@@ -320,6 +320,7 @@ def pdf_link(e):
 # ------------------------------------------------------------------ research.html
 SECTIONS = [('main', None),
             ('poster', 'Posters'),
+            ('demo', 'Demos'),
             ('techreport', 'Technical Reports and other non-reviewed publications')]
 
 
