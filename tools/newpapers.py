@@ -57,14 +57,20 @@ def norm_title(t):
 
 # ------------------------------------------------------------------ OpenAlex
 def openalex_works(orcid=ORCID):
-    works, cursor = [], '*'
+    """All works for the ORCID iD.  One page (200) covers it; OpenAlex wants an
+    API key ($OPENALEX_API_KEY) to follow its cursor past the first page."""
+    works, cursor, per_page = [], '*', 200
+    key = os.environ.get('OPENALEX_API_KEY')
     while cursor:
-        q = urllib.parse.urlencode({
-            'filter': f'author.orcid:{orcid}', 'per-page': 200, 'cursor': cursor,
-            'select': 'id,doi,title,publication_year,type,primary_location'})
-        page = fetch_json(f'https://api.openalex.org/works?{q}')
+        q = {'filter': f'author.orcid:{orcid}', 'per-page': per_page, 'cursor': cursor,
+             'select': 'id,doi,title,publication_year,type,primary_location'}
+        if key:
+            q['api_key'] = key
+        page = fetch_json(f'https://api.openalex.org/works?{urllib.parse.urlencode(q)}')
         works += page['results']
-        cursor = page['meta'].get('next_cursor') if page['results'] else None
+        cursor = page['meta'].get('next_cursor') if len(page['results']) == per_page else None
+        if cursor and not key:
+            sys.exit('more than one page of works on OpenAlex: set OPENALEX_API_KEY')
     return works
 
 
@@ -132,7 +138,7 @@ def to_latex(s):
             out.append(f'{{\\{UNSYMBOL[unicodedata.normalize("NFC", ch)]}}}')
         else:
             out.append({'–': '--', '—': '---', '’': "'", '‘': '`', '“': '``', '”': "''",
-                        '&': '\\&', '%': '\\%'}.get(ch, ch))
+                        '&': '\\&', '%': '\\%', '#': '\\#', '_': '\\_', '$': '\\$'}.get(ch, ch))
     return ''.join(out)
 
 
@@ -206,7 +212,8 @@ def bib_from_doi(doi, macros, taken):
     container = container[0] if isinstance(container, list) else container
     kind = csl.get('type')
     macro = venue_macro(csl, macros)
-    poster = bool(re.search(r'\b(poster|demo)\b', title, re.I))
+    demo = bool(re.search(r'\bdemo\b', title, re.I))
+    poster = demo or bool(re.search(r'\bposter\b', title, re.I))
     editorial = bool(re.match(r'(introduction to|editorial|preface|foreword)\b', title, re.I))
     if kind in ('proceedings-article', 'paper-conference'):
         typ, fields = 'inproceedings', [('booktitle', f'\\{macro}{{}}' if macro else to_latex(container))]
@@ -224,7 +231,7 @@ def bib_from_doi(doi, macros, taken):
     if month:
         entry.append(('month', pubs.MONTHS[month - 1][:3].lower()))
     entry += [('year', str(year)), ('doi', doi),
-              ('websection', 'poster' if poster else 'main'),
+              ('websection', 'demo' if demo else 'poster' if poster else 'main'),
               ('cv', 'refereed' if typ != 'misc' and not poster and not editorial else 'other')]
     first = (csl.get('author') or [{}])[0].get('family') or 'anon'
     key = make_key(first, year or 0, macros[macro][0] if macro else '', title, taken)
@@ -256,6 +263,7 @@ def add(dois):
             continue
         key, text = bib_from_doi(doi, macros, taken)
         taken.add(key)
+        have.add(doi)  # the same DOI twice in one call: add it once
         texts.append(text)
         keys.append((key, doi))
         print(text, end='')
